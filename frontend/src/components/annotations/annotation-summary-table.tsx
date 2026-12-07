@@ -28,13 +28,13 @@ export function AnnotationSummaryTable({
 
   return (
     <div className="max-h-64 overflow-y-auto rounded-lg border border-border">
-      <table className="w-full text-xs">
+      <table className="w-full table-fixed text-xs">
         <thead className="sticky top-0 bg-card">
           <tr className="text-left text-muted-foreground">
-            <th className={cn("px-3", cellPadding)}>Topic</th>
-            <th className={cn("px-3", cellPadding)}>Producers</th>
-            <th className={cn("px-3", cellPadding)}>Consumers</th>
-            <th className={cn("px-3 text-right w-20", cellPadding)}>Actions</th>
+            <th className={cn("w-[36%] px-3", cellPadding)}>Topic</th>
+            <th className={cn("w-[24%] px-3", cellPadding)}>Producers</th>
+            <th className={cn("w-[24%] px-3", cellPadding)}>Consumers</th>
+            <th className={cn("px-3 text-right w-[72px]", cellPadding)}>Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -44,7 +44,7 @@ export function AnnotationSummaryTable({
               style={{ height: rowHeight }}
               className="border-t border-border hover:bg-secondary transition-colors"
             >
-              <td className={cn("px-3 font-mono text-foreground truncate max-w-[200px]", cellPadding)}>
+              <td className={cn("px-3 font-mono text-foreground truncate", cellPadding)} title={topic}>
                 {topic}
               </td>
               <td className={cn("px-3", cellPadding)}>
