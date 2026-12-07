@@ -819,6 +819,13 @@ export class TopicLagSummary {
     "totalLag": number;
     "groups": number;
 
+    /**
+     * ActiveLag/StaleLag split TotalLag by group state; stale = Empty/Dead groups.
+     */
+    "activeLag": number;
+    "staleLag": number;
+    "activeGroups": number;
+
     /** Creates a new TopicLagSummary instance. */
     constructor($$source: Partial<TopicLagSummary> = {}) {
         if (!("topic" in $$source)) {
@@ -829,6 +836,15 @@ export class TopicLagSummary {
         }
         if (!("groups" in $$source)) {
             this["groups"] = 0;
+        }
+        if (!("activeLag" in $$source)) {
+            this["activeLag"] = 0;
+        }
+        if (!("staleLag" in $$source)) {
+            this["staleLag"] = 0;
+        }
+        if (!("activeGroups" in $$source)) {
+            this["activeGroups"] = 0;
         }
 
         Object.assign(this, $$source);

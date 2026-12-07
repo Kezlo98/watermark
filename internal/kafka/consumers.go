@@ -352,21 +352,28 @@ func flagUnreliable(lags kadm.DescribedGroupLags, res *PollResult) {
 func topicLagFromLags(lags kadm.DescribedGroupLags) []TopicLagSummary {
 	// Aggregate by topic
 	type topicAgg struct {
-		totalLag int64
-		groups   map[string]bool // unique group IDs consuming this topic
+		totalLag, staleLag int64
+		groups             map[string]bool // unique group IDs consuming this topic
+		activeGroups       map[string]bool
 	}
 	agg := make(map[string]*topicAgg)
 
 	lags.Each(func(gl kadm.DescribedGroupLag) {
+		stale := gl.State == "Empty" || gl.State == "Dead"
 		for _, ml := range gl.Lag.Sorted() {
 			entry, ok := agg[ml.Topic]
 			if !ok {
-				entry = &topicAgg{groups: make(map[string]bool)}
+				entry = &topicAgg{groups: make(map[string]bool), activeGroups: make(map[string]bool)}
 				agg[ml.Topic] = entry
 			}
 			_, lag := effectivePartitionLag(ml)
 			entry.totalLag += lag
 			entry.groups[gl.Group] = true
+			if stale {
+				entry.staleLag += lag
+			} else {
+				entry.activeGroups[gl.Group] = true
+			}
 		}
 	})
 
@@ -376,6 +383,10 @@ func topicLagFromLags(lags kadm.DescribedGroupLags) []TopicLagSummary {
 			Topic:    topic,
 			TotalLag: entry.totalLag,
 			Groups:   len(entry.groups),
+
+			ActiveLag:    entry.totalLag - entry.staleLag,
+			StaleLag:     entry.staleLag,
+			ActiveGroups: len(entry.activeGroups),
 		})
 	}
 
