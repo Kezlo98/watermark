@@ -83,6 +83,7 @@ export function TopicListTable({ onTopicClick, onCloneTopic, searchFilter, hideI
     {
       accessorKey: "name",
       header: "Name",
+      meta: { grow: true },
       cell: ({ row }) => {
         const ann = annotations[row.original.name];
         const producers = ann?.producers ?? [];
@@ -92,37 +93,30 @@ export function TopicListTable({ onTopicClick, onCloneTopic, searchFilter, hideI
         const hasAnyAnnotation = hasOwnership || notes.length > 0;
 
         return (
-          <div className="flex flex-col gap-1 min-w-0">
+          <div className="flex items-center gap-3 min-w-0">
             <CopyableText
               value={row.original.name}
-              textClassName="text-foreground font-medium max-w-[440px]"
-              copyLabel="Copy Topic Name"
+              className="min-w-0"
+              textClassName="text-foreground font-medium"
+              copyLabel="Copy topic name"
             />
             {hasAnyAnnotation && (
               <div
-                className="flex items-center gap-1 flex-wrap min-w-0 cursor-pointer"
+                className="flex shrink-[100] items-center gap-2 min-w-0 text-xs text-muted-foreground cursor-pointer"
                 onClick={(e) => {
                   e.stopPropagation();
                   openEditor(row.original.name);
                 }}
               >
                 {hasOwnership && (
-                  <>
-                    <OwnershipBadges
-                      producers={producers}
-                      consumers={[]}
-                      maxVisible={3}
-                    />
-                    <span className="text-[10px] text-muted-foreground mx-0.5">→</span>
-                    <OwnershipBadges
-                      producers={[]}
-                      consumers={consumers}
-                      maxVisible={3}
-                    />
-                  </>
+                  <OwnershipBadges
+                    producers={producers}
+                    consumers={consumers}
+                    maxVisible={2}
+                  />
                 )}
                 {notes && (
-                  <span className="text-[10px] text-muted-foreground font-mono italic">
+                  <span className="truncate font-mono">
                     {hasOwnership ? `— ${notes}` : notes}
                   </span>
                 )}
@@ -138,7 +132,9 @@ export function TopicListTable({ onTopicClick, onCloneTopic, searchFilter, hideI
       accessorKey: "size",
       header: "Size",
       meta: { align: "right" },
-      cell: ({ row }) => formatBytes(row.original.size),
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap tabular-nums">{formatBytes(row.original.size)}</span>
+      ),
     },
     { accessorKey: "retention", header: "Retention" },
   ];
@@ -147,13 +143,13 @@ export function TopicListTable({ onTopicClick, onCloneTopic, searchFilter, hideI
     <>
       {/* Batch action toolbar */}
       {selectedTopicsForTag.length > 0 && (
-        <div className="flex items-center gap-3 px-4 py-2.5 mb-3 bg-primary/10 border border-primary/20 rounded-lg">
-          <span className="text-xs font-mono text-primary">
+        <div className="flex items-center gap-3 px-4 py-2.5 mb-3 bg-secondary border border-border rounded-lg">
+          <span className="text-xs font-mono tabular-nums text-foreground-secondary">
             {selectedTopicsForTag.length} selected
           </span>
           <Button onClick={openBatchModal} size="sm" className="gap-1.5 text-xs">
             <Icon name="tag" className="size-3" />
-            Tag Selected
+            Tag selected
           </Button>
           <Button onClick={clearSelectedTopics} variant="ghost" size="sm" className="text-xs text-muted-foreground">
             Clear
@@ -169,10 +165,10 @@ export function TopicListTable({ onTopicClick, onCloneTopic, searchFilter, hideI
         globalFilter={searchFilter}
         getRowContextMenu={(topic) =>
           isReadOnly
-            ? [{ label: "Edit Tags", icon: "tag", onSelect: () => openEditor(topic.name) }]
+            ? [{ label: "Edit tags", icon: "tag", onSelect: () => openEditor(topic.name) }]
             : [
-                { label: "Clone Topic", icon: "copy", onSelect: () => onCloneTopic(topic.name) },
-                { label: "Edit Tags", icon: "tag", onSelect: () => openEditor(topic.name) },
+                { label: "Clone topic", icon: "copy", onSelect: () => onCloneTopic(topic.name) },
+                { label: "Edit tags", icon: "tag", onSelect: () => openEditor(topic.name) },
               ]
         }
       />

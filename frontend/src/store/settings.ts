@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { Events } from "@wailsio/runtime";
 import { toast } from "sonner";
-import { ACCENT_PRESETS, type AccentPreset, type ThemeMode, type UIDensity } from "@/types/config";
+import { ACCENT_PRESETS, DEFAULT_ACCENT, type AccentPreset, type ThemeMode, type UIDensity } from "@/types/config";
 import {
   Connect,
   Disconnect,
@@ -15,6 +15,8 @@ import {
 } from "@/lib/wails-client";
 
 /** Frontend timeout (slightly longer than backend's 10s to let backend timeout trigger first) */
+const DEFAULT_CODE_FONT = "Geist Mono Variable";
+
 const CONNECTION_TIMEOUT_MS = 15_000;
 
 /** Cache TTL — invalidate cluster cache if older than 30 minutes */
@@ -133,8 +135,7 @@ const ACCENT_STORAGE_KEY = "watermark-accent";
 
 /** Accent presets mirror the theme pattern: a data attribute on <html>
  *  (CSS var overrides live in style.css) + localStorage persistence.
- *  Violet is the default and needs no override block — the :root tokens
- *  already are violet. */
+ *  Stream is the default; its tokens are the :root base. */
 function applyAccent(accent: AccentPreset) {
   document.documentElement.dataset.accent = accent;
   localStorage.setItem(ACCENT_STORAGE_KEY, accent);
@@ -142,7 +143,7 @@ function applyAccent(accent: AccentPreset) {
 
 function readStoredAccent(): AccentPreset {
   const saved = localStorage.getItem(ACCENT_STORAGE_KEY);
-  return saved !== null && saved in ACCENT_PRESETS ? (saved as AccentPreset) : "violet";
+  return saved !== null && saved in ACCENT_PRESETS ? (saved as AccentPreset) : DEFAULT_ACCENT;
 }
 
 export function initAccent() {
@@ -315,7 +316,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   openSettings: () => set({ isSettingsOpen: true }),
   closeSettings: () => set({ isSettingsOpen: false }),
 
-  codeFont: "JetBrains Mono",
+  codeFont: DEFAULT_CODE_FONT,
   setCodeFont: (font) => set({ codeFont: font }),
   codeFontSize: 13,
   setCodeFontSize: (size) => set({ codeFontSize: size }),

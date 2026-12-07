@@ -243,19 +243,16 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
       {/* ── Controls bar: two distinct modes ── */}
       {liveTailActive ? (
         /* ════════ LIVE TAIL MODE ════════ */
-        <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5">
+        <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border bg-card">
           <div className="flex items-center gap-2">
-            <span className="relative flex size-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
-            </span>
-            <span className="text-sm font-semibold text-emerald-400 tracking-wide">LIVE TAIL</span>
+            <span className="size-1.5 rounded-full bg-status-healthy animate-pulse" />
+            <span className="text-sm font-medium text-foreground">Live tail</span>
           </div>
 
-          <div className="h-4 w-px bg-emerald-500/20" />
+          <div className="h-4 w-px bg-border" />
 
           <span className="text-xs font-mono text-muted-foreground">{topicName}</span>
-          <span className="text-xs font-mono text-muted-foreground">· {liveTailMessages.length} messages</span>
+          <span className="text-xs font-mono tabular-nums text-muted-foreground">· {liveTailMessages.length} messages</span>
 
           <div className="flex-1" />
 
@@ -301,16 +298,16 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
 
       {/* Selection toolbar */}
       {!isReadOnly && selectMode && selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-primary/20 bg-primary/5">
-          <span className="text-sm font-mono text-primary">{selectedIds.size} selected</span>
+        <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border bg-card">
+          <span className="text-sm font-mono tabular-nums text-foreground">{selectedIds.size} selected</span>
           <Button
             variant="outline"
             size="sm"
             onClick={() => openBatchReplay(selectedMessages)}
-            className="gap-1.5 bg-primary/10 border-primary/20 text-primary hover:bg-primary/20"
+            className="gap-1.5"
           >
-            <Icon name="rotate-ccw" className="size-3.5" tone="brand" />
-            Replay Selected
+            <Icon name="rotate-ccw" className="size-3.5" tone="muted" />
+            Replay selected
           </Button>
           <Button
             variant="ghost"

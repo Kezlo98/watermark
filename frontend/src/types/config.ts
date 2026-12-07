@@ -30,24 +30,26 @@ export type AccentPreset =
   | "lime"
   | "graphite";
 
+export const DEFAULT_ACCENT: AccentPreset = "stream";
+
 export const ACCENT_PRESETS: Record<AccentPreset, { label: string; value: string }> = {
-  violet: { label: "Violet", value: "#8B5CF6" },
   stream: { label: "Stream", value: "#3AAFA9" },
-  phosphor: { label: "Phosphor", value: "#5BC98A" },
-  amber: { label: "Amber", value: "#E8A33D" },
   ocean: { label: "Ocean", value: "#4B8DFF" },
+  indigo: { label: "Indigo", value: "#7575F8" },
+  violet: { label: "Violet", value: "#8B5CF6" },
   rose: { label: "Rose", value: "#F0568A" },
   coral: { label: "Coral", value: "#F26D3D" },
-  indigo: { label: "Indigo", value: "#7575F8" },
+  amber: { label: "Amber", value: "#E8A33D" },
   lime: { label: "Lime", value: "#A3E635" },
+  phosphor: { label: "Phosphor", value: "#5BC98A" },
   graphite: { label: "Graphite", value: "#D8DEE6" },
 };
 
 /** Row height and padding per density mode */
 export const DENSITY_CONFIG: Record<UIDensity, { rowHeight: string; padding: string }> = {
   compact: { rowHeight: "36px", padding: "py-2 px-4" },
-  comfortable: { rowHeight: "48px", padding: "py-3 px-6" },
-  spacious: { rowHeight: "56px", padding: "py-4 px-6" },
+  comfortable: { rowHeight: "44px", padding: "py-3 px-6" },
+  spacious: { rowHeight: "52px", padding: "py-4 px-6" },
 };
 
 /** Vertical cell padding per density mode, applied by tables.
@@ -55,6 +57,6 @@ export const DENSITY_CONFIG: Record<UIDensity, { rowHeight: string; padding: str
  *  (comfortable) look is unchanged from the pre-density layout. */
 export const DENSITY_CELL_PADDING: Record<UIDensity, string> = {
   compact: "py-1.5",
-  comfortable: "py-3",
-  spacious: "py-4",
+  comfortable: "py-2",
+  spacious: "py-3",
 };

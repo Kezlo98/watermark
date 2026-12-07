@@ -7,17 +7,17 @@ import { ClearLagDialog, type ClearLagTarget } from "@/components/consumers/clea
 import type { RowContextMenuItem } from "@/components/shared/row-context-menu";
 import { cn, copyToClipboard, formatNumber } from "@/lib/utils";
 import type { ConsumerGroup, ConsumerGroupState } from "@/types/kafka";
+import { STATE_VARIANT } from "@/components/consumers/state-variant";
+import { lagLevel } from "@/lib/lag";
 import { useKafkaQuery } from "@/hooks/use-kafka-query";
 import { useReadOnly } from "@/hooks/use-read-only";
 import { GetTopicConsumers } from "@/lib/wails-client";
 
-const STATE_MAP: Record<ConsumerGroupState, "healthy" | "rebalancing" | "dead" | "empty"> = {
-  Stable: "healthy",
-  Rebalancing: "rebalancing",
-  Dead: "dead",
-  Empty: "empty",
-  Unknown: "empty",
-};
+const LAG_TEXT = {
+  ok: "",
+  warn: "text-status-rebalancing-foreground dark:text-status-rebalancing",
+  critical: "text-semantic-red",
+} as const;
 
 const columns: ColumnDef<ConsumerGroup, unknown>[] = [
   {
@@ -27,7 +27,7 @@ const columns: ColumnDef<ConsumerGroup, unknown>[] = [
       <Link
         to="/consumers/$groupId"
         params={{ groupId: row.original.groupId }}
-        className="text-primary font-medium hover:underline hover:text-primary/80 transition-colors"
+        className="text-foreground font-medium hover:underline transition-colors"
         onClick={(e) => e.stopPropagation()}
       >
         {row.original.groupId}
@@ -39,7 +39,7 @@ const columns: ColumnDef<ConsumerGroup, unknown>[] = [
     header: "State",
     cell: ({ row }) => (
       <StatusBadge
-        status={STATE_MAP[row.original.state as ConsumerGroupState]}
+        status={STATE_VARIANT[row.original.state as ConsumerGroupState]}
         label={row.original.state}
       />
     ),
@@ -47,10 +47,10 @@ const columns: ColumnDef<ConsumerGroup, unknown>[] = [
   { accessorKey: "members", header: "Members", meta: { align: "right" } },
   {
     accessorKey: "totalLag",
-    header: "Total Lag",
+    header: "Total lag",
     meta: { align: "right" },
     cell: ({ row }) => (
-      <span className={cn("font-mono", row.original.totalLag > 0 && "text-semantic-red font-bold")}>
+      <span className={cn("font-mono", LAG_TEXT[lagLevel(row.original.totalLag)])}>
         {formatNumber(row.original.totalLag)}
       </span>
     ),
@@ -72,14 +72,14 @@ export function ConsumersTab({ topicName }: ConsumersTabProps) {
   const getRowContextMenu = (group: ConsumerGroup): RowContextMenuItem[] => {
     const items: RowContextMenuItem[] = [
       {
-        label: "Copy Group ID",
+        label: "Copy group ID",
         icon: "copy",
         onSelect: () => copyToClipboard(group.groupId, "Group ID"),
       },
     ];
     if (!isReadOnly) {
       items.push({
-        label: "Clear Consumer Lag on Topic",
+        label: "Clear consumer lag on topic",
         icon: "chevrons-right",
         disabled: group.totalLag <= 0,
         separatorBefore: true,

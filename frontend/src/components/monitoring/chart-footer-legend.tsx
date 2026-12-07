@@ -31,9 +31,8 @@ function ChartEntityChip({
   return (
     <div
       className={cn(
-        "group flex items-center gap-1.5 px-2 py-1 rounded-md text-xs font-mono transition-opacity",
+        "group flex items-center gap-1.5 px-2 h-7 rounded-md text-xs font-mono bg-secondary transition-opacity",
         !entity.visible && "opacity-40",
-        "bg-primary/5 border border-primary/10",
       )}
     >
       <ChartColorPicker
@@ -44,15 +43,15 @@ function ChartEntityChip({
 
       <button
         onClick={() => onToggleVisibility(entity.name)}
-        className="text-foreground hover:text-foreground transition-colors truncate max-w-[150px]"
-        title={entity.visible ? "Click to hide" : "Click to show"}
+        className="text-foreground truncate max-w-[150px]"
+        title={entity.visible ? "Hide series" : "Show series"}
       >
         {entity.name}
       </button>
       <button
         onClick={() => onRemove(entity.name)}
-        className="opacity-0 group-hover:opacity-100 ml-1 text-muted-foreground hover:text-red-400 transition-[opacity,color] duration-150"
-        title="Remove"
+        className="opacity-0 group-hover:opacity-100 ml-1 text-muted-foreground hover:text-semantic-red transition-[opacity,color] duration-150"
+        title="Remove series"
       >
         <Icon name="x" className="size-3" tone="muted" />
       </button>

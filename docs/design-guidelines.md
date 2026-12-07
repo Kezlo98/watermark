@@ -1,222 +1,102 @@
 # Design Guidelines
 
-## Brand Identity
+Watermark is a desktop Kafka client for developers and operators who inspect clusters, topics and consumer lag every day. The interface is exact, nocturnal and unhurried under load. Its world is the tide gauge: Kafka's high watermark is the high-water mark.
 
-| Element | Value |
-|---------|-------|
-| **App Name** | Watermark |
-| **Tagline** | Dev Infra |
-| **Primary Color** | `#8B5CF6` (Violet 500) |
-| **Background** | `#0A0A0A` (near-black) |
-| **Personality** | Technical, premium, data-dense, dark-first |
+The dark theme is the default. The light theme is in [design-light-guidelines.md](design-light-guidelines.md). Tokens live in `frontend/src/style.css`; this file explains how to use them.
 
-## Color System
+## Color
 
-### Core Palette
+Every surface comes from one graphite ramp. Color lives in the accent, in status, and in the lag signature, never in backgrounds.
 
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `primary` | `#8B5CF6` | Accent, active nav, CTAs, controller highlight |
-| `background-dark` | `#0A0A0A` | App background |
-| `background-light` | `#F5F8F8` | Light theme background |
-| `glass-panel` | `#141414` | Card/panel backgrounds |
-| `border-subtle` | `rgba(255,255,255,0.1)` | Panel borders |
-| `border-hover` | `rgba(255,255,255,0.2)` | Hover state borders |
+| Role | Dark | Token |
+|------|------|-------|
+| Sidebar (deepest) | `#0F0F10` | `--sidebar` |
+| Page | `#141415` | `--background` |
+| Card, popover | `#19191B` | `--card`, `--popover` |
+| Raised (active row, input, hover) | `#232325` | `--secondary`, `--muted`, `--accent`, `--sidebar-accent` |
+| Hairline | `#EDEDED` at 8% | `--border` (inputs 12%, hover 16%) |
+| Primary text | `#EDEDED` | `--foreground` |
+| Secondary text | `#A1A1A6` | `--foreground-secondary` (`text-foreground-secondary`) |
+| Muted text and icons | `#85858B` | `--muted-foreground` |
 
-### Semantic Colors
+Rules:
 
-| Token | Hex | Usage |
-|-------|-----|-------|
-| `semantic-cyan` | `#00FFFF` | Topics, partitions, data metrics |
-| `semantic-purple` | `#BF00FF` | Schemas, ACLs |
-| `semantic-orange` | `#FF8C00` | Consumer groups, warnings |
-| `semantic-red` | `#FF0000` | Errors, lag > 0, danger actions |
-| `emerald-400` | `#34D399` | Healthy/Online status |
+- Three text roles only: primary, secondary, muted. Muted is for meta and captions.
+- Depth comes from surface steps and hairlines. No shadows in dark, no glass, no blur, no grain.
+- No gradients, no gradient text, no colored glows or colored shadows.
+- Semantic colors only carry meaning and are toned to sit in the ramp: healthy `#4CC38A`, warning `#D9A441`, danger `#E5484D`, info `#62A8C7`. Use `status-*` and `semantic-*` classes, never raw Tailwind palette colors.
 
-### Cluster Color Tags (Settings Page)
+### Accent
 
-Clusters can be tagged with colors that tint the top navbar as a **visual safety warning**:
-- **Red** → Production cluster (navbar tinted red)
-- **Orange** → Staging
-- **Green** → Development
-- **Default (purple)** → No tag
+One accent, used rarely: the primary action, the selection, the focus ring, the committed-offset fill and one key figure. The default is **Stream** teal `#3AAFA9`. Presets in Preferences switch it (Stream, Ocean, Indigo, Violet, Rose, Coral, Amber, Lime, Phosphor, Graphite); a stored choice is kept.
 
-### State Colors
-
-| State | Badge Color | Icon |
-|-------|-------------|------|
-| 🟢 Healthy / Stable / Online | Emerald | `check_circle` |
-| 🟡 Rebalancing / Degraded | Amber | `sync` |
-| 🔴 Dead / Offline / Error | Red | `error` |
-| ⚪ Empty / Unknown | Slate | `radio_button_unchecked` |
+- A preset overrides only `--primary` and `--primary-foreground` (`:root[data-accent]` for dark, `.light[data-accent]` for light). Ring, sidebar primary and the brand icon tone follow through `var(--primary)`.
+- Text on the accent reaches 4.5:1. Dark accents take near-black ink, light shades take white.
+- Anything that must follow the accent uses `text-primary`, `bg-primary` or `currentColor`, never a hex.
 
 ## Typography
 
-### Font Stack
+| Use | Face | Size / weight |
+|-----|------|---------------|
+| Interface | Geist Variable | 14 body, 13 secondary, 12 meta |
+| Figures, offsets, ids, code | Geist Mono Variable | tabular, 12 to 14 |
+| Page title | Geist | 20 to 24, 500 |
+| Section title (`SectionTitle`) | Geist | 14, 500, secondary text |
+| Field label (`FieldLabel`) | Geist | 14, 500, secondary text |
+| Card figure (`MetricCard`) | Geist Mono | 30, 500 |
 
-| Role | Font | Weight | Usage |
-|------|------|--------|-------|
-| **Display** | Inter or Space Grotesk | 600-700 | Page titles, section headers |
-| **Body** | Inter | 400-500 | Labels, descriptions, nav items |
-| **Mono/Data** | JetBrains Mono | 400-700 | Table data, metric values, code, broker IDs |
-| **Editor** | Configurable (Settings Tab 2) | — | Monaco Editor; user can set custom monospace + size (12-16px) |
+- Weights 400 and 500 only. No 700 to 900, no italic emphasis.
+- Sentence case everywhere. No uppercase and no wide tracking on labels. Keycaps (`kbd`) are the one small exception in size, not in case.
+- Numbers use `tabular-nums` and one format per screen (`1,204,311`).
+- Fonts are bundled through `@fontsource-variable/geist` and `@fontsource-variable/geist-mono`. No CDN imports.
+- The Monaco viewers read the code font from the settings store (`codeFont`, default Geist Mono Variable).
 
-### Scale
+## Spacing and layout
 
-| Level | Size | Weight | Usage |
-|-------|------|--------|-------|
-| H1 | 30px | 700, mono, uppercase | Page titles ("CLUSTER OVERVIEW") |
-| H2 | 24px | 700 | Section headers |
-| H3 | 18px | 600 | Card titles, table headers |
-| Body | 14px | 400 | Default text |
-| Small | 12px | 500 | Badges, status labels, secondary text |
-| XS | 10px | 600 | Uppercase tracking labels |
+- 4px grid: 4, 8, 12, 16, 20, 24, 32, 40, 48.
+- Sidebar 264 wide, top bar 56 tall, page padding 24 to 32, content capped around 1440 to 1600.
+- Navigation rows are 36 tall with 2 between them; icons share one column, the label starts on one line.
+- Space inside a group is smaller than space between groups. Sibling cards share one padding (20).
+- Radius: keycap and tag 4 to 6, control and row 8 to 10, card 12, panel and dialog 12 to 16. Inner radius is outer minus padding, never below 4.
 
-## Layout System
+## Components
 
-### App Shell
+- **Surfaces**: `glass-panel` is a plain card (card color, hairline, 12px radius; a 1px neutral shadow in light only). `glass-sidebar` is the deepest surface with a hairline.
+- **Buttons**: default is the accent fill; `secondary` is raised with a hairline; `outline` and `ghost` stay neutral. Height 32 (36 large). Press scales to 0.98.
+- **Navigation active state**: raised surface step with a hairline and primary text. No tinted background, no dot, no side bar.
+- **Tabs**: active is primary text with a 2px accent underline.
+- **Icons**: `Icon`, Phosphor, `regular` weight everywhere, 16px by default. Tone follows the text role: default, muted, brand (accent), plus success, warning, danger, info for status only.
+- **Status**: `StatusBadge` is a 6px dot plus text. It pulses only for rebalancing, the one state in motion.
+- **Stat cards**: `MetricCard` is a label, a large tabular figure and a change with its reference. No icon tile, no sparkline.
+- **Empty states**: a muted icon, a headline, one sentence, at most one action.
+- **Search**: placeholder "Search", with a keycap for the shortcut.
 
-```
-┌─────────────────────────────────────────────────┐
-│ Sidebar (264px)  │  Header (64px, sticky)       │
-│                  ├──────────────────────────────│
-│  Logo + Nav      │  Main Content Area           │
-│                  │  (scrollable, p-8)           │
-│  - Overview      │  max-w: 1280px, centered     │
-│  - Topics        │                              │
-│  - Consumers     │                              │
-│  - Schemas       │                              │
-│                  │                              │
-│  [bottom: ver]   │                              │
-└──────────────────┴──────────────────────────────┘
-```
+## Signature: the watermark gauge
 
-### Header Bar
-- Left: Cluster selector dropdown (click to switch), Global search (Cmd+K)
-- Right: Notifications, Settings gear, colored cluster tag indicator, `[+ New Resource]`
+`WatermarkGauge` shows where a consumer stands against the log: the **log end offset** is a hairline tick, the **committed offset** is the filled accent segment, and the **lag** is the visible gap between them. The gap takes the warning or danger tone from `lagLevel(lag)` in `lib/lag.ts` (warn from 1,000, critical above 10,000).
 
-### UI Density Modes (Settings Tab 2)
+- Use it only where lag or offsets are shown. Nowhere else.
+- It is a `role="meter"` with a text value ("Lag 12,400").
+- Lag thresholds live in `lib/lag.ts`. Do not repeat the numbers in components.
 
-| Mode | Row Height | Padding | Use Case |
-|------|-----------|---------|----------|
-| Compact | 36px | py-2 px-4 | Power users, many rows visible |
-| Comfortable | 48px | py-3 px-6 | Default, balanced |
-| Spacious | 56px | py-4 px-6 | Presentation, accessibility |
+## Motion
 
-## Component Patterns
+- One easing curve, `cubic-bezier(0.22, 1, 0.36, 1)` (Tailwind default here). Hover and press 120 to 180ms, menus and tooltips 160 to 220ms, entrances 300 to 500ms.
+- Transition named properties (`transition-colors`, `transition-[transform,opacity]`). Never `transition-all`; never animate width, height or layout.
+- Rise on enter is 6 to 12px. No hover scale on cards, no bounce, no looping motion on anything that is not live. Skeletons may pulse while loading.
 
-### Glass Panel (Primary Container)
-```css
-.glass-panel {
-  background: #141414;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px; /* rounded-2xl */
-}
-```
+## Logo
 
-### Glass Sidebar
-```css
-.glass-sidebar {
-  background: rgba(10, 10, 10, 0.4);
-  backdrop-filter: blur(20px);
-  border-right: 1px solid rgba(255, 255, 255, 0.05);
-}
-```
+A flat water drop with a horizontal high-water line, drawn with `currentColor` (`components/layout/logo-mark.tsx`) so it follows the accent. The wordmark "Watermark" is Geist 500. No gradient, no glow, no tile.
 
-### Metric Card
-- Glass panel container
-- Top row: label (slate-400, mono, sm) + icon (colored bg/10, rounded-lg)
-- Value: 2xl mono bold
-- Trend line: colored text with trending arrow icon
+## Do not
 
-### Data Tables
-- Header: `bg-white/5`, uppercase mono text, tracking-wider
-- Rows: `hover:bg-white/5` transition, cursor-pointer
-- Dividers: `divide-y divide-white/5`
-- Active controller row: highlighted with primary accent
-- ISR mismatch: highlighted row with semantic-red background tint
+- Add a gradient, glow, glass, blur or grain.
+- Tint a surface with the accent or a semantic color.
+- Use uppercase tracked labels, emoji, "New" badges, greeting headlines or exclamation marks.
+- Put a hex value in a component when a token exists.
+- Use the gauge, or any lag color, as decoration.
 
-### Status Badge
-```html
-<span class="flex items-center gap-1.5 px-3 py-1 bg-primary/10 text-primary 
-             rounded-full text-xs font-semibold border border-primary/20">
-  <span class="size-2 rounded-full bg-primary animate-pulse"></span>
-  Operational
-</span>
-```
+## Cluster color tags
 
-### Tab Navigation (Topic Detail, Settings)
-- Horizontal tabs for Topic Detail (Messages, Consumers, Partitions, Configuration, ACL)
-- Vertical/left tabs for Settings overlay (Clusters, Appearance, Data & System)
-- Active tab: primary color underline/highlight
-- Inactive: slate-400, hover to slate-200
-
-### Disabled Button Pattern
-- Visual: reduced opacity (0.5), cursor-not-allowed
-- Tooltip: explains why disabled (e.g., "Group must be Empty or Dead to reset offsets")
-
-### Config Override Highlight
-- Default values: normal text color
-- Overridden config: primary-colored left border + subtle background tint
-
-## Page-Specific Design Notes
-
-### Page 1: Dashboard
-- Hero metrics as 4-column card grid
-- Brokers table with controller node highlighted (primary accent row)
-
-### Page 2: Topics Index
-- Filter bar: search input + "Hide Internal Topics" toggle + Create button
-- Dense sortable table with inline topic metrics
-
-### Page 3: Topic Detail
-- Full-width tabbed interface
-- Messages tab: live-tail grid capped at 100 rows, click-to-inspect JSON pane
-- Format selector dropdown (Auto, String, JSON, Avro, Protobuf, Hex)
-- Produce Message modal with partition selector, key/value inputs, headers
-
-### Page 4: Consumer Groups
-- State badges with colored dots matching state (Stable/Rebalancing/Dead/Empty)
-- Total Lag cell: red text + bold when lag > 0
-
-### Page 5: Consumer Group Detail
-- Header stats cards (State, Coordinator Broker)
-- Two sections: Active Members table, Offsets & Lag table
-- Reset Offsets button: disabled with tooltip when group is Active
-
-### Page 6: Schema Registry
-- Split-pane layout: subject list (left), schema viewer (right)
-- Version dropdown + Compatibility badge in right pane header
-- Monaco Editor in read-only mode for schema definition
-
-### Page 7: Settings
-- Full-screen overlay or large modal
-- Left-tab navigation: Clusters | Appearance & Editor | Data & System
-- Cluster form: color tag picker, read-only toggle, SASL dropdown, test connection button
-- Appearance: theme switcher, density selector, font config
-- Data: import/export with password inclusion toggle, startup behavior
-
-## Animation & Interaction
-
-| Element | Animation |
-|---------|-----------|
-| Status dots | `animate-pulse` (subtle glow) |
-| Panel hover | `transition-colors` (150ms) |
-| Nav items | Color transition on hover (200ms) |
-| Modals | Fade-in + scale-up (150ms) |
-| Tab content | Cross-fade (100ms) |
-| Toasts | Slide-in from top-right, auto-dismiss 5s |
-| Sidebar collapse | Width transition (200ms) |
-
-## Icons
-
-- **App UI**: `@phosphor-icons/react` thin weight, used through the `<Icon name tone />` wrapper at `frontend/src/components/ui/icon.tsx`. Names map via `frontend/src/lib/icon-map.ts`; tones (`default | brand | success | warning | danger | info | muted`) are themed via `--icon-{tone}-primary` CSS vars on `:root` (dark) and `.light`. Use `style={{ color }}` only for ad-hoc colors that don't fit the tone enum.
-- **shadcn add caveat**: `npx shadcn add` re-introduces `lucide-react` imports. After running it, always `grep -rn "lucide-react" frontend/src` and manually convert the new imports to `<Icon name="..." />` (add the new name to `icon-map.ts` if missing). `lucide-react` must stay out of `frontend/package.json`.
-
-## Responsive Behavior
-
-Desktop-only application — no mobile breakpoints needed. However:
-- Sidebar can collapse to icon-only mode at narrow window widths
-- Metric cards stack 2×2 at window width < 1200px
-- Tables scroll horizontally if needed
-- Monaco Editor adapts to available width
+Clusters can be tagged red, orange, green or purple in Settings. The tag is a small dot beside the cluster name in the selector. The connected state is a status dot, not a tinted bar.

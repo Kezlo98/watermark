@@ -57,7 +57,7 @@ export function TemplateSettingsPanel() {
     if (!effectiveClusterId) return;
     try {
       await ExportTemplatesToFile(effectiveClusterId);
-      toast.success("Templates exported successfully!");
+      toast.success("Templates exported successfully");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Export failed");
     }
@@ -67,7 +67,7 @@ export function TemplateSettingsPanel() {
     if (!effectiveClusterId) return;
     try {
       await ImportTemplatesFromFile(effectiveClusterId, importMode === "merge");
-      toast.success("Templates imported successfully!");
+      toast.success("Templates imported successfully");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Import failed");
     }
@@ -90,7 +90,7 @@ export function TemplateSettingsPanel() {
     <div className="space-y-3">
       <SettingsCard
         icon="bookmark"
-        title="Topic Templates"
+        title="Topic templates"
         description="Manage reusable topic configurations with auto-match patterns"
         action={
           <Button onClick={() => setShowCreateModal(true)} size="sm" className="gap-2">
@@ -99,7 +99,7 @@ export function TemplateSettingsPanel() {
           </Button>
         }
       >
-        <SettingsRow label="Viewing Cluster">
+        <SettingsRow label="Viewing cluster">
           <Select
             value={effectiveClusterId ?? ""}
             onValueChange={(v) => setViewingClusterId(v || null)}
@@ -125,7 +125,7 @@ export function TemplateSettingsPanel() {
                   type="radio"
                   checked={importMode === "merge"}
                   onChange={() => setImportMode("merge")}
-                  className="text-primary"
+                  className="accent-primary"
                 />
                 <span className="text-foreground">Merge</span>
               </label>
@@ -134,7 +134,7 @@ export function TemplateSettingsPanel() {
                   type="radio"
                   checked={importMode === "replace"}
                   onChange={() => setImportMode("replace")}
-                  className="text-primary"
+                  className="accent-primary"
                 />
                 <span className="text-foreground">Replace</span>
               </label>
@@ -177,7 +177,7 @@ export function TemplateSettingsPanel() {
 
         <SettingsRow>
           <div className="text-sm text-muted-foreground">
-            <span className="font-medium text-primary">{templateList.length}</span> templates
+            <span className="font-medium text-foreground tabular-nums">{templateList.length}</span> templates
             in <span className="font-medium">{clusterName}</span>
           </div>
         </SettingsRow>
@@ -225,7 +225,7 @@ export function TemplateSettingsPanel() {
       <AlertDialog open={!!deletingTemplateId} onOpenChange={(open) => !open && setDeletingTemplateId(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Template</AlertDialogTitle>
+            <AlertDialogTitle>Delete template</AlertDialogTitle>
             <AlertDialogDescription>
               This will permanently delete this template. This action cannot be undone.
             </AlertDialogDescription>

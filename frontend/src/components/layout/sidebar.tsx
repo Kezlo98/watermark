@@ -1,9 +1,9 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import logoImg from "@/assets/logo.svg";
 import { cn } from "@/lib/utils";
 import { GetCurrentVersion } from "@/lib/wails-client";
 import { UpdateBanner } from "./update-banner";
+import { LogoMark } from "./logo-mark";
 import { useLagAlertsStore } from "@/store/lag-alerts";
 import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/lib/icon-map";
@@ -45,29 +45,18 @@ export function Sidebar() {
 
   return (
     <aside className="glass-sidebar w-[264px] h-screen flex flex-col shrink-0">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-6 py-5 border-b border-border">
-        <div className="flex items-center justify-center shrink-0">
-          <img src={logoImg} alt="Watermark" className="size-10" />
-        </div>
-        <div>
-          <h1 className="text-base font-display font-bold text-foreground tracking-tight">
-            Watermark
-          </h1>
-        </div>
+      <div className="flex items-center gap-2.5 h-14 px-6 shrink-0">
+        <LogoMark className="size-6 shrink-0 text-primary" />
+        <span className="text-base font-medium text-foreground">Watermark</span>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-4" aria-label="Main navigation">
-        <span className="px-3 mb-2 block text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-widest">
-          Menu
-        </span>
-        <div className="flex flex-col gap-1">
+      <nav className="flex-1 px-3 py-2" aria-label="Main navigation">
+        <div className="flex flex-col gap-0.5">
           {NAV_ITEMS.map((item) => {
             const active = isActive(item.path);
             const isMonitoringCritical = item.id === "monitoring" && hasCritical;
-            let tone: "brand" | "danger" | "muted" = "muted";
-            if (active) tone = "brand";
+            let tone: "default" | "danger" | "muted" = "muted";
+            if (active) tone = "default";
             else if (isMonitoringCritical) tone = "danger";
             return (
               <button
@@ -79,33 +68,22 @@ export function Sidebar() {
                   navigate({ to: item.path });
                 }}
                 className={cn(
-                  "group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm border transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-75 w-full text-left outline-none",
-                  "focus-visible:ring-2 focus-visible:ring-semantic-cyan/70 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
+                  "group flex items-center gap-2.5 h-9 px-3 rounded-lg text-sm border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.98] w-full text-left outline-none",
+                  "focus-visible:ring-2 focus-visible:ring-ring/60",
                   active
-                    ? "bg-primary/15 border-primary/30 text-primary font-semibold shadow-sm"
-                    : "border-transparent font-medium text-muted-foreground hover:text-foreground hover:bg-secondary"
+                    ? "bg-sidebar-accent border-border text-foreground font-medium "
+                    : "border-transparent text-foreground-secondary hover:text-foreground hover:bg-sidebar-accent/60"
                 )}
               >
-                <Icon
-                  name={item.icon}
-                  tone={tone}
-                  weight={active ? "regular" : "thin"}
-                  className={cn(
-                    "size-4 shrink-0 transition-colors",
-                    !active && !isMonitoringCritical && "group-hover:text-foreground"
-                  )}
-                />
+                <Icon name={item.icon} tone={tone} className="size-4 shrink-0" />
                 <span className="truncate">{item.label}</span>
                 {item.id === "monitoring" && unreadCount > 0 && (
                   <span className={cn(
-                    "ml-auto flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-semantic-red text-white text-[10px] font-bold",
+                    "ml-auto flex items-center justify-center min-w-5 h-5 px-1.5 rounded-md bg-semantic-red/15 text-semantic-red text-xs font-mono tabular-nums",
                     hasCritical && "animate-pulse",
                   )}>
                     {unreadCount > 99 ? "99+" : unreadCount}
                   </span>
-                )}
-                {active && item.id !== "monitoring" && (
-                  <span className="ml-auto size-1.5 rounded-full bg-primary shrink-0" />
                 )}
               </button>
             );
@@ -117,8 +95,8 @@ export function Sidebar() {
       <UpdateBanner />
 
       {/* Version footer */}
-      <div className="px-6 py-4 border-t border-border text-center">
-        <span className="text-[10px] font-mono text-muted-foreground">{version}</span>
+      <div className="px-6 py-4 border-t border-border">
+        <span className="text-xs font-mono text-muted-foreground">{version}</span>
       </div>
     </aside>
   );

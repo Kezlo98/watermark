@@ -27,17 +27,17 @@ export function MessagesActionDropdown({ onProduce, onDeleteBeforeDate, onPurgeT
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={onProduce}>
-          <Icon name="send" className="size-3.5" tone="brand" />
-          Produce Message
+          <Icon name="send" className="size-3.5" tone="muted" />
+          Produce message
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onSelect={onDeleteBeforeDate} className="text-red-400 focus:text-red-400">
+        <DropdownMenuItem onSelect={onDeleteBeforeDate} className="text-semantic-red focus:text-semantic-red">
           <Icon name="calendar-x" className="size-3.5" tone="danger" />
-          Delete Before Date…
+          Delete before date…
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={onPurgeTopic} className="text-red-400 focus:text-red-400">
+        <DropdownMenuItem onSelect={onPurgeTopic} className="text-semantic-red focus:text-semantic-red">
           <Icon name="trash" className="size-3.5" tone="danger" />
-          Purge Topic…
+          Purge topic…
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

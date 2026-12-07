@@ -45,7 +45,7 @@ export function SchemasPage() {
               <div className="flex flex-col items-center justify-center h-full">
                 <EmptyState
                   icon="file-code"
-                  title="No Schema Subjects Available"
+                  title="No schema subjects"
                   description={
                     <>
                       Verify that a <span className="text-foreground font-medium">Schema Registry URL</span> is configured for this cluster in Settings, or publish a schema using Avro/Protobuf/JSON Schema serializers (<span className="font-mono">TopicNameStrategy</span>).
@@ -54,7 +54,7 @@ export function SchemasPage() {
                   action={
                     <Button type="button" size="sm" onClick={() => openSettings()} className="gap-1.5">
                       <Icon name="settings" className="size-3.5" />
-                      Configure Schema Registry
+                      Configure schema registry
                     </Button>
                   }
                 />

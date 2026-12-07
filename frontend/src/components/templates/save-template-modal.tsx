@@ -1,3 +1,5 @@
+import { FieldLabel } from "@/components/shared/field-label";
+import { SectionTitle } from "@/components/shared/section-title";
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -170,55 +172,48 @@ export function SaveTemplateModal({
     <Dialog open={isOpen} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-2xl">
         <DialogHeader>
-          <div className="flex items-center gap-2">
-            <Icon name="bookmark" className="size-5" tone="brand" />
-            <DialogTitle className="text-lg">
-              {isEditMode ? "Edit Template" : "Save as Template"}
-            </DialogTitle>
-          </div>
+          <DialogTitle>
+            {isEditMode ? "Edit template" : "Save as template"}
+          </DialogTitle>
         </DialogHeader>
 
         <DialogBody className="space-y-5">
           {/* Template Name */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-foreground">
-              Template Name <span className="text-red-400">*</span>
-            </label>
+            <FieldLabel>
+              Template name <span className="text-destructive">*</span>
+            </FieldLabel>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="e.g., Payment Topics"
-              className="w-full rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              placeholder="e.g. payment topics"
+              className="w-full rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
               autoFocus
             />
           </div>
 
           {/* Description */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-foreground">
-              Description
-            </label>
+            <FieldLabel>Description</FieldLabel>
             <textarea
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Optional description for this template"
               rows={2}
-              className="w-full rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              className="w-full rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
             />
           </div>
 
           {/* Pattern */}
           <div>
-            <label className="mb-2 block text-sm font-medium text-foreground">
-              Auto-Match Pattern
-            </label>
+            <FieldLabel>Auto-match pattern</FieldLabel>
             <input
               type="text"
               value={pattern}
               onChange={(e) => setPattern(e.target.value)}
-              placeholder="e.g., payment.* (optional)"
-              className="w-full rounded-lg border border-border bg-card px-4 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+              placeholder="e.g. payment.* (optional)"
+              className="w-full rounded-lg border border-border bg-card px-4 py-2 font-mono text-sm text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
             />
             <p className="mt-1.5 text-xs text-muted-foreground">
               Use * for any characters, ? for single character. Leave blank to
@@ -229,9 +224,7 @@ export function SaveTemplateModal({
           {/* Partitions + RF */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="mb-2 block text-sm font-medium text-foreground">
-                Partitions
-              </label>
+              <FieldLabel>Partitions</FieldLabel>
               <Select value={String(partitions)} onValueChange={(v) => setPartitions(Number(v))}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -246,9 +239,7 @@ export function SaveTemplateModal({
               </Select>
             </div>
             <div>
-              <label className="mb-2 block text-sm font-medium text-foreground">
-                Replication Factor
-              </label>
+              <FieldLabel>Replication factor</FieldLabel>
               <Select value={String(replicationFactor)} onValueChange={(v) => setReplicationFactor(Number(v))}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -267,9 +258,7 @@ export function SaveTemplateModal({
           {/* Editable Configs */}
           <div>
             <div className="mb-2 flex items-center justify-between">
-              <label className="text-sm font-medium text-foreground">
-                Overridden Configs
-              </label>
+              <SectionTitle as="span">Overridden configs</SectionTitle>
               <Button
                 type="button"
                 variant="secondary"
@@ -278,13 +267,13 @@ export function SaveTemplateModal({
                 className="gap-1"
               >
                 <Icon name="plus" className="size-3" />
-                Add Config
+                Add config
               </Button>
             </div>
 
             {configRows.length === 0 ? (
               <div className="rounded-lg border border-dashed border-border bg-card/30 px-4 py-6 text-center text-sm text-muted-foreground">
-                No configs added. Click &quot;Add Config&quot; to add key-value pairs.
+                No configs added. Click &quot;Add config&quot; to add key-value pairs.
               </div>
             ) : (
               <div className="space-y-2">
@@ -311,7 +300,7 @@ export function SaveTemplateModal({
                         handleRowChange(index, "key", e.target.value)
                       }
                       placeholder="retention.ms"
-                      className="w-full rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                      className="w-full rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
                     />
                     <input
                       type="text"
@@ -320,7 +309,7 @@ export function SaveTemplateModal({
                         handleRowChange(index, "value", e.target.value)
                       }
                       placeholder="604800000"
-                      className="w-full rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none"
+                      className="w-full rounded-md border border-border bg-card px-3 py-1.5 font-mono text-xs text-foreground placeholder:text-muted-foreground focus:border-ring focus:outline-none"
                     />
                     <Tooltip>
                       <TooltipTrigger asChild>
@@ -330,7 +319,7 @@ export function SaveTemplateModal({
                           size="icon-sm"
                           onClick={() => handleRemoveRow(index)}
                           aria-label={`Remove config ${row.key || index + 1}`}
-                          className="text-muted-foreground hover:bg-red-500/10 hover:text-red-400"
+                          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         >
                           <Icon name="trash" className="size-3.5" />
                         </Button>
@@ -343,7 +332,7 @@ export function SaveTemplateModal({
             )}
 
             {hasDuplicateKeys && (
-              <p className="flex items-center gap-1.5 mt-1.5 text-xs text-yellow-400">
+              <p className="flex items-center gap-1.5 mt-1.5 text-xs text-status-rebalancing-foreground dark:text-status-rebalancing">
                 <Icon name="alert-triangle" className="size-3 shrink-0" tone="warning" /> Duplicate config keys detected — only the last value will be used.
               </p>
             )}
@@ -361,10 +350,10 @@ export function SaveTemplateModal({
           >
             <Icon name="bookmark" className="size-4" />
             {isPending
-              ? "Saving..."
+              ? "Saving"
               : isEditMode
-                ? "Update Template"
-                : "Save Template"}
+                ? "Update template"
+                : "Save template"}
           </Button>
         </DialogFooter>
       </DialogContent>

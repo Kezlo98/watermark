@@ -64,13 +64,13 @@ function AppVersionSection() {
 
   const buttonLabel = () => {
     switch (checkState) {
-      case "checking": return "Checking…";
+      case "checking": return "Checking";
       case "up-to-date": return "Up to date";
       case "available": return `Update to ${updateInfo?.latestVersion}`;
       case "skipped": return `Skipped ${updateInfo?.latestVersion}`;
       case "done": return "Restart to apply";
       case "error": return "Retry";
-      default: return "Check for Updates";
+      default: return "Check for updates";
     }
   };
 
@@ -99,7 +99,7 @@ function AppVersionSection() {
               "gap-2 text-xs",
               isAvailable && "bg-primary/20 border-primary/30 text-primary hover:bg-primary/30",
               isSkipped && "bg-muted text-muted-foreground",
-              isError && "bg-red-500/10 border-red-500/20 text-red-400 hover:bg-red-500/20"
+              isError && "bg-semantic-red/10 border-semantic-red/20 text-semantic-red hover:bg-semantic-red/20"
             )}
           >
             {isLoading && <Icon name="loader" className="size-3 animate-spin" />}
@@ -111,7 +111,7 @@ function AppVersionSection() {
         </SettingsRow>
         {isError && errorMsg && (
           <SettingsRow>
-            <p className="text-xs text-red-400/70">{errorMsg}</p>
+            <p className="text-xs text-semantic-red/80">{errorMsg}</p>
           </SettingsRow>
         )}
       </SettingsCard>
@@ -214,8 +214,8 @@ function MCPSection() {
         }
         description={
           running ? (
-            <span className="inline-flex items-center gap-1.5 text-green-400">
-              <span className="inline-block size-1.5 rounded-full bg-green-400" />
+            <span className="inline-flex items-center gap-1.5 text-status-healthy-foreground dark:text-status-healthy">
+              <span className="inline-block size-1.5 rounded-full bg-status-healthy" />
               Running on localhost:{port}
             </span>
           ) : (
@@ -249,7 +249,7 @@ function MCPSection() {
 
       {error && (
         <SettingsRow>
-          <p className="text-xs text-red-400">{error}</p>
+          <p className="text-xs text-semantic-red">{error}</p>
         </SettingsRow>
       )}
     </SettingsCard>
@@ -295,7 +295,7 @@ function ImportExportSection() {
   return (
     <SettingsCard
       icon="file-json"
-      title="Configuration Backup"
+      title="Configuration backup"
       description="Share cluster configurations with your team."
     >
       <SettingsRow>

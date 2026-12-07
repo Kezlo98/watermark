@@ -32,9 +32,9 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="h-12 flex items-center justify-between px-6 border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-40">
+      <header className="h-14 flex items-center justify-between px-6 border-b border-border bg-background sticky top-0 z-40">
         {/* Left: Cluster selector + search */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <ClusterDropdown />
 
           <Button
@@ -42,16 +42,16 @@ export function AppHeader() {
             onClick={toggleSearch}
             className="h-8 gap-2 px-3 text-muted-foreground hover:text-foreground"
           >
-            <Icon name="search" className="size-3.5" />
-            <span className="text-xs">Search...</span>
-            <kbd className="ml-3 text-[10px] bg-secondary/80 px-1.5 py-0.5 rounded border border-border font-mono">
+            <Icon name="search" tone="muted" className="size-4" />
+            <span className="text-sm">Search</span>
+            <kbd className="ml-3 text-xs bg-secondary px-1.5 py-0.5 rounded-md border border-border font-mono">
               {isMac ? "⌘K" : "Ctrl+K"}
             </kbd>
           </Button>
         </div>
 
         {/* Right: Actions */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-2">
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

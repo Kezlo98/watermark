@@ -119,7 +119,7 @@ export function LagChartsTab({ onOpenConfig }: LagChartsTabProps) {
     // Check if entity matches an exclude pattern
     const isExcluded = currentExcludedPatterns.some((p: string) => globMatch(name, p));
     if (isExcluded) {
-      toast.warning(`"${name}" matches an exclude pattern. Remove the exclusion in Settings first.`);
+      toast.warning(`"${name}" matches an exclude pattern. Remove the exclusion in settings first`);
       return;
     }
 
@@ -143,9 +143,9 @@ export function LagChartsTab({ onOpenConfig }: LagChartsTabProps) {
         });
         await loadConfig(clusterId);
         await RestartMonitoring(clusterId);
-        toast.info(`"${name}" added to tracking list.`, { duration: 3000 });
+        toast.info(`"${name}" added to tracking list`, { duration: 3000 });
       } catch {
-        toast.error(`Failed to add "${name}" to tracking list.`);
+        toast.error(`Failed to add "${name}" to tracking list`);
       }
     }
   };
@@ -189,7 +189,7 @@ export function LagChartsTab({ onOpenConfig }: LagChartsTabProps) {
           <div className="h-24 w-full rounded-lg bg-secondary/60 animate-pulse" />
         </div>
         <div className="flex items-center gap-3 text-xs text-muted-foreground">
-          <span>Loading monitoring configuration…</span>
+          <span>Loading monitoring configuration</span>
           <Button
             type="button"
             variant="outline"
@@ -208,18 +208,18 @@ export function LagChartsTab({ onOpenConfig }: LagChartsTabProps) {
       <div className="glass-panel">
         <EmptyState
           icon="bar-chart"
-          title="Lag time-series recording is disabled"
+          title="Lag recording is off"
           description={
             <>
-              Turn on <span className="text-foreground font-medium">Enable Monitoring</span> and{" "}
-              <span className="text-foreground font-medium">Record Lag for Charts</span> in Monitoring Configuration to capture live lag trends.
+              Turn on <span className="text-foreground font-medium">Enable monitoring</span> and{" "}
+              <span className="text-foreground font-medium">Record lag for charts</span> in monitoring configuration to capture live lag trends.
             </>
           }
           action={
             onOpenConfig ? (
               <Button type="button" size="sm" onClick={onOpenConfig} className="gap-1.5">
                 <Icon name="settings" className="size-3.5" />
-                Configure Monitoring
+                Configure monitoring
               </Button>
             ) : undefined
           }
@@ -252,7 +252,7 @@ export function LagChartsTab({ onOpenConfig }: LagChartsTabProps) {
         <>
           {isLoading && mergedData.length === 0 ? (
             <div className="py-16 text-center text-sm text-muted-foreground">
-              Recording started — waiting for data...
+              Recording started, waiting for data
             </div>
           ) : mergedData.length === 0 ? (
             <div className="py-16 text-center text-sm text-muted-foreground">

@@ -3,10 +3,15 @@ import { useNavigate } from "@tanstack/react-router";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SectionTitle } from "@/components/shared/section-title";
+import { StatusBadge } from "@/components/shared/status-badge";
+import { LagFigure } from "@/components/consumers/lag-figure";
+import { STATE_VARIANT } from "@/components/consumers/state-variant";
+import { LagShareBar } from "./lag-share-bar";
 import { useKafkaQuery } from "@/hooks/use-kafka-query";
 import { useReadOnly } from "@/hooks/use-read-only";
 import { GetConsumerGroups } from "@/lib/wails-client";
-import { cn, copyToClipboard } from "@/lib/utils";
+import { cn, copyToClipboard, formatNumber } from "@/lib/utils";
 import {
   Popover,
   PopoverContent,
@@ -17,21 +22,13 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { CopyableText } from "@/components/shared/copyable-text";
 import { RowContextMenu, type RowContextMenuItem } from "@/components/shared/row-context-menu";
 import { ClearLagDialog, type ClearLagTarget } from "@/components/consumers/clear-lag-dialog";
 import { globMatch } from "@/lib/glob-match";
 import { useSettingsStore } from "@/store/settings";
 import { useGroupLagConfig } from "@/hooks/use-group-lag-config";
 import { RankingConfigPanel } from "./ranking-config-panel";
-
-const STATE_STYLES: Record<string, string> = {
-  Stable: "bg-emerald-400/10 text-emerald-400 border-emerald-400/20",
-  Rebalancing: "bg-amber-400/10 text-amber-400 border-amber-400/20",
-  Empty: "bg-muted text-muted-foreground border-border",
-  Dead: "bg-red-400/10 text-red-400 border-red-400/20",
-  Unknown: "bg-muted text-muted-foreground border-border",
-};
+import type { ConsumerGroupState } from "@/types/kafka";
 
 function shouldShowGroup(
   groupId: string,
@@ -80,14 +77,12 @@ export function LagMonitorTab() {
   }, [groups, config]);
 
   const filtered = showStale ? staleFiltered : activeFiltered;
+  const maxLag = filtered[0]?.totalLag ?? 0;
 
   return (
     <div className="flex flex-col gap-3 h-[256px] min-w-0">
       <div className="flex justify-between items-center text-xs shrink-0">
-        <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-          <Icon name="activity" className="size-4" tone="success" />
-          Consumer Lag Ranking
-        </h2>
+        <SectionTitle>Consumer lag ranking</SectionTitle>
         <div className="flex items-center gap-1.5">
           <Tooltip>
             <TooltipTrigger asChild>
@@ -102,10 +97,10 @@ export function LagMonitorTab() {
                 Stale backlog{staleCount > 0 ? ` (${staleCount})` : ""}
               </Button>
             </TooltipTrigger>
-            <TooltipContent side="top" className="max-w-xs text-xs font-sans normal-case tracking-normal">
+            <TooltipContent side="top" className="max-w-xs text-xs">
               {showStale
-                ? "Showing retained backlog from Empty/Dead groups. Switch back to active groups."
-                : "Show retained offset backlog from Empty/Dead groups instead of the active ranking."}
+                ? "Showing retained backlog from empty and dead groups. Switch back to active groups."
+                : "Show retained offset backlog from empty and dead groups instead of the active ranking."}
             </TooltipContent>
           </Tooltip>
           <Popover open={showFilters} onOpenChange={setShowFilters}>
@@ -117,10 +112,10 @@ export function LagMonitorTab() {
                 className={cn("h-7 text-xs gap-1.5", showFilters && "bg-secondary text-foreground")}
               >
                 <Icon name="filter" className="size-3" />
-                Filter Config
+                Filter config
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="end" className="w-[400px] p-0 border-border bg-[#0c0c0c]">
+            <PopoverContent align="end" className="w-[400px] p-0 border-border bg-popover">
               <RankingConfigPanel config={config} onUpdate={updateConfig} />
             </PopoverContent>
           </Popover>
@@ -144,8 +139,8 @@ export function LagMonitorTab() {
             title={showStale ? "No stale backlog" : "No active groups match"}
             description={
               showStale
-                ? "No Empty/Dead groups match the current filters."
-                : "No active consumer groups match the current filters. Inactive groups live under Stale backlog."
+                ? "No empty or dead groups match the current filters."
+                : "No active consumer groups match the current filters. Inactive groups live under stale backlog."
             }
           />
         </div>
@@ -154,21 +149,21 @@ export function LagMonitorTab() {
           <div className="overflow-y-auto overflow-x-hidden flex-1 min-h-0">
             <table className="w-full table-fixed text-sm">
               <thead>
-                <tr className="border-b border-border text-xs text-muted-foreground uppercase tracking-wider">
-                  <th className="px-2.5 py-2 text-center font-medium w-9">#</th>
-                  <th className="px-2.5 py-2 text-left font-medium">Group ID</th>
-                  <th className="px-2 py-2 text-left font-medium w-24">State</th>
-                  <th className="px-2 py-2 text-right font-medium w-20">Members</th>
-                  <th className="px-2.5 py-2 text-right font-medium w-28">
+                <tr className="h-8 border-b border-border text-xs text-muted-foreground">
+                  <th className="px-2 text-center font-medium w-8">#</th>
+                  <th className="px-2 text-left font-medium">Group ID</th>
+                  <th className="px-2 text-left font-medium w-[104px]">State</th>
+                  <th className="px-2 text-right font-medium w-[72px]">Members</th>
+                  <th className="px-2 text-right font-medium w-24">
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <span className="inline-flex items-center gap-1 cursor-help">
-                          Total Lag
+                          Total lag
                           <Icon name="info" tone="muted" className="size-3" />
                         </span>
                       </TooltipTrigger>
-                      <TooltipContent side="top" className="max-w-xs text-xs font-sans normal-case tracking-normal">
-                        Active group thresholds: &lt;1K normal, 1K–10K elevated (amber), &gt;10K high (red). Empty/Dead groups show retained backlog in muted gray.
+                      <TooltipContent side="top" className="max-w-xs text-xs">
+                        Active group thresholds: &lt;1K normal, 1K–10K elevated (amber), &gt;10K high (red). Empty and dead groups show retained backlog in muted gray.
                       </TooltipContent>
                     </Tooltip>
                   </th>
@@ -177,23 +172,16 @@ export function LagMonitorTab() {
               <tbody>
                 {filtered.slice(0, 5).map((g, idx) => {
                   const isInactive = g.state === "Empty" || g.state === "Dead";
-                  const lagClass = isInactive
-                    ? "text-muted-foreground"
-                    : g.totalLag > 10000
-                      ? "text-semantic-red font-semibold"
-                      : g.totalLag > 1000
-                        ? "text-amber-400 font-medium"
-                        : "text-foreground";
                   const contextItems: RowContextMenuItem[] = [
                     {
-                      label: "Copy Group ID",
+                      label: "Copy group ID",
                       icon: "copy",
                       onSelect: () => copyToClipboard(g.groupId, "Group ID"),
                     },
                   ];
                   if (!isReadOnly) {
                     contextItems.push({
-                      label: "Clear Consumer Lag",
+                      label: "Clear consumer lag",
                       icon: "chevrons-right",
                       disabled: g.totalLag <= 0,
                       separatorBefore: true,
@@ -216,35 +204,29 @@ export function LagMonitorTab() {
                             params: { groupId: g.groupId },
                           })
                         }
-                        className="border-b border-border cursor-pointer hover:bg-secondary transition-colors"
+                        className="h-10 border-b border-border cursor-pointer hover:bg-secondary transition-colors"
                       >
-                        <td className="px-2.5 py-2 text-center text-muted-foreground font-mono text-xs">
+                        <td className="px-2 text-center text-muted-foreground font-mono text-xs">
                           {idx + 1}
                         </td>
-                        <td className="px-2.5 py-2 min-w-0">
-                          <CopyableText
-                            value={g.groupId}
-                            textClassName="text-foreground"
-                            copyLabel="Copy Group ID"
-                          />
-                        </td>
-                        <td className="px-2 py-2 whitespace-nowrap">
-                          <span
-                            className={cn(
-                              "inline-flex px-2 py-0.5 text-xs font-medium rounded border",
-                              STATE_STYLES[g.state] ?? STATE_STYLES.Unknown,
-                            )}
-                          >
-                            {g.state}
+                        <td className="px-2 min-w-0">
+                          <span className="block truncate font-mono text-foreground" title={g.groupId}>
+                            {g.groupId}
                           </span>
                         </td>
-                        <td className="px-2 py-2 text-right text-muted-foreground font-mono whitespace-nowrap">
+                        <td className="px-2 whitespace-nowrap">
+                          <StatusBadge status={STATE_VARIANT[g.state as ConsumerGroupState]} label={g.state} className="text-xs" />
+                        </td>
+                        <td className="px-2 text-right text-muted-foreground font-mono tabular-nums whitespace-nowrap">
                           {g.members}
                         </td>
-                        <td className="px-2.5 py-2 text-right font-mono whitespace-nowrap">
-                          <span className={lagClass}>
-                            {g.totalLag.toLocaleString()}
-                          </span>
+                        <td className="px-2 text-right font-mono whitespace-nowrap">
+                          {isInactive ? (
+                            <span className="tabular-nums text-muted-foreground">{formatNumber(g.totalLag)}</span>
+                          ) : (
+                            <LagFigure lag={g.totalLag} />
+                          )}
+                          <LagShareBar lag={g.totalLag} maxLag={maxLag} muted={isInactive} />
                         </td>
                       </tr>
                     </RowContextMenu>
@@ -253,9 +235,9 @@ export function LagMonitorTab() {
               </tbody>
             </table>
           </div>
-          <div className="px-4 py-2 text-xs text-muted-foreground border-t border-border shrink-0 bg-black/20">
+          <div className="px-4 py-2 text-xs text-muted-foreground border-t border-border shrink-0">
             {showStale
-              ? `Showing top ${Math.min(filtered.length, 5)} of ${staleCount} stale groups (retained backlog)`
+              ? `Showing top ${Math.min(filtered.length, 5)} of ${staleCount} stale groups, retained backlog`
               : `Showing top ${Math.min(filtered.length, 5)} of ${activeFiltered.length} active groups${staleCount > 0 ? ` · ${staleCount} stale hidden` : ""}`}
           </div>
         </div>

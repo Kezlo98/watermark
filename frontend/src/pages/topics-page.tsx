@@ -74,7 +74,7 @@ export function TopicsPage() {
               className="gap-1.5 shrink-0"
             >
               <Icon name="plus" className="size-3.5" />
-              Create Topic
+              Create topic
             </Button>
           ) : undefined
         }
@@ -84,17 +84,17 @@ export function TopicsPage() {
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search topics..."
+          placeholder="Search topics"
           className="w-80"
         />
         <RefreshButton queryKeys={[["topics"]]} />
-        <label className="flex items-center gap-2 text-sm text-muted-foreground cursor-pointer">
+        <label className="flex items-center gap-2 text-sm text-foreground-secondary cursor-pointer">
           <Checkbox
             checked={hideInternal}
             onCheckedChange={(v) => setHideInternal(!!v)}
             className="size-4"
           />
-          Hide Internal Topics
+          Hide internal topics
         </label>
       </div>
 

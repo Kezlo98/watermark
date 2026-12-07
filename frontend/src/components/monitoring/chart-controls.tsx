@@ -108,15 +108,15 @@ export function ChartControls({
   return (
     <div className="flex flex-wrap items-center gap-3">
       {/* Mode toggle */}
-      <div className="flex gap-0.5 bg-secondary rounded-lg p-0.5">
+      <div className="flex gap-0.5">
         {(["topic", "group"] as ViewMode[]).map((m) => (
           <button
             key={m}
             onClick={() => onModeChange(m)}
             className={cn(
-              "px-3 py-1.5 text-xs rounded-md transition-colors capitalize",
+              "h-7 px-3 text-xs rounded-md transition-colors",
               mode === m
-                ? "bg-primary/20 text-primary"
+                ? "bg-secondary text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -132,36 +132,36 @@ export function ChartControls({
             <button
               role="combobox"
               aria-expanded={open}
-              className="flex items-center justify-between px-3 py-1.5 text-xs bg-secondary border border-border rounded-lg text-foreground hover:border-border-hover focus:outline-none focus:border-ring truncate min-w-[200px] max-w-[300px] font-mono"
+              className="flex items-center justify-between h-8 px-3 text-xs bg-secondary border border-border rounded-lg text-foreground hover:border-foreground/20 focus:outline-none focus:border-ring truncate min-w-[200px] max-w-[300px] font-mono"
             >
               <span className="truncate">
-                {pendingSelection || `Select ${mode}...`}
+                {pendingSelection || `Select ${mode}`}
               </span>
               <Icon name="chevrons-up-down" className="ml-2 size-3 shrink-0 opacity-50" tone="muted" />
             </button>
           </PopoverTrigger>
-          <PopoverContent className="w-[300px] p-0 border border-border bg-[#0f1115]" align="start">
+          <PopoverContent className="w-[300px] p-0 border border-border bg-popover" align="start">
             <Command className="bg-transparent text-foreground">
               <div className="flex items-center border-b border-border px-3">
                 <Icon name="search" className="mr-2 size-4 shrink-0" tone="muted" />
                 <CommandPrimitive.Input
-                  placeholder={`Search ${mode}...`}
+                  placeholder={`Search ${mode}`}
                   className="flex flex-1 h-10 bg-transparent border-0 outline-none focus:ring-0 text-sm placeholder:text-muted-foreground text-foreground"
                 />
               </div>
               <CommandList>
-                <CommandEmpty className="text-xs text-muted-foreground py-6 text-center">No {mode} found.</CommandEmpty>
+                <CommandEmpty className="text-xs text-muted-foreground py-6 text-center">No {mode} found</CommandEmpty>
 
                 {/* Tracked section */}
                 {tracked.length > 0 && (
-                  <CommandGroup heading={`Tracked (${tracked.length})`}>
+                  <CommandGroup heading={`Tracked ${tracked.length}`}>
                     {tracked.map((e) => {
                       const added = selectedEntities.some((s) => s.name === e);
                       const isExcluded = excluded.has(e);
                       const chartEntity = selectedEntities.find((s) => s.name === e);
                       const dotColor = chartEntity
                         ? CHART_COLORS[chartEntity.colorIndex]
-                        : "#8B5CF6"; // neutral purple if tracked but not charted
+                        : "var(--primary)";
 
                       return (
                         <CommandItem
@@ -177,17 +177,16 @@ export function ChartControls({
                             "data-[selected=true]:bg-accent data-[selected=true]:text-foreground",
                             added && "opacity-40 cursor-not-allowed",
                             isExcluded && "opacity-30 line-through cursor-not-allowed",
-                            !isExcluded && "bg-primary/5", // subtle bg tint for tracked
                           )}
                         >
                           <span
                             className="mr-2 size-2 rounded-full shrink-0 inline-block"
-                            style={{ backgroundColor: isExcluded ? "#4b5563" : dotColor }}
+                            style={{ backgroundColor: isExcluded ? "var(--muted-foreground)" : dotColor }}
                           />
                           {added && <Icon name="check" className="mr-1 size-3" tone="brand" />}
                           {e}
                           {isExcluded && (
-                            <span className="ml-auto text-[10px] text-semantic-red">excluded</span>
+                            <span className="ml-auto text-xs text-semantic-red">excluded</span>
                           )}
                         </CommandItem>
                       );
@@ -197,7 +196,7 @@ export function ChartControls({
 
                 {/* Available section */}
                 {available.length > 0 && (
-                  <CommandGroup heading={`Available (${available.length})`}>
+                  <CommandGroup heading={`Available ${available.length}`}>
                     {available.map((e) => {
                       const added = selectedEntities.some((s) => s.name === e);
                       const isExcluded = excluded.has(e);
@@ -217,11 +216,11 @@ export function ChartControls({
                             isExcluded && "opacity-30 line-through cursor-not-allowed",
                           )}
                         >
-                          <span className="mr-2 size-2 shrink-0" /> {/* spacer for alignment */}
+                          <span className="mr-2 size-2 shrink-0" />
                           {added && <Icon name="check" className="mr-1 size-3" tone="brand" />}
                           {e}
                           {isExcluded && (
-                            <span className="ml-auto text-[10px] text-semantic-red">excluded</span>
+                            <span className="ml-auto text-xs text-semantic-red">excluded</span>
                           )}
                         </CommandItem>
                       );
@@ -238,29 +237,29 @@ export function ChartControls({
           size="sm"
           onClick={handleAdd}
           disabled={addDisabled}
-          className="gap-1 text-xs bg-primary/10 border-primary/30 text-primary hover:bg-primary/20"
+          className="gap-1 text-xs"
         >
-          <Icon name="plus" className="size-3" tone="brand" />
+          <Icon name="plus" className="size-3" />
           Add
         </Button>
 
         {selectedEntities.length > 0 && (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs font-mono tabular-nums text-muted-foreground">
             {selectedEntities.length}/{MAX_CHART_ENTITIES}
           </span>
         )}
       </div>
 
       {/* Time window */}
-      <div className="flex gap-0.5 bg-secondary rounded-lg p-0.5">
+      <div className="flex gap-0.5">
         {TIME_WINDOWS.map((w) => (
           <button
             key={w}
             onClick={() => onTimeWindowChange(w)}
             className={cn(
-              "px-2 py-1 text-xs rounded-md transition-colors",
+              "h-7 px-2 font-mono text-xs tabular-nums rounded-md transition-colors",
               timeWindow === w
-                ? "bg-primary/20 text-primary"
+                ? "bg-secondary text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -270,15 +269,15 @@ export function ChartControls({
       </div>
 
       {/* Chart type */}
-      <div className="flex gap-0.5 bg-secondary rounded-lg p-0.5">
+      <div className="flex gap-0.5">
         {CHART_TYPE_ICONS.map((ct) => (
           <button
             key={ct.id}
             onClick={() => onChartTypeChange(ct.id)}
             className={cn(
-              "flex items-center gap-1.5 px-2 py-1 text-xs rounded-md transition-colors",
+              "flex items-center gap-1.5 h-7 px-2 text-xs rounded-md transition-colors",
               chartType === ct.id
-                ? "bg-primary/20 text-primary"
+                ? "bg-secondary text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >

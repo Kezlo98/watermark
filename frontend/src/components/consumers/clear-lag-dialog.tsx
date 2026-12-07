@@ -81,7 +81,7 @@ function getActionButtonLabel(isPending: boolean, isTopicWide: boolean): string 
   if (isPending) {
     return "Clearing…";
   }
-  return isTopicWide ? "Clear All Topic Lag" : "Clear Consumer Lag";
+  return isTopicWide ? "Clear all topic lag" : "Clear consumer lag";
 }
 
 interface ClearLagDialogProps {
@@ -185,7 +185,7 @@ export function ClearLagDialog({ target, onClose, onSuccess }: ClearLagDialogPro
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle
-            className={`flex items-start gap-2 ${isTopicWide ? "text-red-400" : "text-amber-400"}`}
+            className={`flex items-start gap-2 ${isTopicWide ? "text-destructive" : "text-status-rebalancing-foreground dark:text-status-rebalancing"}`}
           >
             <Icon
               name={isTopicWide ? "alert-triangle" : "chevrons-right"}
@@ -196,14 +196,13 @@ export function ClearLagDialog({ target, onClose, onSuccess }: ClearLagDialogPro
           </AlertDialogTitle>
           <AlertDialogDescription asChild>
             <div className="space-y-3 text-foreground text-sm">
-              {/* Scope Summary Box */}
               <div className="text-xs font-mono bg-secondary/70 border border-border rounded-lg p-3 space-y-1.5">
                 {isTopicWide ? (
                   <>
                     <div className="flex justify-between gap-2">
                       <span className="text-muted-foreground">Scope:</span>
-                      <span className="text-red-400 font-semibold">
-                        ALL Consumer Groups ({target.groupCount ?? "all"} group{target.groupCount === 1 ? "" : "s"})
+                      <span className="text-destructive font-medium">
+                        All consumer groups ({target.groupCount ?? "all"} group{target.groupCount === 1 ? "" : "s"})
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
@@ -211,18 +210,18 @@ export function ClearLagDialog({ target, onClose, onSuccess }: ClearLagDialogPro
                       <span className="text-foreground truncate">{target.topicName}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-muted-foreground">Total Lag to Clear:</span>
-                      <span className="text-amber-400 font-semibold">{formatNumber(lagCount)} messages</span>
+                      <span className="text-muted-foreground">Total lag to clear:</span>
+                      <span className="text-status-rebalancing-foreground dark:text-status-rebalancing font-medium">{formatNumber(lagCount)} messages</span>
                     </div>
                   </>
                 ) : (
                   <>
                     <div className="flex justify-between gap-2">
                       <span className="text-muted-foreground">Scope:</span>
-                      <span className="text-emerald-400 font-semibold">This Consumer Group Only</span>
+                      <span className="text-status-healthy-foreground dark:text-status-healthy font-medium">This consumer group only</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-muted-foreground">Consumer Group:</span>
+                      <span className="text-muted-foreground">Consumer group:</span>
                       <span className="text-foreground truncate">{target.groupId}</span>
                     </div>
                     {"topicName" in target && (
@@ -235,8 +234,8 @@ export function ClearLagDialog({ target, onClose, onSuccess }: ClearLagDialogPro
                       </div>
                     )}
                     <div className="flex justify-between gap-2">
-                      <span className="text-muted-foreground">Lag to Clear:</span>
-                      <span className="text-amber-400 font-semibold">
+                      <span className="text-muted-foreground">Lag to clear:</span>
+                      <span className="text-status-rebalancing-foreground dark:text-status-rebalancing font-medium">
                         {formatNumber(lagCount)} message{lagCount === 1 ? "" : "s"}
                         {target.type === "groupPartition" &&
                         target.currentOffset !== undefined &&
@@ -249,9 +248,8 @@ export function ClearLagDialog({ target, onClose, onSuccess }: ClearLagDialogPro
                 )}
               </div>
 
-              {/* Detailed behavior explanation */}
               {isTopicWide ? (
-                <p className="flex items-start gap-2 text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-lg p-2.5">
+                <p className="flex items-start gap-2 text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-2.5">
                   <Icon name="alert-triangle" className="size-4 shrink-0 mt-0.5" tone="danger" />
                   <span>
                     <strong>Topic-wide action:</strong> This will clear <strong>ALL</strong> lagging
@@ -272,7 +270,7 @@ export function ClearLagDialog({ target, onClose, onSuccess }: ClearLagDialogPro
                     continue to be processed normally.
                   </p>
                   {isActiveGroup && (
-                    <p className="flex items-start gap-2 text-xs text-amber-400 bg-amber-500/10 border border-amber-500/20 rounded-lg p-2.5">
+                    <p className="flex items-start gap-2 text-xs text-status-rebalancing-foreground dark:text-status-rebalancing bg-status-rebalancing/10 border border-status-rebalancing/20 rounded-lg p-2.5">
                       <Icon name="alert-triangle" className="size-4 shrink-0 mt-0.5" tone="warning" />
                       <span>
                         Group is currently <strong>{target.groupState}</strong> (active consumers).
@@ -310,8 +308,8 @@ export function ClearLagDialog({ target, onClose, onSuccess }: ClearLagDialogPro
             disabled={!confirmed || isPending}
             className={
               isTopicWide
-                ? "bg-red-600 hover:bg-red-700 text-white disabled:opacity-40"
-                : "bg-amber-600 hover:bg-amber-700 text-white disabled:opacity-40"
+                ? "bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40"
+                : "disabled:opacity-40"
             }
           >
             {getActionButtonLabel(isPending, isTopicWide)}

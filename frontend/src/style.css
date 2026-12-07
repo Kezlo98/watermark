@@ -1,306 +1,137 @@
-/* Google Fonts */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    /* Core — always-dark glassmorphism palette */
-    --background: #0A0A0A;
-    --foreground: #F5F5F5;
-    --primary: #8B5CF6;
-    --primary-foreground: #FFFFFF;
+    --background: #141415;
+    --foreground: #EDEDED;
+    --foreground-secondary: #A1A1A6;
+    --primary: #3AAFA9;
+    --primary-foreground: #0F0F10;
 
-    /* shadcn semantic tokens — mapped to dark glassmorphism palette */
-    --card: #141414;
-    --card-foreground: #F5F5F5;
-    --popover: #141414;
-    --popover-foreground: #F5F5F5;
-    --secondary: rgba(255, 255, 255, 0.08);
-    --secondary-foreground: #F5F5F5;
-    --muted: rgba(255, 255, 255, 0.06);
-    --muted-foreground: #94A3B8;
-    --accent: rgba(255, 255, 255, 0.08);
-    --accent-foreground: #F5F5F5;
-    --destructive: #EF4444;
+    --card: #19191B;
+    --card-foreground: #EDEDED;
+    --popover: #19191B;
+    --popover-foreground: #EDEDED;
+    --secondary: #232325;
+    --secondary-foreground: #EDEDED;
+    --muted: #232325;
+    --muted-foreground: #85858B;
+    --accent: #232325;
+    --accent-foreground: #EDEDED;
+    --destructive: #E5484D;
     --destructive-foreground: #FFFFFF;
-    --border: rgba(255, 255, 255, 0.1);
-    --input: rgba(255, 255, 255, 0.1);
-    --ring: #8B5CF6;
+    --border: rgb(237 237 237 / 0.08);
+    --input: rgb(237 237 237 / 0.12);
+    --ring: var(--primary);
     --radius: 0.625rem;
 
-    /* Project-specific tokens */
-    --glass-panel: #141414;
-    --border-subtle: rgba(255, 255, 255, 0.1);
-    --border-hover: rgba(255, 255, 255, 0.2);
-    --semantic-cyan: #38BDF8;
-    --semantic-purple: #C084FC;
-    --semantic-orange: #FBBF24;
-    --semantic-red: #F87171;
-    --status-healthy: #34D399;
-    --status-healthy-rgb: 52 211 153;
-    --status-rebalancing: #FBBF24;
-    --status-rebalancing-rgb: 251 191 36;
-    --status-dead: #EF4444;
-    --status-dead-rgb: 239 68 68;
-    --status-empty: #94A3B8;
-    --status-empty-rgb: 148 163 184;
+    --glass-panel: var(--card);
+    --border-subtle: var(--border);
+    --border-hover: rgb(237 237 237 / 0.16);
+    --semantic-cyan: #62A8C7;
+    --semantic-purple: #A596D6;
+    --semantic-orange: #D9A441;
+    --semantic-red: #E5484D;
+    --status-healthy: #4CC38A;
+    --status-healthy-rgb: 76 195 138;
+    --status-rebalancing: #D9A441;
+    --status-rebalancing-rgb: 217 164 65;
+    --status-dead: #E5484D;
+    --status-dead-rgb: 229 72 77;
+    --status-empty: #85858B;
+    --status-empty-rgb: 133 133 139;
 
-    /* Sidebar tokens (unused for now, but shadcn expects them) */
-    --sidebar: #0A0A0A;
-    --sidebar-foreground: #F5F5F5;
-    --sidebar-primary: #8B5CF6;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: rgba(255, 255, 255, 0.08);
-    --sidebar-accent-foreground: #F5F5F5;
-    --sidebar-border: rgba(255, 255, 255, 0.1);
-    --sidebar-ring: #8B5CF6;
+    --sidebar: #0F0F10;
+    --sidebar-foreground: #EDEDED;
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: #232325;
+    --sidebar-accent-foreground: #EDEDED;
+    --sidebar-border: var(--border);
+    --sidebar-ring: var(--primary);
 
-    /* Icon tone primaries (Phosphor thin weight: single-stroke, drives `color`) */
-    --icon-default-primary: #F5F5F5;
-    --icon-brand-primary: #8B5CF6;
-    --icon-success-primary: #34D399;
-    --icon-warning-primary: #FBBF24;
-    --icon-danger-primary: #EF4444;
-    --icon-info-primary: #06B6D4;
-    --icon-muted-primary: #94A3B8;
+    /* Gauge: high-water tick, committed fill and lag gap are read from these */
+    --gauge-track: rgb(237 237 237 / 0.08);
+    --gauge-mark: #EDEDED;
+
+    --icon-default-primary: var(--foreground);
+    --icon-brand-primary: var(--primary);
+    --icon-success-primary: var(--status-healthy);
+    --icon-warning-primary: var(--status-rebalancing);
+    --icon-danger-primary: var(--semantic-red);
+    --icon-info-primary: var(--semantic-cyan);
+    --icon-muted-primary: var(--muted-foreground);
   }
 
   .light {
-    --background: #F8FAFC;
-    --foreground: #0F172A;
-    --primary: #8B5CF6;
+    --background: #FAFAFA;
+    --foreground: #171717;
+    --foreground-secondary: #525252;
+    --primary: #0F766E;
     --primary-foreground: #FFFFFF;
     --card: #FFFFFF;
-    --card-foreground: #0F172A;
+    --card-foreground: #171717;
     --popover: #FFFFFF;
-    --popover-foreground: #0F172A;
-    --secondary: #F1F5F9;
-    --secondary-foreground: #0F172A;
-    --muted: #F1F5F9;
-    --muted-foreground: #64748B;
-    --accent: #F1F5F9;
-    --accent-foreground: #0F172A;
-    --destructive: #EF4444;
+    --popover-foreground: #171717;
+    --secondary: #F4F4F5;
+    --secondary-foreground: #171717;
+    --muted: #F4F4F5;
+    --muted-foreground: #737373;
+    --accent: #F4F4F5;
+    --accent-foreground: #171717;
+    --destructive: #DC2626;
     --destructive-foreground: #FFFFFF;
-    --border: #E2E8F0;
-    --input: #E2E8F0;
-    --ring: #8B5CF6;
-    --glass-panel: #FFFFFF;
-    --border-subtle: #E2E8F0;
-    --border-hover: #CBD5E1;
-    --semantic-cyan: #06B6D4;
-    --semantic-purple: #8B5CF6;
-    --semantic-orange: #F59E0B;
+    --border: rgb(23 23 23 / 0.08);
+    --input: rgb(23 23 23 / 0.12);
+    --border-hover: rgb(23 23 23 / 0.16);
+    --semantic-cyan: #0E7490;
+    --semantic-purple: #6D5BC4;
+    --semantic-orange: #B7791F;
     --semantic-red: #DC2626;
-    --status-healthy: #059669;
-    --status-healthy-rgb: 5 150 105;
-    --status-healthy-foreground: #065F46;
-    --status-rebalancing: #D97706;
-    --status-rebalancing-rgb: 217 119 6;
+    --status-healthy: #16A34A;
+    --status-healthy-rgb: 22 163 74;
+    --status-healthy-foreground: #15803D;
+    --status-rebalancing: #B7791F;
+    --status-rebalancing-rgb: 183 121 31;
     --status-rebalancing-foreground: #92400E;
     --status-dead: #DC2626;
     --status-dead-rgb: 220 38 38;
     --status-dead-foreground: #991B1B;
-    --status-empty: #94A3B8;
-    --status-empty-rgb: 148 163 184;
-    --status-empty-foreground: #475569;
-    --sidebar: #FFFFFF;
-    --sidebar-foreground: #0F172A;
-    --sidebar-primary: #8B5CF6;
-    --sidebar-primary-foreground: #FFFFFF;
-    --sidebar-accent: #F1F5F9;
-    --sidebar-accent-foreground: #0F172A;
-    --sidebar-border: #E2E8F0;
-    --sidebar-ring: #8B5CF6;
-
-    /* Icon tone primaries (light theme) */
-    --icon-default-primary: #0F172A;
-    --icon-brand-primary: #8B5CF6;
-    --icon-success-primary: #059669;
-    --icon-warning-primary: #D97706;
-    --icon-danger-primary: #DC2626;
-    --icon-info-primary: #06B6D4;
-    --icon-muted-primary: #64748B;
+    --status-empty: #737373;
+    --status-empty-rgb: 115 115 115;
+    --status-empty-foreground: #525252;
+    --sidebar: #F4F4F5;
+    --sidebar-foreground: #171717;
+    --sidebar-accent: #FFFFFF;
+    --sidebar-accent-foreground: #171717;
+    --gauge-track: rgb(23 23 23 / 0.08);
+    --gauge-mark: #171717;
   }
 
-  /* Accent presets (DESIGN.md §2) — override ONLY the accent tokens.
-     :root[data-accent="…"] (specificity 0,2,0) beats .light (0,1,0), so
-     these win in both themes. Violet has no block: the :root tokens
-     already are violet, so the default look is unchanged.
-     Foreground: dark-mode accents are light, so text on them (primary
-     buttons, sidebar primary surfaces) needs near-black ink. The light
-     blocks below set it back to white, because the light shades are dark
-     enough for white text. Both fg tokens are set together so sidebar
-     primary surfaces always match buttons. */
-  :root[data-accent="stream"] {
-    --primary: #3AAFA9;
-    --ring: #3AAFA9;
-    --sidebar-primary: #3AAFA9;
-    --sidebar-ring: #3AAFA9;
-    --icon-brand-primary: #3AAFA9;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
-  :root[data-accent="phosphor"] {
-    --primary: #5BC98A;
-    --ring: #5BC98A;
-    --sidebar-primary: #5BC98A;
-    --sidebar-ring: #5BC98A;
-    --icon-brand-primary: #5BC98A;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
-  :root[data-accent="amber"] {
-    --primary: #E8A33D;
-    --ring: #E8A33D;
-    --sidebar-primary: #E8A33D;
-    --sidebar-ring: #E8A33D;
-    --icon-brand-primary: #E8A33D;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
-  :root[data-accent="ocean"] {
-    --primary: #4B8DFF;
-    --ring: #4B8DFF;
-    --sidebar-primary: #4B8DFF;
-    --sidebar-ring: #4B8DFF;
-    --icon-brand-primary: #4B8DFF;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
-  :root[data-accent="rose"] {
-    --primary: #F0568A;
-    --ring: #F0568A;
-    --sidebar-primary: #F0568A;
-    --sidebar-ring: #F0568A;
-    --icon-brand-primary: #F0568A;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
-  :root[data-accent="coral"] {
-    --primary: #F26D3D;
-    --ring: #F26D3D;
-    --sidebar-primary: #F26D3D;
-    --sidebar-ring: #F26D3D;
-    --icon-brand-primary: #F26D3D;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
-  :root[data-accent="indigo"] {
-    --primary: #7575F8;
-    --ring: #7575F8;
-    --sidebar-primary: #7575F8;
-    --sidebar-ring: #7575F8;
-    --icon-brand-primary: #7575F8;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
-  :root[data-accent="lime"] {
-    --primary: #A3E635;
-    --ring: #A3E635;
-    --sidebar-primary: #A3E635;
-    --sidebar-ring: #A3E635;
-    --icon-brand-primary: #A3E635;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
-  :root[data-accent="graphite"] {
-    --primary: #D8DEE6;
-    --ring: #D8DEE6;
-    --sidebar-primary: #D8DEE6;
-    --sidebar-ring: #D8DEE6;
-    --icon-brand-primary: #D8DEE6;
-    --primary-foreground: #0A0A0A;
-    --sidebar-primary-foreground: #0A0A0A;
-  }
+  /* Presets override only --primary and its ink; ring, sidebar and icon
+     tokens follow through var(). :root[data-accent] (0,2,0) beats .light
+     (0,1,0), and the .light[data-accent] blocks below tie and come later. */
+  :root[data-accent="violet"] { --primary: #8B5CF6; --primary-foreground: #FFFFFF; }
+  :root[data-accent="phosphor"] { --primary: #5BC98A; --primary-foreground: #0F0F10; }
+  :root[data-accent="amber"] { --primary: #E8A33D; --primary-foreground: #0F0F10; }
+  :root[data-accent="ocean"] { --primary: #4B8DFF; --primary-foreground: #0F0F10; }
+  :root[data-accent="rose"] { --primary: #F0568A; --primary-foreground: #0F0F10; }
+  :root[data-accent="coral"] { --primary: #F26D3D; --primary-foreground: #0F0F10; }
+  :root[data-accent="indigo"] { --primary: #7575F8; --primary-foreground: #0F0F10; }
+  :root[data-accent="lime"] { --primary: #A3E635; --primary-foreground: #0F0F10; }
+  :root[data-accent="graphite"] { --primary: #D8DEE6; --primary-foreground: #0F0F10; }
 
-  /* Light theme: darker accent shades so text-on-accent and accents on
-     white keep contrast, and white foreground back (the dark shades are
-     dark enough for white text). These tie (0,2,0) with the blocks above
-     and come later, so they win on .light. */
-  .light[data-accent="stream"] {
-    --primary: #0F766E;
-    --ring: #0F766E;
-    --sidebar-primary: #0F766E;
-    --sidebar-ring: #0F766E;
-    --icon-brand-primary: #0F766E;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
-  .light[data-accent="phosphor"] {
-    --primary: #15803D;
-    --ring: #15803D;
-    --sidebar-primary: #15803D;
-    --sidebar-ring: #15803D;
-    --icon-brand-primary: #15803D;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
-  .light[data-accent="amber"] {
-    --primary: #B45309;
-    --ring: #B45309;
-    --sidebar-primary: #B45309;
-    --sidebar-ring: #B45309;
-    --icon-brand-primary: #B45309;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
-  .light[data-accent="ocean"] {
-    --primary: #1D4ED8;
-    --ring: #1D4ED8;
-    --sidebar-primary: #1D4ED8;
-    --sidebar-ring: #1D4ED8;
-    --icon-brand-primary: #1D4ED8;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
-  .light[data-accent="rose"] {
-    --primary: #BE185D;
-    --ring: #BE185D;
-    --sidebar-primary: #BE185D;
-    --sidebar-ring: #BE185D;
-    --icon-brand-primary: #BE185D;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
-  .light[data-accent="coral"] {
-    --primary: #C2410C;
-    --ring: #C2410C;
-    --sidebar-primary: #C2410C;
-    --sidebar-ring: #C2410C;
-    --icon-brand-primary: #C2410C;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
-  .light[data-accent="indigo"] {
-    --primary: #4338CA;
-    --ring: #4338CA;
-    --sidebar-primary: #4338CA;
-    --sidebar-ring: #4338CA;
-    --icon-brand-primary: #4338CA;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
-  .light[data-accent="lime"] {
-    --primary: #4D7C0F;
-    --ring: #4D7C0F;
-    --sidebar-primary: #4D7C0F;
-    --sidebar-ring: #4D7C0F;
-    --icon-brand-primary: #4D7C0F;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
-  .light[data-accent="graphite"] {
-    --primary: #475569;
-    --ring: #475569;
-    --sidebar-primary: #475569;
-    --sidebar-ring: #475569;
-    --icon-brand-primary: #475569;
-    --primary-foreground: #FFFFFF;
-    --sidebar-primary-foreground: #FFFFFF;
-  }
+  .light[data-accent="violet"] { --primary: #7C3AED; --primary-foreground: #FFFFFF; }
+  .light[data-accent="phosphor"] { --primary: #15803D; --primary-foreground: #FFFFFF; }
+  .light[data-accent="amber"] { --primary: #B45309; --primary-foreground: #FFFFFF; }
+  .light[data-accent="ocean"] { --primary: #1D4ED8; --primary-foreground: #FFFFFF; }
+  .light[data-accent="rose"] { --primary: #BE185D; --primary-foreground: #FFFFFF; }
+  .light[data-accent="coral"] { --primary: #C2410C; --primary-foreground: #FFFFFF; }
+  .light[data-accent="indigo"] { --primary: #4338CA; --primary-foreground: #FFFFFF; }
+  .light[data-accent="lime"] { --primary: #4D7C0F; --primary-foreground: #FFFFFF; }
+  .light[data-accent="graphite"] { --primary: #475569; --primary-foreground: #FFFFFF; }
 
   * {
     margin: 0;
@@ -312,10 +143,10 @@
   html {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: "Geist Variable", "Geist", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    transition: background-color 200ms ease-out, color 200ms ease-out;
+    transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   body {
@@ -330,20 +161,6 @@
     overflow: hidden;
   }
 
-  /* Film grain — very subtle printed-surface texture (DESIGN.md §5).
-     Fixed, pointer-transparent, above app content but below overlays
-     (dialogs, tooltips, dropdowns and toasts are z-50+). */
-  body::after {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 40;
-    pointer-events: none;
-    opacity: 0.03;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  /* Custom scrollbar — dark mode only; light mode uses native OS scrollbars */
   html:not(.light) ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -354,59 +171,44 @@
   }
 
   html:not(.light) ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.15);
+    background: rgb(237 237 237 / 0.15);
     border-radius: 3px;
   }
 
   html:not(.light) ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.25);
+    background: rgb(237 237 237 / 0.25);
   }
 }
 
 @layer components {
   .glass-panel {
     background: var(--glass-panel);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
   }
   .light .glass-panel {
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
-    border: 1px solid #E2E8F0;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
   }
 
   .glass-sidebar {
-    background: rgba(10, 10, 10, 0.4);
-    backdrop-filter: blur(20px);
-    border-right: 1px solid rgba(255, 255, 255, 0.05);
-  }
-  .light .glass-sidebar {
     background: var(--sidebar);
-    backdrop-filter: none;
     border-right: 1px solid var(--sidebar-border);
-  }
-
-  .text-gradient {
-    background: linear-gradient(135deg, var(--primary), var(--semantic-cyan));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
   }
 }
 
 @layer utilities {
-  /* ⌘K Command Palette entrance animation */
   .palette-enter {
-    animation: palette-in 150ms ease-out;
+    animation: palette-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @keyframes palette-in {
     from {
       opacity: 0;
-      transform: scale(0.95) translateY(-8px);
+      transform: translateY(-8px);
     }
     to {
       opacity: 1;
-      transform: scale(1) translateY(0);
+      transform: translateY(0);
     }
   }
 }

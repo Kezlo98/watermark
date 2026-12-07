@@ -7,6 +7,7 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
+import { SectionTitle } from "@/components/shared/section-title";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useDensity } from "@/hooks/use-density";
 import { cn } from "@/lib/utils";
@@ -26,14 +27,12 @@ export function VersionHistory({ subjectName }: VersionHistoryProps) {
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <h4 className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">
-          Version History
-        </h4>
+        <SectionTitle as="h4">Version history</SectionTitle>
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="inline-flex">
               <Button variant="outline" size="sm" disabled className="text-xs">
-                Compare Versions
+                Compare versions
               </Button>
             </span>
           </TooltipTrigger>
@@ -54,18 +53,18 @@ export function VersionHistory({ subjectName }: VersionHistoryProps) {
         ) : (
         <table className="w-full">
           <thead>
-            <tr className="bg-secondary">
-              <th className={cn("px-4 text-right text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums", cellPadding)}>Version</th>
-              <th className={cn("px-4 text-right text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums", cellPadding)}>Schema ID</th>
-              <th className={cn("px-4 text-left text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider", cellPadding)}>Type</th>
+            <tr>
+              <th className={cn("px-4 text-right text-xs font-medium text-muted-foreground tabular-nums", cellPadding)}>Version</th>
+              <th className={cn("px-4 text-right text-xs font-medium text-muted-foreground tabular-nums", cellPadding)}>Schema id</th>
+              <th className={cn("px-4 text-left text-xs font-medium text-muted-foreground", cellPadding)}>Type</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
             {versions.map((v) => (
               <tr key={v.version} style={{ height: rowHeight }} className="hover:bg-secondary transition-colors">
-                <td className={cn("px-4 text-sm font-mono text-primary text-right tabular-nums", cellPadding)}>v{v.version}</td>
+                <td className={cn("px-4 text-sm font-mono text-foreground text-right tabular-nums", cellPadding)}>v{v.version}</td>
                 <td className={cn("px-4 text-sm font-mono text-muted-foreground text-right tabular-nums", cellPadding)}>{v.id}</td>
-                <td className={cn("px-4 text-sm text-foreground", cellPadding)}>{v.type}</td>
+                <td className={cn("px-4 text-sm font-mono text-muted-foreground", cellPadding)}>{v.type.toLowerCase()}</td>
               </tr>
             ))}
           </tbody>

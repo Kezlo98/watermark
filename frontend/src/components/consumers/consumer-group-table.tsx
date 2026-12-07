@@ -10,23 +10,17 @@ import {
   TooltipTrigger,
   TooltipContent,
 } from "@/components/ui/tooltip";
-import { cn, copyToClipboard, formatNumber } from "@/lib/utils";
+import { copyToClipboard, formatNumber } from "@/lib/utils";
 import type { ConsumerGroup, ConsumerGroupState } from "@/types/kafka";
 import { useKafkaQuery } from "@/hooks/use-kafka-query";
 import { useReadOnly } from "@/hooks/use-read-only";
 import { GetConsumerGroups } from "@/lib/wails-client";
 import { AlertIndicator } from "./alert-indicator";
+import { LagFigure } from "./lag-figure";
+import { STATE_VARIANT } from "./state-variant";
 import { ClearLagDialog, type ClearLagTarget } from "./clear-lag-dialog";
 import { useLagAlertsStore } from "@/store/lag-alerts";
 import type { RowContextMenuItem } from "@/components/shared/row-context-menu";
-
-const STATE_MAP: Record<ConsumerGroupState, "healthy" | "rebalancing" | "dead" | "empty"> = {
-  Stable: "healthy",
-  Rebalancing: "rebalancing",
-  Dead: "dead",
-  Empty: "empty",
-  Unknown: "empty",
-};
 
 interface ConsumerGroupTableProps {
   onGroupClick: (groupId: string) => void;
@@ -66,7 +60,7 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
         <CopyableText
           value={row.original.groupId}
           textClassName="text-foreground font-medium max-w-[420px]"
-          copyLabel="Copy Group ID"
+          copyLabel="Copy group ID"
         />
       ),
     },
@@ -75,7 +69,7 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
       header: "State",
       cell: ({ row }) => (
         <StatusBadge
-          status={STATE_MAP[row.original.state as ConsumerGroupState]}
+          status={STATE_VARIANT[row.original.state as ConsumerGroupState]}
           label={row.original.state}
         />
       ),
@@ -94,11 +88,11 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
         <Tooltip>
           <TooltipTrigger asChild>
             <span className="inline-flex items-center gap-1 cursor-help">
-              Total Lag
+              Total lag
               <Icon name="info" tone="muted" className="size-3" />
             </span>
           </TooltipTrigger>
-          <TooltipContent side="top" className="max-w-xs text-xs font-sans normal-case tracking-normal">
+          <TooltipContent side="top" className="max-w-xs text-xs">
             Active group thresholds: &lt;1,000 normal · 1,000–10,000 elevated (amber) · &gt;10,000 high (red). Empty/Dead groups show retained offset backlog as stale.
           </TooltipContent>
         </Tooltip>
@@ -118,9 +112,7 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
               <TooltipTrigger asChild>
                 <span className="inline-flex items-center gap-1.5 font-mono text-muted-foreground cursor-help">
                   <span>{formatNumber(totalLag)}</span>
-                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary border border-border text-muted-foreground font-sans">
-                    stale
-                  </span>
+                  <span className="text-xs">stale</span>
                 </span>
               </TooltipTrigger>
               <TooltipContent side="top" className="max-w-xs text-xs font-sans">
@@ -130,18 +122,7 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
           );
         }
 
-        const colorClass =
-          totalLag > 10000
-            ? "text-semantic-red font-bold"
-            : totalLag >= 1000
-              ? "text-amber-400 font-semibold"
-              : "text-foreground";
-
-        return (
-          <span className={cn("font-mono", colorClass)}>
-            {formatNumber(totalLag)}
-          </span>
-        );
+        return <LagFigure lag={totalLag} className="font-mono" />;
       },
     },
     ...(hasActiveAlerts
@@ -156,7 +137,7 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
                     <Icon name="info" tone="muted" className="size-3" />
                   </span>
                 </TooltipTrigger>
-                <TooltipContent side="top" className="max-w-xs text-xs font-sans normal-case tracking-normal">
+                <TooltipContent side="top" className="max-w-xs text-xs">
                   Shows active warning/critical breaches from rules configured in Monitoring → Configuration.
                 </TooltipContent>
               </Tooltip>
@@ -168,7 +149,7 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
               return hasAlert ? (
                 <AlertIndicator groupId={row.original.groupId} alerts={alerts} />
               ) : (
-                <span className="text-xs text-muted-foreground/50 font-mono">—</span>
+                <span className="text-xs text-muted-foreground font-mono">—</span>
               );
             },
           } as ColumnDef<ConsumerGroup, unknown>,
@@ -179,7 +160,7 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
   const getRowContextMenu = (group: ConsumerGroup): RowContextMenuItem[] => {
     const items: RowContextMenuItem[] = [
       {
-        label: "Copy Group ID",
+        label: "Copy group ID",
         icon: "copy",
         onSelect: () => copyToClipboard(group.groupId, "Group ID"),
       },
@@ -187,7 +168,7 @@ export function ConsumerGroupTable({ onGroupClick, searchFilter, stateFilter = "
 
     if (!isReadOnly) {
       items.push({
-        label: "Clear Consumer Lag",
+        label: "Clear consumer lag",
         icon: "chevrons-right",
         disabled: group.totalLag <= 0,
         separatorBefore: true,

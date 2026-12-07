@@ -1,3 +1,4 @@
+import { FieldLabel } from "@/components/shared/field-label";
 import { cn } from "@/lib/utils";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -42,7 +43,7 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
     <>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Name</label>
+          <FieldLabel>Name</FieldLabel>
           <input
             type="text"
             value={form.name}
@@ -52,23 +53,23 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
           />
         </div>
         <div>
-          <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Label Color</label>
+          <FieldLabel>Label color</FieldLabel>
           <Select value={form.labelColor} onValueChange={(v) => onChange({ labelColor: v })}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="red"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-red-500 inline-block" />Red (Production)</span></SelectItem>
-                <SelectItem value="orange"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-orange-500 inline-block" />Orange (Staging)</span></SelectItem>
-                <SelectItem value="green"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-green-500 inline-block" />Green (Dev)</span></SelectItem>
-                <SelectItem value="purple"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-violet-500 inline-block" />Purple (Default)</span></SelectItem>
+                <SelectItem value="red"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-semantic-red inline-block" />Red, production</span></SelectItem>
+                <SelectItem value="orange"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-semantic-orange inline-block" />Orange, staging</span></SelectItem>
+                <SelectItem value="green"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-status-healthy inline-block" />Green, dev</span></SelectItem>
+                <SelectItem value="purple"><span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-primary inline-block" />Accent, default</span></SelectItem>
               </SelectContent>
             </Select>
         </div>
       </div>
 
       <div>
-        <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Bootstrap Servers</label>
+        <FieldLabel>Bootstrap servers</FieldLabel>
         <input
           type="text"
           value={form.bootstrapServers}
@@ -80,7 +81,7 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
 
       <div className={cn("grid gap-4", showSaslFields ? "grid-cols-2" : "grid-cols-1")}>
         <div>
-          <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Security Protocol</label>
+          <FieldLabel>Security protocol</FieldLabel>
           <Select value={form.securityProtocol} onValueChange={(v) => onChange({ securityProtocol: v })}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -97,7 +98,7 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
         </div>
         {showSaslFields && (
           <div>
-            <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">SASL Mechanism</label>
+            <FieldLabel>SASL mechanism</FieldLabel>
             <Select value={form.saslMechanism} onValueChange={(v) => onChange({ saslMechanism: v })}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -128,7 +129,7 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
       {showSaslFields && (
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Username</label>
+            <FieldLabel>Username</FieldLabel>
             <input
               type="text"
               value={form.username}
@@ -137,7 +138,7 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
             />
           </div>
           <div>
-            <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Password</label>
+            <FieldLabel>Password</FieldLabel>
             <input
               type="password"
               value={form.password}
@@ -151,9 +152,7 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
 
       {/* Schema Registry */}
       <div>
-        <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
-          Schema Registry URL <span className="text-muted-foreground">(optional)</span>
-        </label>
+        <FieldLabel>Schema Registry URL <span className="text-muted-foreground">(optional)</span></FieldLabel>
         <input
           type="text"
           value={form.schemaRegistryUrl}

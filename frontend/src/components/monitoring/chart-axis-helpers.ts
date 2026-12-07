@@ -83,3 +83,9 @@ export function formatLag(value: number): string {
   if (value >= 1_000) return `${(value / 1_000).toFixed(1)}K`;
   return String(value);
 }
+
+export const AXIS_TICK = {
+  fill: "var(--muted-foreground)",
+  fontSize: 11,
+  fontFamily: "'Geist Mono', ui-monospace, monospace",
+} as const;

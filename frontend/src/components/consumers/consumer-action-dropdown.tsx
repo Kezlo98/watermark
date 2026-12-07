@@ -127,7 +127,7 @@ export function ConsumerActionDropdown({
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => handleAlertOpen(true)}>
             <Icon name="bell" className="size-3.5" />
-            Set Alert
+            Set alert
           </DropdownMenuItem>
           {onClearLag && (
             <DropdownMenuItem
@@ -135,7 +135,7 @@ export function ConsumerActionDropdown({
               onSelect={canClearLag ? onClearLag : undefined}
             >
               <Icon name="chevrons-right" className="size-3.5" tone={canClearLag ? "warning" : undefined} />
-              Clear Consumer Lag
+              Clear consumer lag
             </DropdownMenuItem>
           )}
           <TooltipProvider>
@@ -143,7 +143,7 @@ export function ConsumerActionDropdown({
               <TooltipTrigger asChild>
                 <DropdownMenuItem disabled>
                   <Icon name="chevrons-left" className="size-3.5" />
-                  Reset Offsets
+                  Reset offsets
                 </DropdownMenuItem>
               </TooltipTrigger>
               <TooltipContent>Group must be Empty or Dead to reset offsets</TooltipContent>
@@ -156,10 +156,10 @@ export function ConsumerActionDropdown({
                 <DropdownMenuItem
                   disabled={!canDrop}
                   onSelect={canDrop ? onDropGroup : undefined}
-                  className={canDrop ? "text-red-400 focus:text-red-400" : undefined}
+                  className={canDrop ? "text-destructive focus:text-destructive" : undefined}
                 >
                   <Icon name="trash" className="size-3.5" tone={canDrop ? "danger" : undefined} />
-                  Drop Group
+                  Drop group
                 </DropdownMenuItem>
               </TooltipTrigger>
               {!canDrop && <TooltipContent>Group must be Empty or Dead to drop</TooltipContent>}
@@ -170,7 +170,7 @@ export function ConsumerActionDropdown({
 
       <PopoverContent className="w-72" align="end" sideOffset={8}>
         <div className="space-y-3">
-          <div className="text-sm font-semibold text-foreground">Lag Alert</div>
+          <div className="text-sm font-medium text-foreground">Lag alert</div>
           <div className="text-xs text-muted-foreground truncate font-mono">{groupId}</div>
           <div className="space-y-2">
             <div className="space-y-1">

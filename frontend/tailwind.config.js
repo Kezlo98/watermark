@@ -7,7 +7,10 @@ export default {
       colors: {
         /* shadcn CSS-variable-driven tokens (with alpha-value support via color-mix) */
         background: "color-mix(in srgb, var(--background) calc(<alpha-value> * 100%), transparent)",
-        foreground: "color-mix(in srgb, var(--foreground) calc(<alpha-value> * 100%), transparent)",
+        foreground: {
+          DEFAULT: "color-mix(in srgb, var(--foreground) calc(<alpha-value> * 100%), transparent)",
+          secondary: "color-mix(in srgb, var(--foreground-secondary) calc(<alpha-value> * 100%), transparent)",
+        },
         primary: {
           DEFAULT: "color-mix(in srgb, var(--primary) calc(<alpha-value> * 100%), transparent)",
           foreground: "color-mix(in srgb, var(--primary-foreground) calc(<alpha-value> * 100%), transparent)",
@@ -40,9 +43,14 @@ export default {
         input: "color-mix(in srgb, var(--input) calc(<alpha-value> * 100%), transparent)",
         ring: "color-mix(in srgb, var(--ring) calc(<alpha-value> * 100%), transparent)",
         /* Project-specific tokens */
-        glass: {
-          panel: "var(--glass-panel)",
-          sidebar: "rgba(10, 10, 10, 0.4)",
+        sidebar: {
+          DEFAULT: "color-mix(in srgb, var(--sidebar) calc(<alpha-value> * 100%), transparent)",
+          accent: "color-mix(in srgb, var(--sidebar-accent) calc(<alpha-value> * 100%), transparent)",
+          border: "color-mix(in srgb, var(--sidebar-border) calc(<alpha-value> * 100%), transparent)",
+        },
+        gauge: {
+          track: "var(--gauge-track)",
+          mark: "var(--gauge-mark)",
         },
         semantic: {
           cyan: "color-mix(in srgb, var(--semantic-cyan) calc(<alpha-value> * 100%), transparent)",
@@ -62,19 +70,18 @@ export default {
         },
       },
       fontFamily: {
-        display: ["Space Grotesk", "Geist Variable", "Geist", "Inter", "sans-serif"],
-        body: ["Geist Variable", "Geist", "Inter", "sans-serif"],
-        sans: ["Geist Variable", "Geist", "Inter", "sans-serif"],
-        mono: ["JetBrains Mono", "monospace"],
+        display: ["Geist Variable", "Geist", "sans-serif"],
+        body: ["Geist Variable", "Geist", "sans-serif"],
+        sans: ["Geist Variable", "Geist", "sans-serif"],
+        mono: ["Geist Mono Variable", "Geist Mono", "ui-monospace", "monospace"],
       },
       borderRadius: {
-        glass: "16px",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
-      animation: {
-        "pulse-slow": "pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+      transitionTimingFunction: {
+        DEFAULT: "cubic-bezier(0.22, 1, 0.36, 1)",
       },
     },
   },

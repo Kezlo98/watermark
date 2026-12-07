@@ -1,3 +1,4 @@
+import { SectionTitle } from "@/components/shared/section-title";
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,7 @@ export function ExportImportSection() {
     try {
       setError(null);
       await ExportToFile(clusterId);
-      showSuccess("Exported successfully!");
+      showSuccess("Exported successfully");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed");
     }
@@ -38,7 +39,7 @@ export function ExportImportSection() {
     try {
       setError(null);
       await ExportAllToFile();
-      showSuccess("Exported successfully!");
+      showSuccess("Exported successfully");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed");
     }
@@ -50,7 +51,7 @@ export function ExportImportSection() {
       setError(null);
       await ImportFromFile(clusterId, importMode === "merge");
       invalidate();
-      showSuccess("Import complete!");
+      showSuccess("Import complete");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed");
     }
@@ -59,10 +60,8 @@ export function ExportImportSection() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Icon name="file-json" className="size-4" tone="brand" />
-        <h3 className="text-sm font-display font-bold text-foreground">
-          Topic Annotations
-        </h3>
+        <Icon name="file-json" className="size-4" />
+        <SectionTitle as="h3">Topic annotations</SectionTitle>
       </div>
 
       <p className="text-xs text-muted-foreground leading-relaxed">
@@ -76,7 +75,7 @@ export function ExportImportSection() {
       <div className="flex gap-4 text-xs font-mono">
         <span className="text-muted-foreground">
           Current cluster:{" "}
-          <span className="text-primary">{annotatedCount}</span> annotated
+          <span className="text-foreground">{annotatedCount}</span> annotated
         </span>
       </div>
 
@@ -90,7 +89,7 @@ export function ExportImportSection() {
           className="gap-1.5 text-xs"
         >
           <Icon name="download" className="size-3.5" />
-          Export Current Cluster
+          Export current cluster
         </Button>
         <Button
           variant="outline"
@@ -99,7 +98,7 @@ export function ExportImportSection() {
           className="gap-1.5 text-xs"
         >
           <Icon name="download" className="size-3.5" />
-          Export All Clusters
+          Export all clusters
         </Button>
       </div>
 
@@ -114,7 +113,7 @@ export function ExportImportSection() {
               name="import-mode"
               checked={importMode === "merge"}
               onChange={() => setImportMode("merge")}
-              className="text-primary focus:ring-primary/50"
+              className="accent-primary"
             />
             Merge (keep existing)
           </label>
@@ -124,7 +123,7 @@ export function ExportImportSection() {
               name="import-mode"
               checked={importMode === "replace"}
               onChange={() => setImportMode("replace")}
-              className="text-primary focus:ring-primary/50"
+              className="accent-primary"
             />
             Replace (overwrite all)
           </label>
@@ -137,7 +136,7 @@ export function ExportImportSection() {
           className="gap-1.5 text-xs"
         >
           <Icon name="upload" className="size-3.5" />
-          Import from File
+          Import from file
         </Button>
       </div>
 

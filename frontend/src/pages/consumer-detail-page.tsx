@@ -77,18 +77,16 @@ export function ConsumerDetailPage() {
         className="h-auto p-0 gap-1 text-sm text-muted-foreground hover:no-underline"
       >
         <Icon name="chevron-left" className="size-4" />
-        Consumer Groups
+        Consumer groups
       </Button>
       <div className="flex items-start sm:items-center justify-between gap-4">
         <div className="space-y-1.5 min-w-0 flex-1">
-          <span className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider block">
-            Consumer Group
-          </span>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-mono font-bold tracking-tight text-foreground min-w-0">
+          <span className="text-sm text-foreground-secondary block">Consumer group</span>
+          <h1 className="text-xl sm:text-2xl font-mono font-medium text-foreground min-w-0">
             <CopyableText
               value={groupId}
               alwaysShowCopy
-              copyLabel="Copy Group ID"
+              copyLabel="Copy group ID"
             />
           </h1>
         </div>
@@ -114,7 +112,6 @@ export function ConsumerDetailPage() {
       </div>
 
       <GroupDetailHeader
-        groupId={groupId}
         state={groupState}
         coordinator={detail?.coordinator ?? 0}
         totalLag={totalLag}

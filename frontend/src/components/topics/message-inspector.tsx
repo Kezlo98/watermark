@@ -32,13 +32,13 @@ interface MessageInspectorProps {
 
 export function MessageInspector({ value, offset, format, onClose, onReplay }: MessageInspectorProps) {
   const { content, language } = formatMessageValue(value, format);
-  const { resolvedTheme } = useSettingsStore();
+  const { resolvedTheme, codeFont } = useSettingsStore();
 
   return (
     <div className="glass-panel overflow-hidden flex flex-col">
       <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-secondary">
-        <span className="text-xs font-mono text-muted-foreground">
-          MESSAGE INSPECTOR (Offset: {offset})
+        <span className="text-xs text-muted-foreground">
+          Message inspector <span className="font-mono tabular-nums">· offset {offset}</span>
         </span>
         <div className="flex gap-2">
           {onReplay && (
@@ -48,7 +48,7 @@ export function MessageInspector({ value, offset, format, onClose, onReplay }: M
               onClick={onReplay}
               className="gap-1 text-xs"
             >
-              <Icon name="rotate-ccw" className="size-3" tone="brand" />
+              <Icon name="rotate-ccw" className="size-3" tone="muted" />
               Replay
             </Button>
           )}
@@ -71,7 +71,7 @@ export function MessageInspector({ value, offset, format, onClose, onReplay }: M
         </div>
       </div>
       <div className="flex-1 min-h-[300px]">
-        <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading editor...</div>}>
+        <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading editor</div>}>
           <MonacoEditor
             height="300px"
             language={language}
@@ -82,7 +82,7 @@ export function MessageInspector({ value, offset, format, onClose, onReplay }: M
               minimap: { enabled: false },
               scrollBeyondLastLine: false,
               fontSize: 13,
-              fontFamily: "JetBrains Mono",
+              fontFamily: `${codeFont}, monospace`,
               lineNumbers: "off",
               folding: true,
               renderLineHighlight: "none",

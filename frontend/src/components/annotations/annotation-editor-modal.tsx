@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useAnnotations } from "@/hooks/use-annotations";
 import { Button } from "@/components/ui/button";
+import { FieldLabel } from "@/components/shared/field-label";
 import { ServiceNameInput } from "./service-name-input";
 import * as annotations from "../../../bindings/watermark-01/internal/annotations/models";
 import {
@@ -95,55 +96,47 @@ export function AnnotationEditorModal({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            Edit Annotations:{" "}
-            <span className="text-primary font-mono">{topicName}</span>
+            Edit annotations:{" "}
+            <span className="font-mono">{topicName}</span>
           </DialogTitle>
         </DialogHeader>
 
         <DialogBody className="space-y-5">
           {/* Producers */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-purple-600 dark:text-purple-300 uppercase tracking-wider">
-              Producers
-            </label>
+          <div>
+            <FieldLabel>Producers</FieldLabel>
             <ServiceNameInput
               value={producers}
               onChange={setProducers}
               pendingInput={pendingProducer}
               onPendingInputChange={setPendingProducer}
               suggestions={serviceNames}
-              placeholder="Type producer name and press Enter..."
-              variant="producer"
+              placeholder="Producer name, press Enter"
             />
           </div>
 
           {/* Consumers */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-blue-600 dark:text-blue-300 uppercase tracking-wider">
-              Consumers
-            </label>
+          <div>
+            <FieldLabel>Consumers</FieldLabel>
             <ServiceNameInput
               value={consumers}
               onChange={setConsumers}
               pendingInput={pendingConsumer}
               onPendingInputChange={setPendingConsumer}
               suggestions={serviceNames}
-              placeholder="Type consumer name and press Enter..."
-              variant="consumer"
+              placeholder="Consumer name, press Enter"
             />
           </div>
 
           {/* Notes */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Notes
-            </label>
+          <div>
+            <FieldLabel>Notes</FieldLabel>
             <input
               type="text"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Optional description..."
-              className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground outline-none focus:ring-1 focus:ring-primary/30 transition-colors duration-150"
+              placeholder="Optional description"
+              className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground outline-none focus:ring-1 focus:ring-ring/40 transition-colors duration-150"
             />
           </div>
         </DialogBody>
@@ -158,7 +151,7 @@ export function AnnotationEditorModal({
                 disabled={isSaving}
                 className="h-auto p-0 text-xs text-semantic-red hover:text-semantic-red/80"
               >
-                Remove Annotations
+                Remove annotations
               </Button>
             )}
           </div>
@@ -167,7 +160,7 @@ export function AnnotationEditorModal({
               Cancel
             </Button>
             <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving ? "Saving..." : "Save"}
+              {isSaving ? "Saving" : "Save"}
             </Button>
           </div>
         </DialogFooter>

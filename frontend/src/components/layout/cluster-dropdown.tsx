@@ -21,14 +21,6 @@ const COLOR_DOTS: Record<string, string> = {
   purple: "bg-primary",
 };
 
-/** Vibrant shades for light mode, lighter shades for dark mode */
-const COLOR_TEXT: Record<string, string> = {
-  red: "text-red-700 dark:text-red-400",
-  orange: "text-orange-700 dark:text-orange-400",
-  green: "text-green-700 dark:text-green-400",
-  purple: "text-purple-700 dark:text-violet-400",
-};
-
 export function ClusterDropdown() {
   const {
     activeClusterId,
@@ -79,7 +71,7 @@ export function ClusterDropdown() {
   const statusDot = () => {
     switch (connectionStatus) {
       case "connected":
-        return "bg-status-healthy animate-pulse";
+        return "bg-status-healthy";
       case "connecting":
         return "bg-primary animate-pulse";
       case "error":
@@ -90,14 +82,14 @@ export function ClusterDropdown() {
   };
 
   const statusLabel = () => {
-    if (!activeCluster) return "No Cluster";
+    if (!activeCluster) return "No cluster";
     switch (connectionStatus) {
       case "connected":
         return activeCluster.name;
       case "connecting":
-        return "Connecting...";
+        return "Connecting";
       case "error":
-        return "Connection Failed";
+        return "Connection failed";
       default:
         return activeCluster.name;
     }
@@ -110,32 +102,19 @@ export function ClusterDropdown() {
           variant="outline"
           size="sm"
           className={cn(
-            "gap-2 px-3 py-1.5 h-auto",
-            connectionStatus === "connected"
-              ? "bg-status-healthy/15 dark:bg-status-healthy/5 border-status-healthy/30 dark:border-status-healthy/20 hover:border-status-healthy/50 dark:hover:border-status-healthy/40"
-              : connectionStatus === "error"
-                ? "bg-semantic-red/15 dark:bg-semantic-red/5 border-semantic-red/30 dark:border-semantic-red/20 hover:border-semantic-red/50 dark:hover:border-semantic-red/40"
-                : "bg-secondary border-border hover:border-border-hover"
+            "gap-2 px-3 h-8",
+            connectionStatus === "error" && "border-semantic-red/40"
           )}
         >
           {connectionStatus === "connecting" ? (
-            <Icon name="loader" tone="brand" className="size-3 animate-spin" />
+            <Icon name="loader" tone="brand" className="size-4 animate-spin" />
           ) : (
             <span className={cn("size-2 rounded-full", statusDot())} />
           )}
-          <span className={cn(
-            "text-sm font-medium max-w-[140px] truncate",
-            connectionStatus === "connected"
-              ? "text-status-healthy-foreground dark:text-status-healthy"
-              : connectionStatus === "error"
-                ? "text-status-dead-foreground dark:text-status-dead"
-                : activeCluster
-                  ? (COLOR_TEXT[activeCluster.color] ?? "text-foreground")
-                  : "text-foreground"
-          )}>
+          <span className="text-sm max-w-[140px] truncate text-foreground">
             {statusLabel()}
           </span>
-          <Icon name="chevron-down" tone="muted" className="size-3" />
+          <Icon name="chevron-down" tone="muted" className="size-4" />
         </Button>
       </DropdownMenuTrigger>
 
@@ -152,7 +131,7 @@ export function ClusterDropdown() {
               onClick={openSettings}
               className="h-auto p-0 text-xs"
             >
-              Add a cluster →
+              Add a cluster
             </Button>
           </div>
         ) : (
@@ -168,39 +147,34 @@ export function ClusterDropdown() {
                 onSelect={() => handleSelectCluster(cluster.id)}
                 className={cn(
                   "group/cluster-row flex items-center gap-3 px-3 py-2.5 cursor-pointer",
-                  isThisConnected && "bg-status-healthy/10"
+                  isThisConnected && "bg-secondary"
                 )}
               >
                 <span
                   className={cn(
                     "size-2 rounded-full shrink-0",
                     isThisConnected
-                      ? "bg-status-healthy animate-pulse"
+                      ? "bg-status-healthy"
                       : (COLOR_DOTS[cluster.color] ?? "bg-muted-foreground")
                   )}
                 />
                 <div className="flex-1 min-w-0">
-                  <p className={cn(
-                    "text-sm font-medium truncate",
-                    isThisConnected 
-                      ? "text-status-healthy-foreground dark:text-status-healthy"
-                      : (COLOR_TEXT[cluster.color] ?? "text-foreground")
-                  )}>{cluster.name}</p>
-                  <p className="text-[10px] text-muted-foreground font-mono truncate">
+                  <p className="text-sm truncate text-foreground">{cluster.name}</p>
+                  <p className="text-xs text-muted-foreground font-mono truncate">
                     {cluster.bootstrapServers}
                   </p>
                 </div>
                 {isThisConnected && (
-                  <span className="text-[10px] font-mono text-status-healthy-foreground dark:text-status-healthy shrink-0">
-                    ● Live
+                  <span className="text-xs text-status-healthy-foreground dark:text-status-healthy shrink-0">
+                    Live
                   </span>
                 )}
                 {isWarm && (
                   <span
                     title={isPinned ? "Main cluster: kept connected, never auto-closes" : "Warm connection cached in pool (auto-closes after 15m idle)"}
-                    className="text-[10px] font-mono text-amber-500 dark:text-amber-400 shrink-0"
+                    className="text-xs text-status-rebalancing-foreground dark:text-status-rebalancing shrink-0"
                   >
-                    ● Warm
+                    Warm
                   </span>
                 )}
                 <button
@@ -223,7 +197,7 @@ export function ClusterDropdown() {
                     isPinned ? "opacity-100" : "opacity-0 group-hover/cluster-row:opacity-60 hover:!opacity-100"
                   )}
                 >
-                  <Icon name="pin" tone={isPinned ? "brand" : "muted"} weight={isPinned ? "fill" : "regular"} className="size-3.5" />
+                  <Icon name="pin" tone={isPinned ? "brand" : "muted"} weight={isPinned ? "fill" : "regular"} className="size-4" />
                 </button>
               </DropdownMenuItem>
             );
@@ -232,7 +206,7 @@ export function ClusterDropdown() {
 
         {/* Connection error */}
         {connectionStatus === "error" && connectionError && (
-          <div className="mx-1 mb-1 px-3 py-2 rounded-lg bg-semantic-red/10 text-semantic-red text-[10px] font-mono">
+          <div className="mx-1 mb-1 px-3 py-2 rounded-lg bg-semantic-red/10 text-semantic-red text-xs font-mono">
             {connectionError}
           </div>
         )}
@@ -246,7 +220,7 @@ export function ClusterDropdown() {
               onSelect={handleDisconnect}
               className="flex-1 justify-center text-semantic-red focus:text-semantic-red"
             >
-              <Icon name="power" tone="danger" className="size-3" />
+              <Icon name="power" tone="danger" className="size-4" />
               Disconnect
             </DropdownMenuItem>
           )}
@@ -254,14 +228,14 @@ export function ClusterDropdown() {
             onSelect={openSettings}
             className="flex-1 justify-center"
           >
-            <Icon name="settings" className="size-3" />
+            <Icon name="settings" className="size-4" />
             Manage
           </DropdownMenuItem>
           <DropdownMenuItem
             onSelect={openSettings}
             className="justify-center text-primary focus:text-primary"
           >
-            <Icon name="plus" tone="brand" className="size-3" />
+            <Icon name="plus" tone="brand" className="size-4" />
           </DropdownMenuItem>
         </div>
       </DropdownMenuContent>

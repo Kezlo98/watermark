@@ -24,7 +24,7 @@ export function AnnotationJsonViewer({
   annotations,
 }: AnnotationJsonViewerProps) {
   const [copied, setCopied] = useState(false);
-  const { resolvedTheme } = useSettingsStore();
+  const { resolvedTheme, codeFont } = useSettingsStore();
 
   const jsonContent = JSON.stringify(annotations, null, 2);
 
@@ -49,8 +49,8 @@ export function AnnotationJsonViewer({
             "group-data-[state=open]:rotate-90"
           )}
         />
-        <Icon name="code" className="size-3.5" tone="brand" />
-        Raw Config
+        <Icon name="code" className="size-3.5" tone="muted" />
+        Raw config
       </CollapsibleTrigger>
 
       <CollapsibleContent>
@@ -72,7 +72,7 @@ export function AnnotationJsonViewer({
               </Button>
             </TooltipTrigger>
             <TooltipContent side="top" className="text-xs">
-              {copied ? "Copied!" : "Copy to clipboard"}
+              {copied ? "Copied" : "Copy to clipboard"}
             </TooltipContent>
           </Tooltip>
           <Suspense fallback={<div className="flex justify-center items-center h-full p-4"><Icon name="loader" className="w-4 h-4 animate-spin" tone="muted" /></div>}>
@@ -88,7 +88,7 @@ export function AnnotationJsonViewer({
                 folding: true,
                 scrollBeyondLastLine: false,
                 fontSize: 12,
-                fontFamily: "'JetBrains Mono', monospace",
+                fontFamily: `${codeFont}, monospace`,
                 padding: { top: 12, bottom: 12 },
                 overviewRulerLanes: 0,
                 hideCursorInOverviewRuler: true,

@@ -111,11 +111,11 @@ export function MessagesTable({
                   />
                 </th>
               )}
-              <th className={cn("px-4 text-right text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums", cellPadding)}>P</th>
-              <th className={cn("px-4 text-right text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums", cellPadding)}>Offset</th>
-              <th className={cn("px-4 text-left text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider", cellPadding)}>Timestamp</th>
-              <th className={cn("px-4 text-left text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider", cellPadding)}>Key</th>
-              <th className={cn("px-4 text-left text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider", cellPadding)}>Value</th>
+              <th className={cn("px-4 text-right text-xs font-medium text-muted-foreground tabular-nums", cellPadding)}>P</th>
+              <th className={cn("px-4 text-right text-xs font-medium text-muted-foreground tabular-nums", cellPadding)}>Offset</th>
+              <th className={cn("px-4 text-left text-xs font-medium text-muted-foreground", cellPadding)}>Timestamp</th>
+              <th className={cn("px-4 text-left text-xs font-medium text-muted-foreground", cellPadding)}>Key</th>
+              <th className={cn("px-4 text-left text-xs font-medium text-muted-foreground", cellPadding)}>Value</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
@@ -136,7 +136,7 @@ export function MessagesTable({
                   <EmptyState
                     icon="layers"
                     title="No messages found"
-                    description="Click Refresh to fetch latest records from the topic."
+                    description="Click Refresh to fetch the latest records from the topic."
                   />
                 </td>
               </tr>
@@ -159,9 +159,9 @@ export function MessagesTable({
                       className={cn(
                         "cursor-pointer transition-colors duration-150",
                         !selectMode && selectedMessage?.partition === msg.partition && selectedMessage?.offset === msg.offset
-                          ? "bg-primary/10"
+                          ? "bg-accent"
                           : selectMode && isChecked
-                            ? "bg-primary/5"
+                            ? "bg-secondary"
                             : "hover:bg-secondary"
                       )}
                     >
@@ -178,8 +178,8 @@ export function MessagesTable({
                       <td className={cn("px-4 text-sm font-mono tabular-nums text-foreground text-right", cellPadding)}>{msg.partition}</td>
                       <td className={cn("px-4 text-sm font-mono tabular-nums text-foreground text-right", cellPadding)}>{msg.offset}</td>
                       <td className={cn("px-4 text-sm font-mono tabular-nums text-muted-foreground", cellPadding)}>{formatLocalTimestamp(msg.timestamp)}</td>
-                      <td className={cn("px-4 text-sm font-mono text-semantic-purple", cellPadding)}>{msg.key}</td>
-                      <td className={cn("px-4 text-sm font-mono text-semantic-cyan truncate max-w-xs", cellPadding)}>{msg.value}</td>
+                      <td className={cn("px-4 text-sm font-mono text-foreground-secondary", cellPadding)}>{msg.key}</td>
+                      <td className={cn("px-4 text-sm font-mono text-foreground truncate max-w-xs", cellPadding)}>{msg.value}</td>
                     </tr>
                   </MessageContextMenu>
                 );
@@ -193,7 +193,7 @@ export function MessagesTable({
       <div className="flex items-center justify-between px-4 py-2.5 border-t border-border bg-secondary/80">
         {/* Page size selector */}
         <div className="flex items-center gap-2">
-          <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-wider">Rows</span>
+          <span className="text-xs text-muted-foreground">Rows</span>
           <div className="flex gap-0.5">
             {PAGE_SIZE_OPTIONS.map((size) => (
               <button
@@ -202,7 +202,7 @@ export function MessagesTable({
                 className={cn(
                   "px-2 py-1 text-xs font-mono tabular-nums rounded transition-[color,background-color,border-color] duration-150",
                   pageSize === size
-                    ? "bg-primary/20 text-primary border border-primary/30 font-semibold"
+                    ? "bg-accent text-foreground border border-border"
                     : "text-muted-foreground hover:text-foreground hover:bg-secondary border border-transparent"
                 )}
               >

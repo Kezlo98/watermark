@@ -1,4 +1,3 @@
-import { Icon } from "@/components/ui/icon";
 import type { IconName } from "@/lib/icon-map";
 import type { Tone } from "@/components/ui/icon";
 import { cn } from "@/lib/utils";
@@ -6,45 +5,27 @@ import { cn } from "@/lib/utils";
 interface MetricCardProps {
   label: string;
   value: string | number;
-  icon: IconName;
+  /** Accepted for call-site compatibility; cards are numbers only and do not render it. */
+  icon?: IconName;
   tone?: Tone;
   trend?: { value: string; positive: boolean };
   className?: string;
 }
 
-export function MetricCard({
-  label,
-  value,
-  icon,
-  tone = "brand",
-  trend,
-  className,
-}: MetricCardProps) {
+export function MetricCard({ label, value, trend, className }: MetricCardProps) {
   return (
     <div className={cn("glass-panel p-5", className)}>
-      <div className="flex items-start justify-between mb-3">
-        <span className="text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
-          {label}
-        </span>
-        <div
-          className={cn(
-            "flex items-center justify-center size-9 rounded-lg",
-            "bg-primary/10"
-          )}
-        >
-          <Icon name={icon} tone={tone} className="size-4" />
-        </div>
+      <span className="block text-sm text-foreground-secondary">{label}</span>
+      <div className="mt-2 font-sans text-3xl leading-none font-medium text-foreground tabular-nums">
+        {value}
       </div>
-      <div className="font-mono text-2xl font-bold text-foreground tabular-nums">{value}</div>
       {trend && (
         <div
           className={cn(
-            "mt-1 text-xs font-medium flex items-center gap-1.5",
-            trend.positive ? "text-status-healthy" : "text-semantic-red"
+            "mt-2 text-sm flex items-center gap-1.5",
+            trend.positive ? "text-status-healthy-foreground dark:text-status-healthy" : "text-semantic-red"
           )}
         >
-          {/* Status dot, not an arrow: "All Healthy" is a state, not a
-              metric that went up or down. */}
           <span
             className={cn(
               "size-1.5 rounded-full shrink-0",

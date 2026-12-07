@@ -77,7 +77,7 @@ export function MessagesFilterBar({
       <div className="flex items-center gap-2.5 flex-wrap">
         {/* Start position */}
         <div className="flex items-center gap-1.5">
-          <span className="text-xs font-mono text-muted-foreground">Start:</span>
+          <span className="text-xs text-muted-foreground">Start</span>
           <Select value={startPosition} onValueChange={(v) => onStartPositionChange(v as StartPosition)}>
             <SelectTrigger className="h-8 w-auto px-2.5 text-xs font-medium">
               <SelectValue />
@@ -85,8 +85,8 @@ export function MessagesFilterBar({
             <SelectContent>
               <SelectItem value="Latest">Latest</SelectItem>
               <SelectItem value="Earliest">Earliest</SelectItem>
-              <SelectItem value="CustomOffset">Custom Offset</SelectItem>
-              <SelectItem value="FromDate">From Date</SelectItem>
+              <SelectItem value="CustomOffset">Custom offset</SelectItem>
+              <SelectItem value="FromDate">From date</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -99,7 +99,7 @@ export function MessagesFilterBar({
             value={customOffset}
             onChange={(e) => onCustomOffsetChange(Math.max(0, Number(e.target.value)))}
             placeholder="Offset"
-            className="h-8 w-28 px-2.5 bg-secondary border border-border rounded-lg text-xs text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="h-8 w-28 px-2.5 bg-secondary border border-border rounded-lg text-xs text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-ring/40"
           />
         )}
 
@@ -109,13 +109,13 @@ export function MessagesFilterBar({
             type="datetime-local"
             value={fromDate}
             onChange={(e) => onFromDateChange(e.target.value)}
-            className="h-8 px-2.5 bg-secondary border border-border rounded-lg text-xs text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="h-8 px-2.5 bg-secondary border border-border rounded-lg text-xs text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-ring/40"
           />
         )}
 
         {/* Format */}
         <div className="flex items-center gap-1.5">
-          <span className="text-xs font-mono text-muted-foreground">Format:</span>
+          <span className="text-xs text-muted-foreground">Format</span>
           <Select value={format} onValueChange={(v) => onFormatChange(v as MessageFormat)}>
             <SelectTrigger className="h-8 w-auto px-2.5 text-xs font-medium">
               <SelectValue />
@@ -130,7 +130,7 @@ export function MessagesFilterBar({
 
         {/* Fetch limit */}
         <div className="flex items-center gap-1.5">
-          <span className="text-xs font-mono text-muted-foreground">Limit:</span>
+          <span className="text-xs text-muted-foreground">Limit</span>
           <Select value={String(fetchLimit)} onValueChange={(v) => onFetchLimitChange(Number(v))}>
             <SelectTrigger className="h-8 w-auto px-2.5 text-xs font-medium">
               <SelectValue />
@@ -145,13 +145,13 @@ export function MessagesFilterBar({
 
         {/* Body contains filter */}
         <div className="flex items-center gap-1.5">
-          <span className="text-xs font-mono text-muted-foreground">Contains:</span>
+          <span className="text-xs text-muted-foreground">Contains</span>
           <input
             type="text"
             value={bodyFilter}
             onChange={(e) => onBodyFilterChange(e.target.value)}
-            placeholder="key or value…"
-            className="h-8 w-36 px-2.5 bg-secondary border border-border rounded-lg text-xs text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+            placeholder="Key or value"
+            className="h-8 w-36 px-2.5 bg-secondary border border-border rounded-lg text-xs text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-ring/40"
           />
         </div>
       </div>
@@ -166,11 +166,11 @@ export function MessagesFilterBar({
           disabled={isFetching}
           className={cn(
             "h-8 gap-1.5 px-3 text-xs",
-            isFetching && "opacity-60 cursor-wait text-primary bg-primary/10 border-primary/30"
+            isFetching && "opacity-60 cursor-wait"
           )}
         >
-          <Icon name="refresh" tone={isFetching ? "brand" : "default"} className={cn("size-3.5", isFetching && "animate-spin")} />
-          {isFetching ? "Fetching…" : "Refresh"}
+          <Icon name="refresh" tone="default" className={cn("size-3.5", isFetching && "animate-spin")} />
+          {isFetching ? "Fetching" : "Refresh"}
         </Button>
 
         {/* Sort direction toggle */}
@@ -180,7 +180,7 @@ export function MessagesFilterBar({
               variant="outline"
               size="sm"
               onClick={onSortDirToggle}
-              aria-label="Sort by time (ASC/DESC)"
+              aria-label="Sort by time (ascending or descending)"
               className="h-8 gap-1.5 px-2.5 text-xs text-muted-foreground"
             >
               {sortDir === "asc" ? <Icon name="arrow-up" className="size-3.5" /> : <Icon name="arrow-down" className="size-3.5" />}
@@ -199,18 +199,18 @@ export function MessagesFilterBar({
           className={cn(
             "h-8 gap-1.5 px-2.5 text-xs",
             autoRefresh
-              ? "text-emerald-400 bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20"
+              ? "text-foreground bg-accent"
               : "text-muted-foreground"
           )}
         >
-          {autoRefresh ? <Icon name="timer-off" className="size-3.5" tone="success" /> : <Icon name="timer" className="size-3.5" />}
+          {autoRefresh ? <Icon name="timer-off" className="size-3.5" /> : <Icon name="timer" className="size-3.5" />}
           {autoRefresh ? (
             <>
               Stop
               <span className="tabular-nums font-mono text-xs opacity-80">({countdown}s)</span>
             </>
           ) : (
-            "Auto (10s)"
+            "Auto refresh (10s)"
           )}
         </Button>
 
@@ -223,11 +223,11 @@ export function MessagesFilterBar({
           className={cn(
             "h-8 gap-1.5 px-2.5 text-xs",
             selectMode
-              ? "text-primary bg-primary/10 border-primary/30 hover:bg-primary/20"
+              ? "text-foreground bg-accent"
               : "text-muted-foreground"
           )}
         >
-          <Icon name="check-square" className="size-3.5" tone={selectMode ? "brand" : "muted"} />
+          <Icon name="check-square" className="size-3.5" tone={selectMode ? "default" : "muted"} />
           Select{selectedCount > 0 && ` (${selectedCount})`}
         </Button>
 
@@ -236,10 +236,10 @@ export function MessagesFilterBar({
           variant="outline"
           size="sm"
           onClick={onStartLiveTail}
-          className="h-8 gap-1.5 px-3 text-xs text-emerald-400 bg-emerald-500/10 border-emerald-500/30 hover:bg-emerald-500/20"
+          className="h-8 gap-1.5 px-3 text-xs"
         >
-          <Icon name="radio" className="size-3.5" tone="success" />
-          Live Tail
+          <Icon name="radio" className="size-3.5" />
+          Live tail
         </Button>
 
         {/* Message count */}

@@ -101,7 +101,7 @@ export function UpdateChangelogModal({ isOpen, onClose, updateInfo }: UpdateChan
       <DialogContent className="max-w-lg max-h-[80vh] flex flex-col" showCloseButton={!isUpdating && state !== "success"}>
         <DialogHeader className="shrink-0">
           <div>
-            <DialogTitle className="text-lg">Update Available</DialogTitle>
+            <DialogTitle className="text-lg">Update available</DialogTitle>
             <DialogDescription className="mt-0.5">
               {formatVersion(updateInfo.currentVersion)} → {formatVersion(updateInfo.latestVersion)}
             </DialogDescription>
@@ -113,17 +113,17 @@ export function UpdateChangelogModal({ isOpen, onClose, updateInfo }: UpdateChan
           {state === "loading" && (
             <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
               <Icon name="loader" tone="muted" className="size-4 animate-spin" />
-              <span className="text-sm">Loading changelog…</span>
+              <span className="text-sm">Loading changelog</span>
             </div>
           )}
 
           {/* Fetch error */}
           {state === "fetch-error" && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20">
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-semantic-red/10 border border-semantic-red/20">
               <Icon name="alert-circle" tone="danger" className="size-4 shrink-0 mt-0.5" />
               <div>
-                <p className="text-sm font-medium text-red-400">Could not load changelog</p>
-                <p className="text-xs text-red-400/70 mt-0.5">{fetchError}</p>
+                <p className="text-sm font-medium text-semantic-red">Could not load changelog</p>
+                <p className="text-xs text-semantic-red/70 mt-0.5">{fetchError}</p>
               </div>
             </div>
           )}
@@ -132,17 +132,17 @@ export function UpdateChangelogModal({ isOpen, onClose, updateInfo }: UpdateChan
           {state === "success" && (
             <div className="flex items-center gap-2 py-6 justify-center">
               <Icon name="check-circle" tone="success" className="size-5" />
-              <span className="text-sm font-medium text-emerald-400">
-                Updated to {formatVersion(updateInfo.latestVersion)} — Restart to apply
+              <span className="text-sm font-medium text-status-healthy-foreground dark:text-status-healthy">
+                Updated to {formatVersion(updateInfo.latestVersion)}. Restart to apply
               </span>
             </div>
           )}
 
           {/* Update error */}
           {state === "update-error" && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-red-500/10 border border-red-500/20 mb-3">
+            <div className="flex items-start gap-2 p-3 rounded-lg bg-semantic-red/10 border border-semantic-red/20 mb-3">
               <Icon name="alert-circle" tone="danger" className="size-4 shrink-0 mt-0.5" />
-              <p className="text-xs text-red-400">{updateError}</p>
+              <p className="text-xs text-semantic-red">{updateError}</p>
             </div>
           )}
 
@@ -150,7 +150,7 @@ export function UpdateChangelogModal({ isOpen, onClose, updateInfo }: UpdateChan
           {state === "updating" && (
             <div className="flex items-center justify-center py-6 gap-2 text-primary">
               <Icon name="loader" tone="brand" className="size-4 animate-spin" />
-              <span className="text-sm">Downloading update…</span>
+              <span className="text-sm">Downloading update</span>
             </div>
           )}
 
@@ -160,10 +160,10 @@ export function UpdateChangelogModal({ isOpen, onClose, updateInfo }: UpdateChan
               {visibleNotes.map((note) => (
                 <div key={note.version}>
                   <div className="flex items-center gap-2 mb-1.5">
-                    <span className="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-full bg-primary/20 text-primary border border-primary/30">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-secondary text-foreground border border-border">
                       {formatVersion(note.version)}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">{note.date}</span>
+                    <span className="text-xs text-muted-foreground">{note.date}</span>
                   </div>
                   <div className="pl-1">{renderChangelogMarkdown(note.notes)}</div>
                 </div>
@@ -193,7 +193,7 @@ export function UpdateChangelogModal({ isOpen, onClose, updateInfo }: UpdateChan
                 onClick={handleSkip}
                 disabled={isUpdating}
               >
-                Skip This Version
+                Skip this version
               </Button>
             )}
             <Button
@@ -203,7 +203,7 @@ export function UpdateChangelogModal({ isOpen, onClose, updateInfo }: UpdateChan
               className="gap-2"
             >
               {isUpdating && <Icon name="loader" className="size-3.5 animate-spin" />}
-              {isUpdating ? "Updating…" : `Update to ${formatVersion(updateInfo.latestVersion)}`}
+              {isUpdating ? "Updating" : `Update to ${formatVersion(updateInfo.latestVersion)}`}
             </Button>
           </DialogFooter>
         )}

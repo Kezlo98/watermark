@@ -15,10 +15,7 @@ const columns: ColumnDef<TopicConfig, unknown>[] = [
     header: "Config",
     cell: ({ row }) => (
       <div className="flex items-center gap-2">
-        {row.original.isOverridden && (
-          <span className="w-0.5 h-5 bg-primary rounded-full" />
-        )}
-        <span className={cn("font-mono text-sm", row.original.isOverridden && "text-primary")}>
+        <span className={cn("font-mono text-sm", row.original.isOverridden ? "text-foreground font-medium" : "text-foreground-secondary")}>
           {row.original.name}
         </span>
       </div>
@@ -71,7 +68,7 @@ export function ConfigurationTab({ topicName }: ConfigurationTabProps) {
       {/* Toolbar */}
       <div className="flex items-center justify-between">
         <span className="text-xs font-mono text-muted-foreground">
-          <span className="text-primary">{overriddenCount}</span> overridden
+          <span className="text-foreground tabular-nums">{overriddenCount}</span> overridden
         </span>
         <Button
           size="sm"
@@ -80,7 +77,7 @@ export function ConfigurationTab({ topicName }: ConfigurationTabProps) {
           className="gap-1.5 text-xs"
         >
           <Icon name="bookmark" className="size-3" />
-          Save as Template
+          Save as template
         </Button>
       </div>
 
@@ -88,9 +85,6 @@ export function ConfigurationTab({ topicName }: ConfigurationTabProps) {
       <DataTable
         data={configs}
         columns={columns}
-        highlightRow={(row) =>
-          row.isOverridden ? "bg-primary/5 border-l-2 border-primary" : undefined
-        }
       />
 
       {/* Save Template Modal */}

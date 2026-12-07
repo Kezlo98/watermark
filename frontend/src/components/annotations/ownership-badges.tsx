@@ -16,10 +16,16 @@ export function OwnershipBadges({
 }: OwnershipBadgesProps) {
   const hasAny = producers.length > 0 || consumers.length > 0;
 
+  const side = (names: string[]) => {
+    const extra = names.length - maxVisible;
+    const shown = names.slice(0, maxVisible).join(", ");
+    return extra > 0 ? `${shown} +${extra}` : shown;
+  };
+
   return (
     <div
       className={cn(
-        "flex flex-wrap items-center gap-1",
+        "flex items-center gap-1 min-w-0 text-xs font-mono text-foreground-secondary",
         onEdit && "cursor-pointer group"
       )}
       onClick={(e) => {
@@ -29,42 +35,23 @@ export function OwnershipBadges({
         }
       }}
     >
-      {/* Producer badges */}
-      {producers.slice(0, maxVisible).map((name) => (
-        <span
-          key={`p-${name}`}
-          className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono rounded border bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30 whitespace-nowrap"
-        >
-          <span className="size-1.5 rounded-full bg-purple-400" />
-          {name}
+      {producers.length > 0 && (
+        <span className="truncate" title={`Producers: ${producers.join(", ")}`}>
+          {side(producers)}
         </span>
-      ))}
-      {producers.length > maxVisible && (
-        <span className="text-[10px] font-mono text-purple-600 dark:text-purple-400/70">
-          +{producers.length - maxVisible}
+      )}
+      {producers.length > 0 && consumers.length > 0 && (
+        <span className="text-muted-foreground">→</span>
+      )}
+      {consumers.length > 0 && (
+        <span className="truncate" title={`Consumers: ${consumers.join(", ")}`}>
+          {side(consumers)}
         </span>
       )}
 
-      {/* Consumer badges */}
-      {consumers.slice(0, maxVisible).map((name) => (
-        <span
-          key={`c-${name}`}
-          className="inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px] font-mono rounded border bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 whitespace-nowrap"
-        >
-          <span className="size-1.5 rounded-full bg-blue-400" />
-          {name}
-        </span>
-      ))}
-      {consumers.length > maxVisible && (
-        <span className="text-[10px] font-mono text-blue-600 dark:text-blue-400/70">
-          +{consumers.length - maxVisible}
-        </span>
-      )}
-
-      {/* Edit hint */}
       {onEdit && !hasAny && (
-        <span className="text-[10px] text-muted-foreground group-hover:text-muted-foreground transition-colors italic">
-          + tag
+        <span className="text-xs font-sans text-muted-foreground transition-colors group-hover:text-foreground-secondary">
+          Add tags
         </span>
       )}
       {onEdit && hasAny && (

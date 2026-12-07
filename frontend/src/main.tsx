@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { router } from "./router";
 import { initTheme, initAccent } from "@/store/settings";
 import "@fontsource-variable/geist";
+import "@fontsource-variable/geist-mono";
 import "./style.css";
 
 // Initialize theme + accent preset from localStorage before rendering

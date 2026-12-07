@@ -18,12 +18,14 @@ export function ChartColorPicker({ currentIndex, entities, onSelect }: ChartColo
     <Popover>
       <PopoverTrigger asChild>
         <button
-          className="size-3 rounded-full shrink-0 cursor-pointer ring-1 ring-white/20 hover:ring-white/40 transition-[box-shadow,transform] duration-150 active:scale-90"
+          type="button"
+          aria-label="Change series color"
+          className="size-3 rounded-full shrink-0 cursor-pointer ring-1 ring-border hover:ring-foreground/30 transition-shadow duration-150"
           style={{ backgroundColor: CHART_COLORS[currentIndex] }}
         />
       </PopoverTrigger>
       <PopoverContent
-        className="w-auto p-2 bg-[#0f1115] border border-border"
+        className="w-auto p-2 bg-popover border border-border"
         align="start"
         side="top"
       >
@@ -36,8 +38,8 @@ export function ChartColorPicker({ currentIndex, entities, onSelect }: ChartColo
                 key={i}
                 onClick={() => onSelect(i)}
                 className={cn(
-                  "size-5 rounded-full transition-[box-shadow,transform] duration-150 ease-out active:scale-90 flex items-center justify-center text-[8px] font-bold",
-                  isCurrent && "ring-2 ring-white ring-offset-1 ring-offset-[#0f1115]",
+                  "size-5 rounded-full transition-shadow duration-150 flex items-center justify-center text-xs font-medium text-background",
+                  isCurrent && "ring-2 ring-foreground ring-offset-1 ring-offset-popover",
                 )}
                 style={{ backgroundColor: color }}
                 title={usedBy ? `Used by ${usedBy.name}` : "Available"}

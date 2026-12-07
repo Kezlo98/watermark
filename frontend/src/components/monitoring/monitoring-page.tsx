@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/shared/page-header";
+import { SectionTitle } from "@/components/shared/section-title";
 import { LagMonitorTab } from "./lag-monitor-tab";
 import { LagRankingTab } from "./lag-ranking-tab";
 import { AlertHistoryTab } from "./alert-history-tab";
@@ -67,25 +68,25 @@ export function MonitoringPage() {
                       type="button"
                       variant="outline"
                       size="icon-sm"
-                      aria-label="Alert Notifications"
+                      aria-label="Alert notifications"
                       className="relative"
                     >
                       <Icon name="bell" className="size-3.5" />
                       {unreadAlertsCount > 0 && (
-                        <span className="absolute -top-1 -right-1 flex h-3 min-w-[12px] items-center justify-center rounded-full bg-semantic-red px-1 text-[8px] font-bold text-white leading-none">
+                        <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-semantic-red px-1 font-mono text-xs font-medium tabular-nums text-white leading-none">
                           {unreadAlertsCount}
                         </span>
                       )}
                     </Button>
                   </DialogTrigger>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">Alert Notifications</TooltipContent>
+                <TooltipContent side="bottom">Alert notifications</TooltipContent>
               </Tooltip>
               <DialogContent className="max-w-4xl bg-card border border-border p-6 flex flex-col gap-4 max-h-[85vh]">
                 <DialogHeader className="border-b border-border pb-4 shrink-0 -mx-6 px-6 -mt-2">
-                  <DialogTitle className="text-lg font-bold flex items-center gap-2">
+                  <DialogTitle className="text-lg font-medium flex items-center gap-2">
                     <Icon name="bell" className="size-5" tone="muted" />
-                    Alert Notifications
+                    Alert notifications
                   </DialogTitle>
                 </DialogHeader>
                 <div className="flex-1 overflow-y-auto min-h-0 pt-2 pb-2">
@@ -102,17 +103,17 @@ export function MonitoringPage() {
                       type="button"
                       variant="outline"
                       size="icon-sm"
-                      aria-label="Monitoring Configuration"
+                      aria-label="Monitoring configuration"
                     >
                       <Icon name="settings" className="size-3.5" />
                     </Button>
                   </DialogTrigger>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">Monitoring Configuration</TooltipContent>
+                <TooltipContent side="bottom">Monitoring configuration</TooltipContent>
               </Tooltip>
               <DialogContent className="max-w-2xl bg-card border border-border p-6 flex flex-col gap-4 max-h-[85vh]">
                 <DialogHeader className="border-b border-border pb-4 shrink-0 -mx-6 px-6 -mt-2">
-                  <DialogTitle className="text-lg font-bold">Monitoring Configuration</DialogTitle>
+                  <DialogTitle className="text-lg font-medium">Monitoring configuration</DialogTitle>
                 </DialogHeader>
                 <div className="flex-1 overflow-y-auto min-h-0 pt-2 pb-2">
                   <MonitoringConfigTab />
@@ -133,10 +134,7 @@ export function MonitoringPage() {
 
           {/* Bottom Chart */}
           <div className="flex flex-col gap-4 flex-1 min-h-0 border-t border-border pt-6">
-            <h2 className="text-sm font-bold text-foreground uppercase tracking-wider flex items-center gap-2 shrink-0">
-              <Icon name="bar-chart" className="size-4" tone="brand" />
-              Lag Visualization
-            </h2>
+            <SectionTitle className="shrink-0">Lag history</SectionTitle>
             <LagChartsTab onOpenConfig={() => setConfigOpen(true)} />
           </div>
         </div>

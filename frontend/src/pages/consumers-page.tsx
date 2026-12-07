@@ -38,12 +38,12 @@ export function ConsumersPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Consumer Groups" />
+      <PageHeader title="Consumer groups" />
       <div className="flex items-center gap-4 flex-wrap">
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search consumer groups..."
+          placeholder="Search consumer groups"
           className="w-80"
         />
         <RefreshButton queryKeys={[["consumer-groups"]]} />
@@ -67,7 +67,7 @@ export function ConsumersPage() {
             <label
               className={
                 stateFilter !== "all"
-                  ? "flex items-center gap-2 text-sm text-muted-foreground/50 cursor-not-allowed"
+                  ? "flex items-center gap-2 text-sm text-muted-foreground opacity-50 cursor-not-allowed"
                   : "flex items-center gap-2 text-sm text-muted-foreground cursor-pointer"
               }
             >
@@ -77,12 +77,12 @@ export function ConsumersPage() {
                 onCheckedChange={(v) => setHideEmpty(!!v)}
                 className="size-4"
               />
-              Hide Empty groups
+              Hide empty groups
             </label>
           </TooltipTrigger>
           {stateFilter !== "all" && (
             <TooltipContent side="top" className="text-xs">
-              Clear the state filter to use Hide Empty groups
+              Clear the state filter to use Hide empty groups
             </TooltipContent>
           )}
         </Tooltip>

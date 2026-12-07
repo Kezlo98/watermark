@@ -2,12 +2,15 @@ import { useState, useMemo, Fragment } from "react";
 import { Icon } from "@/components/ui/icon";
 import { CopyableText } from "@/components/shared/copyable-text";
 import { EmptyState } from "@/components/shared/empty-state";
+import { SectionTitle } from "@/components/shared/section-title";
+import { WatermarkGauge } from "@/components/shared/watermark-gauge";
 import { useDensity } from "@/hooks/use-density";
 import { RowContextMenu, type RowContextMenuItem } from "@/components/shared/row-context-menu";
 import { useReadOnly } from "@/hooks/use-read-only";
 import { cn, copyToClipboard, formatNumber } from "@/lib/utils";
 import type { ConsumerGroupOffset, ConsumerGroupState } from "@/types/kafka";
 import { ClearLagDialog, type ClearLagTarget } from "./clear-lag-dialog";
+import { LagFigure } from "./lag-figure";
 
 interface TopicGroup {
   topic: string;
@@ -53,22 +56,20 @@ export function OffsetsLagTable({ groupId, groupState, offsets }: OffsetsLagTabl
 
   return (
     <div>
-      <h3 className="text-sm font-display font-bold text-foreground mb-3 uppercase tracking-wider">
-        Offsets &amp; Lag
-      </h3>
+      <SectionTitle className="mb-3">Offsets and lag</SectionTitle>
       <div className="glass-panel overflow-hidden">
         <div className="overflow-auto max-h-[calc(100vh-320px)]">
           <table className="w-full">
             <thead className="sticky top-0 z-10 bg-card">
               <tr>
-                <th className={cn("px-4 text-left text-[11px] font-mono font-semibold text-muted-foreground uppercase tracking-wider", cellPadding)}>
+                <th className={cn("px-4 text-left text-xs font-medium text-muted-foreground", cellPadding)}>
                   Topic
                 </th>
-                <th className={cn("px-4 text-right text-[11px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums", cellPadding)}>
+                <th className={cn("px-4 text-right text-xs font-medium text-muted-foreground tabular-nums", cellPadding)}>
                   Partitions
                 </th>
-                <th className={cn("px-4 text-right text-[11px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums", cellPadding)}>
-                  Total Lag
+                <th className={cn("px-4 text-right text-xs font-medium text-muted-foreground tabular-nums", cellPadding)}>
+                  Total lag
                 </th>
               </tr>
             </thead>
@@ -88,14 +89,14 @@ export function OffsetsLagTable({ groupId, groupState, offsets }: OffsetsLagTabl
                   const isOpen = expanded.has(g.topic);
                   const topicContextItems: RowContextMenuItem[] = [
                     {
-                      label: "Copy Topic Name",
+                      label: "Copy topic name",
                       icon: "copy",
-                      onSelect: () => copyToClipboard(g.topic, "Topic Name"),
+                      onSelect: () => copyToClipboard(g.topic, "Topic name"),
                     },
                   ];
                   if (!isReadOnly) {
                     topicContextItems.push({
-                      label: "Clear Consumer Lag on Topic",
+                      label: "Clear consumer lag on topic",
                       icon: "chevrons-right",
                       disabled: g.totalLag <= 0,
                       separatorBefore: true,
@@ -116,7 +117,7 @@ export function OffsetsLagTable({ groupId, groupState, offsets }: OffsetsLagTabl
                       {/* Topic summary row */}
                       <RowContextMenu items={topicContextItems}>
                         <tr
-                          className="cursor-pointer hover:bg-secondary transition-colors duration-150"
+                          className="cursor-pointer hover:bg-secondary transition-colors"
                           style={{ height: rowHeight }}
                           onClick={() => toggle(g.topic)}
                         >
@@ -126,14 +127,14 @@ export function OffsetsLagTable({ groupId, groupState, offsets }: OffsetsLagTabl
                                 name="chevron-right"
                                 tone="muted"
                                 className={cn(
-                                  "size-4 transition-transform duration-150 shrink-0",
+                                  "size-4 transition-transform shrink-0",
                                   isOpen && "rotate-90"
                                 )}
                               />
                               <CopyableText
                                 value={g.topic}
                                 textClassName="text-foreground"
-                                copyLabel="Copy Topic Name"
+                                copyLabel="Copy topic name"
                               />
                             </div>
                           </td>
@@ -141,20 +142,7 @@ export function OffsetsLagTable({ groupId, groupState, offsets }: OffsetsLagTabl
                             {g.partitions.length}
                           </td>
                           <td className={cn("px-4 text-sm font-mono tabular-nums text-right", cellPadding)}>
-                            <span
-                              className={cn(
-                                g.totalLag > 10000
-                                  ? "text-semantic-red font-bold"
-                                  : g.totalLag >= 1000
-                                    ? "text-amber-400 font-semibold"
-                                    : "text-foreground"
-                              )}
-                            >
-                              {formatNumber(g.totalLag)}
-                              {g.totalLag > 10000 && (
-                                <Icon name="alert-triangle" className="size-3 inline-block ml-1" tone="danger" />
-                              )}
-                            </span>
+                            <LagFigure lag={g.totalLag} />
                           </td>
                         </tr>
                       </RowContextMenu>
@@ -166,20 +154,21 @@ export function OffsetsLagTable({ groupId, groupState, offsets }: OffsetsLagTabl
                             <table className="w-full bg-secondary">
                               <thead>
                                 <tr className="border-b border-border">
-                                  <th className="px-6 py-2 text-right text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums">Partition</th>
-                                  <th className="px-6 py-2 text-left text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider">Host</th>
-                                  <th className="px-6 py-2 text-right text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums">Current Offset</th>
-                                  <th className="px-6 py-2 text-right text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums">End Offset</th>
-                                  <th className="px-6 py-2 text-right text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider tabular-nums">Lag</th>
+                                  <th className="px-6 py-2 text-right text-xs font-medium text-muted-foreground tabular-nums">Partition</th>
+                                  <th className="px-6 py-2 text-left text-xs font-medium text-muted-foreground">Host</th>
+                                  <th className="px-6 py-2 text-right text-xs font-medium text-muted-foreground tabular-nums">Current offset</th>
+                                  <th className="px-6 py-2 text-right text-xs font-medium text-muted-foreground tabular-nums">End offset</th>
+                                  <th className="px-6 py-2 text-left text-xs font-medium text-muted-foreground w-48">Committed vs end</th>
+                                  <th className="px-6 py-2 text-right text-xs font-medium text-muted-foreground tabular-nums">Lag</th>
                                 </tr>
                               </thead>
-                              <tbody className="divide-y divide-white/[0.03]">
+                              <tbody className="divide-y divide-border">
                                 {g.partitions.map((p) => {
                                   const partContextItems: RowContextMenuItem[] = isReadOnly
                                     ? []
                                     : [
                                         {
-                                          label: `Clear Consumer Lag on Partition ${p.partition}`,
+                                          label: `Clear consumer lag on partition ${p.partition}`,
                                           icon: "chevrons-right",
                                           disabled: p.lag <= 0,
                                           onSelect: () =>
@@ -197,34 +186,29 @@ export function OffsetsLagTable({ groupId, groupState, offsets }: OffsetsLagTabl
                                       ];
 
                                   const partRow = (
-                                    <tr key={p.partition} className="hover:bg-accent/40 transition-colors">
-                                      <td className="px-6 py-2 text-xs font-mono tabular-nums text-muted-foreground text-right">
+                                    <tr key={p.partition} className="h-10 hover:bg-accent/40 transition-colors">
+                                      <td className="px-6 text-xs font-mono tabular-nums text-muted-foreground text-right">
                                         {p.partition}
                                       </td>
-                                      <td className="px-6 py-2 text-xs font-mono text-muted-foreground">
+                                      <td className="px-6 text-xs font-mono text-muted-foreground">
                                         {p.host || "—"}
                                       </td>
-                                      <td className="px-6 py-2 text-xs font-mono tabular-nums text-foreground text-right">
+                                      <td className="px-6 text-xs font-mono tabular-nums text-foreground text-right">
                                         {formatNumber(p.currentOffset)}
                                       </td>
-                                      <td className="px-6 py-2 text-xs font-mono tabular-nums text-foreground text-right">
+                                      <td className="px-6 text-xs font-mono tabular-nums text-foreground text-right">
                                         {formatNumber(p.endOffset)}
                                       </td>
-                                      <td className="px-6 py-2 text-xs font-mono tabular-nums text-right">
-                                        <span
-                                          className={cn(
-                                            p.lag > 10000
-                                              ? "text-semantic-red font-bold"
-                                              : p.lag >= 1000
-                                                ? "text-amber-400 font-semibold"
-                                                : "text-foreground"
-                                          )}
-                                        >
-                                          {formatNumber(p.lag)}
-                                          {p.lag > 10000 && (
-                                            <Icon name="alert-triangle" className="size-3 inline-block ml-1" tone="danger" />
-                                          )}
-                                        </span>
+                                      <td className="px-6 w-48">
+                                        <WatermarkGauge
+                                          size="sm"
+                                          currentOffset={p.currentOffset}
+                                          endOffset={p.endOffset}
+                                          lag={p.lag}
+                                        />
+                                      </td>
+                                      <td className="px-6 text-xs font-mono tabular-nums text-right">
+                                        <LagFigure lag={p.lag} />
                                       </td>
                                     </tr>
                                   );

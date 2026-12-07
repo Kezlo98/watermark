@@ -42,13 +42,13 @@ export interface ChartPreferences {
   chartType: ChartType;
 }
 
-/** Curated 5-color palette for dark background. */
+/** Slot 0 is the app accent and leads; the rest are toned tokens that only tell series apart. */
 export const CHART_COLORS = [
-  "#8B5CF6", // Violet (app accent)
-  "#06B6D4", // Cyan
-  "#F59E0B", // Amber
-  "#F43F5E", // Rose
-  "#10B981", // Emerald
+  "var(--primary)",
+  "var(--semantic-cyan)",
+  "var(--semantic-orange)",
+  "var(--semantic-purple)",
+  "var(--foreground-secondary)",
 ] as const;
 
 export const MAX_CHART_ENTITIES = 5;

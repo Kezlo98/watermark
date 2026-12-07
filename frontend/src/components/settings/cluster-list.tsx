@@ -15,18 +15,17 @@ import { GetClusters, DeleteClusterProfile, DuplicateCluster } from "@/lib/wails
 import { useSettingsStore } from "@/store/settings";
 
 const COLOR_DOTS: Record<string, string> = {
-  red: "bg-red-500",
-  orange: "bg-orange-500",
-  green: "bg-green-500",
+  red: "bg-semantic-red",
+  orange: "bg-semantic-orange",
+  green: "bg-status-healthy",
   purple: "bg-primary",
 };
 
-/** Lighter shades for text readability on dark backgrounds */
 const COLOR_TEXT: Record<string, string> = {
-  red: "text-red-400",
-  orange: "text-orange-400",
-  green: "text-green-400",
-  purple: "text-violet-400",
+  red: "text-semantic-red",
+  orange: "text-semantic-orange",
+  green: "text-status-healthy-foreground dark:text-status-healthy",
+  purple: "text-primary",
 };
 
 export function ClusterList() {
@@ -76,7 +75,7 @@ export function ClusterList() {
     <div className="space-y-3">
       <SettingsCard
         icon="globe"
-        title="Cluster Connections"
+        title="Cluster connections"
         action={
           <Button onClick={() => setEditingClusterId("new")} size="sm" className="gap-1.5 text-xs">
             <Icon name="plus" className="size-3" />
@@ -89,11 +88,11 @@ export function ClusterList() {
           <EmptyState
             icon="power"
             title="No clusters configured"
-            description="Add a Kafka cluster to get started — connect once and Watermark keeps it warm for fast switching."
+            description="Add a Kafka cluster to get started. Watermark keeps connected clusters warm for fast switching."
             action={
               <Button onClick={() => setEditingClusterId("new")} size="sm" className="gap-1.5">
                 <Icon name="plus" className="size-3.5" />
-                Add Your First Cluster
+                Add your first cluster
               </Button>
             }
           />
@@ -117,11 +116,11 @@ export function ClusterList() {
                   className={cn(
                     "size-2.5 rounded-full transition-colors",
                     isConnected
-                      ? "bg-status-healthy animate-pulse"
+                      ? "bg-status-healthy"
                       : isConnecting
-                        ? "bg-primary animate-pulse"
+                        ? "bg-primary"
                         : isWarm
-                          ? "bg-amber-400"
+                          ? "bg-semantic-orange"
                           : "bg-muted-foreground"
                   )}
                 />
@@ -129,36 +128,15 @@ export function ClusterList() {
                     "text-sm font-medium",
                     COLOR_TEXT[cluster.color] ?? "text-foreground"
                   )}>{cluster.name}</span>
-                {cluster.readOnly && (
-                  <span className="text-[10px] font-mono text-muted-foreground px-1.5 py-0.5 bg-secondary rounded border border-border">
-                    Read-Only
-                  </span>
-                )}
-                {isConnected && (
-                  <span className="text-[10px] font-mono text-status-healthy px-1.5 py-0.5 bg-status-healthy/10 rounded border border-status-healthy/20">
-                    Connected
-                  </span>
-                )}
-                {isWarm && (
-                  <span
-                    title="Connection kept warm in pool — auto-closes after 15 minutes of inactivity"
-                    className="text-[10px] font-mono text-amber-400 px-1.5 py-0.5 bg-amber-500/10 rounded border border-amber-500/20"
-                  >
-                    Warm (15m TTL)
-                  </span>
-                )}
-                {isConnecting && (
-                  <span className="text-[10px] font-mono text-primary px-1.5 py-0.5 bg-primary/10 rounded border border-primary/20">
-                    Connecting...
-                  </span>
-                )}
-                {/* Every row states its status in words, not just a dot —
-                    a gray dot alone can't say "never connected" vs "failed". */}
-                {!isConnected && !isConnecting && !isWarm && (
-                  <span className="text-[10px] font-mono text-muted-foreground px-1.5 py-0.5 bg-secondary rounded border border-border">
-                    Disconnected
-                  </span>
-                )}
+                <span
+                  title={isWarm ? "Connection kept warm in pool, closes after 15 minutes of inactivity" : undefined}
+                  className={cn("text-xs", isConnected ? "text-status-healthy-foreground dark:text-status-healthy" : "text-muted-foreground")}
+                >
+                  {[
+                    isConnected ? "Connected" : isConnecting ? "Connecting" : isWarm ? "Warm, 15 min TTL" : "Disconnected",
+                    cluster.readOnly ? "Read-only" : null,
+                  ].filter(Boolean).join(" · ")}
+                </span>
               </div>
               <div className="flex items-center gap-1">
                 {/* Connect/Disconnect toggle */}
@@ -172,7 +150,7 @@ export function ClusterList() {
                       aria-label={isConnected ? "Disconnect" : isWarm ? "Switch to warm connection" : "Connect"}
                       className={cn(
                         isConnected
-                          ? "text-status-healthy hover:text-red-400 hover:bg-red-500/10"
+                          ? "text-status-healthy hover:text-semantic-red hover:bg-semantic-red/10"
                           : "text-muted-foreground hover:text-status-healthy hover:bg-status-healthy/10"
                       )}
                     >
@@ -191,7 +169,7 @@ export function ClusterList() {
                         size="icon-xs"
                         onClick={() => disconnectCluster(cluster.id)}
                         aria-label="Close warm connection in pool"
-                        className="text-amber-400 hover:text-red-400 hover:bg-red-500/10"
+                        className="text-semantic-orange hover:text-semantic-red hover:bg-semantic-red/10"
                       >
                         <Icon name="x" className="size-3.5" />
                       </Button>

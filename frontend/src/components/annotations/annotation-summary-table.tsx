@@ -30,7 +30,7 @@ export function AnnotationSummaryTable({
     <div className="max-h-64 overflow-y-auto rounded-lg border border-border">
       <table className="w-full text-xs">
         <thead className="sticky top-0 bg-card">
-          <tr className="text-left text-muted-foreground uppercase tracking-wider text-[10px]">
+          <tr className="text-left text-muted-foreground">
             <th className={cn("px-3", cellPadding)}>Topic</th>
             <th className={cn("px-3", cellPadding)}>Producers</th>
             <th className={cn("px-3", cellPadding)}>Consumers</th>

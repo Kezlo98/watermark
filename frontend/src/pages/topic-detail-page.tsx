@@ -42,23 +42,18 @@ export function TopicDetailPage() {
         Topics
       </Button>
       <div className="flex items-start sm:items-center justify-between gap-4">
-        <div className="space-y-1.5 min-w-0 flex-1">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <span className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider">
-              Topic
-            </span>
-            <TopicOwnershipHeader
-              topicName={topicId}
-              onEdit={() => setEditorOpen(true)}
-            />
-          </div>
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-mono font-bold tracking-tight text-foreground min-w-0">
+        <div className="space-y-1 min-w-0 flex-1">
+          <h1 className="text-xl sm:text-2xl font-mono font-medium text-foreground min-w-0">
             <CopyableText
               value={topicId}
               alwaysShowCopy
-              copyLabel="Copy Topic Name"
+              copyLabel="Copy topic name"
             />
           </h1>
+          <TopicOwnershipHeader
+            topicName={topicId}
+            onEdit={() => setEditorOpen(true)}
+          />
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <RefreshButton

@@ -101,17 +101,17 @@ export function AlertRefreshControls({
                 className={cn(
                   "h-auto rounded-none gap-1.5 px-2 py-1.5 text-xs",
                   enabled
-                    ? "text-emerald-400 hover:text-emerald-300"
+                    ? "text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 {enabled ? (
-                  <Icon name="pause" className="size-3" tone="success" />
+                  <Icon name="pause" className="size-3" />
                 ) : (
                   <Icon name="play" className="size-3" tone="muted" />
                 )}
                 {enabled && (
-                  <span className="font-mono tabular-nums text-[11px] min-w-[2ch] text-right">
+                  <span className="font-mono tabular-nums text-xs min-w-[2ch] text-right">
                     {secondsLeft}s
                   </span>
                 )}
@@ -119,17 +119,17 @@ export function AlertRefreshControls({
             </TooltipTrigger>
             <TooltipContent side="bottom">
               {enabled
-                ? `Auto-refreshing every ${formatInterval(intervalMs)}. Click to pause.`
-                : "Auto-refresh paused. Click to resume."}
+                ? `Auto-refreshing every ${formatInterval(intervalMs)}. Click to pause`
+                : "Auto-refresh paused. Click to resume"}
             </TooltipContent>
           </Tooltip>
         </TooltipProvider>
 
-        <div className="w-px h-4 bg-accent" />
+        <div className="w-px h-4 bg-border" />
 
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="sm" className="h-auto rounded-none px-2 py-1.5 text-[11px] font-mono text-muted-foreground">
+            <Button variant="ghost" size="sm" className="h-auto rounded-none px-2 py-1.5 text-xs font-mono text-muted-foreground">
               {formatInterval(intervalMs)}
             </Button>
           </DropdownMenuTrigger>
@@ -167,7 +167,7 @@ export function AlertRefreshControls({
               aria-label="Refresh now"
             >
               {isCoolingDown ? (
-                <span className="text-[10px] font-mono tabular-nums w-3.5 h-3.5 flex items-center justify-center">
+                <span className="text-xs font-mono tabular-nums w-3.5 h-3.5 flex items-center justify-center">
                   {cooldownLeft}
                 </span>
               ) : (

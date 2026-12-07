@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
+import { SectionTitle } from "@/components/shared/section-title";
 import type { RankingConfig } from "@/types/ranking-config";
 
 interface RankingConfigPanelProps {
@@ -37,13 +38,11 @@ export function RankingConfigPanel({ config, onUpdate }: RankingConfigPanelProps
 
   return (
     <div className="glass-panel p-4 space-y-4 shrink-0">
-      <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-        Ranking Filters
-      </h3>
+      <SectionTitle as="h3">Ranking filters</SectionTitle>
 
       {/* Min lag threshold */}
       <div className="flex items-center gap-3">
-        <label className="text-xs text-muted-foreground whitespace-nowrap">Min Lag</label>
+        <label className="text-xs text-muted-foreground whitespace-nowrap">Min lag</label>
         <input
           type="number"
           min={0}
@@ -55,13 +54,13 @@ export function RankingConfigPanel({ config, onUpdate }: RankingConfigPanelProps
 
       {/* Exclude globs */}
       <div className="space-y-2">
-        <label className="text-xs text-muted-foreground">Exclude Patterns (glob)</label>
+        <label className="text-xs text-muted-foreground">Exclude patterns (glob)</label>
         <div className="flex flex-wrap gap-1.5">
           {config.excludeGlobs.map((g, i) => (
-            <span key={g} className="flex items-center gap-1 px-2 py-0.5 text-xs bg-semantic-red/10 text-semantic-red border border-semantic-red/20 rounded font-mono">
+            <span key={g} className="flex items-center gap-1 px-2 py-0.5 text-xs bg-secondary text-foreground border border-border rounded font-mono">
               {g}
               <button onClick={() => removeExclude(i)} className="hover:text-foreground">
-                <Icon name="x" className="size-3" tone="danger" />
+                <Icon name="x" className="size-3" tone="muted" />
               </button>
             </span>
           ))}
@@ -87,13 +86,13 @@ export function RankingConfigPanel({ config, onUpdate }: RankingConfigPanelProps
 
       {/* Include overrides */}
       <div className="space-y-2">
-        <label className="text-xs text-muted-foreground">Include Overrides (exact)</label>
+        <label className="text-xs text-muted-foreground">Include overrides (exact)</label>
         <div className="flex flex-wrap gap-1.5">
           {config.includeExact.map((name, i) => (
-            <span key={name} className="flex items-center gap-1 px-2 py-0.5 text-xs bg-emerald-400/10 text-emerald-400 border border-emerald-400/20 rounded font-mono">
+            <span key={name} className="flex items-center gap-1 px-2 py-0.5 text-xs bg-secondary text-foreground border border-border rounded font-mono">
               {name}
               <button onClick={() => removeInclude(i)} className="hover:text-foreground">
-                <Icon name="x" className="size-3" tone="success" />
+                <Icon name="x" className="size-3" tone="muted" />
               </button>
             </span>
           ))}

@@ -1,3 +1,4 @@
+import { FieldLabel } from "@/components/shared/field-label";
 import { useState, useEffect } from "react";
 import { Icon } from "@/components/ui/icon";
 import {
@@ -67,9 +68,7 @@ export function AwsRegionSelect({ value, onChange }: AwsRegionSelectProps) {
 
   return (
     <Popover open={hasDropdown} onOpenChange={(open) => { if (!open) setShowDropdown(false); }}>
-      <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
-        AWS Region
-      </label>
+      <FieldLabel>AWS Region</FieldLabel>
       <PopoverAnchor asChild>
         <div className="relative">
           <input

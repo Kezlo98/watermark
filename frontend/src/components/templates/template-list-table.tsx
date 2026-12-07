@@ -73,8 +73,8 @@ export function TemplateListTable({
       data={templates}
       columns={columns}
       getRowContextMenu={(template): RowContextMenuItem[] => [
-        { label: "Edit Template", icon: "pencil", onSelect: () => onEdit(template) },
-        { label: "Delete Template", icon: "trash", onSelect: () => onDelete(template.id), variant: "destructive", separatorBefore: true },
+        { label: "Edit template", icon: "pencil", onSelect: () => onEdit(template) },
+        { label: "Delete template", icon: "trash", onSelect: () => onDelete(template.id), variant: "destructive", separatorBefore: true },
       ]}
       emptyState={
         <EmptyState

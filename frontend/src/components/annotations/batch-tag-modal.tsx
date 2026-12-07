@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useAnnotations } from "@/hooks/use-annotations";
 import { Button } from "@/components/ui/button";
+import { SectionTitle } from "@/components/shared/section-title";
+import { FieldLabel } from "@/components/shared/field-label";
 import { ServiceNameInput } from "./service-name-input";
 import { useAnnotationUIStore } from "@/store/annotations";
 import * as annotations from "../../../bindings/watermark-01/internal/annotations/models";
@@ -78,18 +80,14 @@ export function BatchTagModal({ topicNames, open, onClose }: BatchTagModalProps)
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            Tag{" "}
-            <span className="text-primary">{topicNames.length}</span>{" "}
-            Topic{topicNames.length > 1 ? "s" : ""}
+            Tag {topicNames.length} topic{topicNames.length > 1 ? "s" : ""}
           </DialogTitle>
         </DialogHeader>
 
         <DialogBody className="space-y-5">
           {/* Selected topics preview */}
           <div className="space-y-1">
-            <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Selected
-            </span>
+            <SectionTitle as="span">Selected</SectionTitle>
             <p className="text-xs text-muted-foreground font-mono truncate">
               {topicNames.slice(0, 5).join(", ")}
               {topicNames.length > 5 && ` +${topicNames.length - 5} more`}
@@ -104,7 +102,7 @@ export function BatchTagModal({ topicNames, open, onClose }: BatchTagModalProps)
                 name="batch-mode"
                 checked={mode === "merge"}
                 onChange={() => setMode("merge")}
-                className="text-primary focus:ring-primary/50"
+                className="accent-primary"
               />
               Merge (keep existing)
             </label>
@@ -114,41 +112,35 @@ export function BatchTagModal({ topicNames, open, onClose }: BatchTagModalProps)
                 name="batch-mode"
                 checked={mode === "replace"}
                 onChange={() => setMode("replace")}
-                className="text-primary focus:ring-primary/50"
+                className="accent-primary"
               />
               Replace (overwrite)
             </label>
           </div>
 
           {/* Producers */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-purple-600 dark:text-purple-300 uppercase tracking-wider">
-              Producers
-            </label>
+          <div>
+            <FieldLabel>Producers</FieldLabel>
             <ServiceNameInput
               value={producers}
               onChange={setProducers}
               pendingInput={pendingProducer}
               onPendingInputChange={setPendingProducer}
               suggestions={serviceNames}
-              placeholder="Type producer name and press Enter..."
-              variant="producer"
+              placeholder="Producer name, press Enter"
             />
           </div>
 
           {/* Consumers */}
-          <div className="space-y-2">
-            <label className="block text-xs font-semibold text-blue-600 dark:text-blue-300 uppercase tracking-wider">
-              Consumers
-            </label>
+          <div>
+            <FieldLabel>Consumers</FieldLabel>
             <ServiceNameInput
               value={consumers}
               onChange={setConsumers}
               pendingInput={pendingConsumer}
               onPendingInputChange={setPendingConsumer}
               suggestions={serviceNames}
-              placeholder="Type consumer name and press Enter..."
-              variant="consumer"
+              placeholder="Consumer name, press Enter"
             />
           </div>
         </DialogBody>
@@ -158,7 +150,7 @@ export function BatchTagModal({ topicNames, open, onClose }: BatchTagModalProps)
             Cancel
           </Button>
           <Button onClick={handleApply} disabled={isSaving || !hasAnyTag}>
-            {isSaving ? "Applying..." : "Apply"}
+            {isSaving ? "Applying" : "Apply"}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -35,7 +35,7 @@ export function AlertHistoryTab() {
 
   // Group by rulePattern
   const grouped = filtered.reduce<Record<string, typeof filtered>>((acc, a) => {
-    const key = a.rulePattern || a.matchedRule || "Unknown Rule";
+    const key = a.rulePattern || a.matchedRule || "Unknown rule";
     if (!acc[key]) acc[key] = [];
     acc[key].push(a);
     return acc;
@@ -55,10 +55,10 @@ export function AlertHistoryTab() {
               key={mode}
               onClick={() => setFilter(mode)}
               className={cn(
-                "px-3 py-1 text-xs rounded border transition-colors capitalize",
+                "h-7 px-3 text-xs rounded-md transition-colors capitalize",
                 filter === mode
-                  ? "bg-primary/20 text-primary border-primary/40"
-                  : "bg-secondary text-muted-foreground border-border hover:border-border-hover",
+                  ? "bg-secondary text-foreground"
+                  : "text-muted-foreground hover:text-foreground",
               )}
             >
               {mode}
@@ -80,7 +80,7 @@ export function AlertHistoryTab() {
                 variant="link"
                 size="sm"
                 onClick={() => clearAll(activeClusterId)}
-                className="h-auto p-0 text-xs text-semantic-red hover:text-red-300"
+                className="h-auto p-0 text-xs text-semantic-red hover:text-semantic-red/80"
               >
                 Clear all
               </Button>
@@ -97,7 +97,7 @@ export function AlertHistoryTab() {
           title={filter === "all" ? "No alerts yet" : "No unread alerts"}
           description={
             filter === "all"
-              ? "Nothing has breached a rule yet. Configure rules in Monitoring Configuration to start alerting."
+              ? "Nothing has breached a rule yet. Configure rules in monitoring configuration to start alerting."
               : "Every alert has been read."
           }
         />
@@ -105,8 +105,8 @@ export function AlertHistoryTab() {
         <div className="glass-panel overflow-hidden">
           {Object.entries(grouped).map(([pattern, groupAlerts]) => (
             <div key={pattern} className="border-b border-border last:border-0">
-              <div className="px-4 py-2 text-xs text-muted-foreground font-medium bg-secondary">
-                Rule: {pattern}
+              <div className="px-4 h-8 flex items-center text-xs text-muted-foreground font-medium bg-secondary">
+                Rule {pattern}
               </div>
               {groupAlerts.map((alert) => (
                 <button
@@ -114,14 +114,17 @@ export function AlertHistoryTab() {
                   onClick={() => handleGroupClick(alert.groupId)}
                   className="w-full flex items-start gap-3 px-4 py-2.5 hover:bg-secondary transition-colors text-left"
                 >
-                  <span className="mt-0.5 shrink-0">
-                    {alert.resolved
-                      ? <Icon name="check-circle" className="size-3.5 mt-0.5" tone="success" />
-                      : alert.level === "critical"
-                        ? <Icon name="circle" className="size-3 mt-1" tone="danger" weight="fill" />
-                        : <Icon name="circle" className="size-3 mt-1" tone="warning" weight="fill" />
-                    }
-                  </span>
+                  <span
+                    className={cn(
+                      "mt-1.5 size-1.5 shrink-0 rounded-full",
+                      alert.resolved
+                        ? "bg-status-healthy"
+                        : alert.level === "critical"
+                          ? "bg-status-dead"
+                          : "bg-status-rebalancing",
+                    )}
+                    aria-hidden
+                  />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span
@@ -132,15 +135,15 @@ export function AlertHistoryTab() {
                       >
                         {alert.groupId}
                       </span>
-                      <span className="text-[10px] text-muted-foreground shrink-0">
+                      <span className="text-xs font-mono tabular-nums text-muted-foreground shrink-0">
                         {relativeTime(alert.timestamp)}
                       </span>
                     </div>
                     <div className="text-xs text-muted-foreground mt-0.5">
-                      Lag: {alert.lag.toLocaleString()} / threshold:{" "}
-                      {alert.threshold.toLocaleString()}
+                      Lag <span className="font-mono tabular-nums">{alert.lag.toLocaleString()}</span> of threshold{" "}
+                      <span className="font-mono tabular-nums">{alert.threshold.toLocaleString()}</span>
                       {alert.resolved && alert.resolvedAt && (
-                        <span className="ml-2 text-emerald-400">
+                        <span className="ml-2 text-status-healthy-foreground dark:text-status-healthy">
                           · Resolved {relativeTime(alert.resolvedAt)}
                         </span>
                       )}

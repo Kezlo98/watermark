@@ -19,7 +19,7 @@ import {
 import { entityDataKey } from "./chart-data-merger";
 import type { ChartEntity } from "./chart-entity-types";
 import { CHART_COLORS, type TimeWindow } from "./chart-entity-types";
-import { generateTicks, formatTimestamp, formatLag } from "./chart-axis-helpers";
+import { AXIS_TICK, generateTicks, formatTimestamp, formatLag } from "./chart-axis-helpers";
 
 interface VisibleEntity extends ChartEntity {
   originalIndex: number;
@@ -55,13 +55,12 @@ export function ChartLineRenderer({
   return (
     <ChartContainer config={chartConfig} className="h-[400px] w-full">
       <LineChart accessibilityLayer data={data} margin={{ left: 12, right: 12 }}>
-        <CartesianGrid vertical={false} stroke="hsl(var(--border))" strokeOpacity={0.5} />
+        <CartesianGrid vertical={false} stroke="var(--border)" />
         <XAxis
           dataKey="timestamp"
           ticks={ticks}
           tickFormatter={(t) => formatTimestamp(t, timeWindow)}
-          stroke="hsl(var(--muted-foreground))"
-          fontSize={11}
+          tick={AXIS_TICK}
           tickLine={false}
           axisLine={false}
           tickMargin={8}
@@ -69,13 +68,12 @@ export function ChartLineRenderer({
         />
         <YAxis
           tickFormatter={formatLag}
-          stroke="hsl(var(--muted-foreground))"
-          fontSize={11}
+          tick={AXIS_TICK}
           tickLine={false}
           axisLine={false}
         />
         <ChartTooltip
-          cursor={false}
+          cursor={{ stroke: "var(--border)" }}
           content={
             <ChartTooltipContent
               indicator="dot"
@@ -88,12 +86,13 @@ export function ChartLineRenderer({
           return (
             <Line
               key={key}
-              type="natural"
+              type="monotone"
               dataKey={key}
               stroke={`var(--color-${key})`}
-              strokeWidth={2}
+              strokeWidth={1.5}
               dot={data.length === 1 ? { r: 4, fill: `var(--color-${key})` } : false}
-              activeDot={{ r: 4 }}
+              activeDot={{ r: 3 }}
+              isAnimationActive={false}
             />
           );
         })}
