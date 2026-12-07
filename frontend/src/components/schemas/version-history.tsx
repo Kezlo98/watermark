@@ -42,7 +42,7 @@ export function VersionHistory({ subjectName }: VersionHistoryProps) {
         </Tooltip>
       </div>
 
-      <div className="glass-panel overflow-hidden">
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
         {versions.length === 0 ? (
           <EmptyState
             compact
@@ -61,7 +61,7 @@ export function VersionHistory({ subjectName }: VersionHistoryProps) {
           </thead>
           <tbody className="divide-y divide-border">
             {versions.map((v) => (
-              <tr key={v.version} style={{ height: rowHeight }} className="hover:bg-secondary transition-colors">
+              <tr key={v.version} style={{ height: rowHeight }} className="hover:bg-raised/60 transition-colors">
                 <td className={cn("px-4 text-sm font-mono text-foreground text-right tabular-nums", cellPadding)}>v{v.version}</td>
                 <td className={cn("px-4 text-sm font-mono text-muted-foreground text-right tabular-nums", cellPadding)}>{v.id}</td>
                 <td className={cn("px-4 text-sm font-mono text-muted-foreground", cellPadding)}>{v.type.toLowerCase()}</td>

@@ -1,144 +1,102 @@
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/shared/page-header";
-import { SectionTitle } from "@/components/shared/section-title";
-import { LagMonitorTab } from "./lag-monitor-tab";
-import { LagRankingTab } from "./lag-ranking-tab";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useOverviewData } from "@/components/dashboard/overview-data";
 import { AlertHistoryTab } from "./alert-history-tab";
-import { LagChartsTab } from "./lag-charts-tab";
 import { MonitoringConfigTab } from "./monitoring-config-tab";
-import { AlertRefreshControls } from "./alert-refresh-controls";
-import { useAlertRefreshPrefs } from "@/hooks/use-alert-refresh-prefs";
-import { useRefreshCountdown } from "@/hooks/use-refresh-countdown";
+import { GroupsByLagCard } from "./groups-by-lag-card";
+import { TopicsByLagCard } from "./topics-by-lag-card";
+import { TrackedLagChart } from "./tracked-lag-chart";
+import { RefreshIntervalPicker } from "./refresh-interval-picker";
 import { useSettingsStore } from "@/store/settings";
 import { useLagAlertsStore } from "@/store/lag-alerts";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
+import { formatNumber } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 export function MonitoringPage() {
-  const { activeClusterId } = useSettingsStore();
+  const activeClusterId = useSettingsStore((s) => s.activeClusterId);
   const { loadConfig, alerts } = useLagAlertsStore();
   const [configOpen, setConfigOpen] = useState(false);
-  const prefs = useAlertRefreshPrefs();
-  const { secondsLeft, refresh } = useRefreshCountdown(
-    prefs.intervalMs,
-    prefs.enabled,
-  );
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const { groups, derived, threshold } = useOverviewData();
 
   useEffect(() => {
-    if (activeClusterId) {
-      loadConfig(activeClusterId);
-    }
+    if (activeClusterId) loadConfig(activeClusterId);
   }, [activeClusterId, loadConfig]);
 
   const unreadAlertsCount = alerts.filter((a) => !a.read).length;
+  const over = derived?.falling.length ?? 0;
 
   return (
-    <div className="min-h-[calc(100vh-128px)] flex flex-col">
-      <PageHeader
-        title="Monitoring"
-        className="mb-4 shrink-0"
-        actions={
-          <>
-            <AlertRefreshControls
-              enabled={prefs.enabled}
-              intervalMs={prefs.intervalMs}
-              secondsLeft={secondsLeft}
-              onToggle={prefs.toggle}
-              onIntervalChange={prefs.setIntervalMs}
-              onRefresh={refresh}
-            />
-
-            <Dialog>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DialogTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon-sm"
-                      aria-label="Alert notifications"
-                      className="relative"
-                    >
-                      <Icon name="bell" className="size-3.5" />
-                      {unreadAlertsCount > 0 && (
-                        <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-semantic-red px-1 font-mono text-xs font-medium tabular-nums text-white leading-none">
-                          {unreadAlertsCount}
-                        </span>
-                      )}
-                    </Button>
-                  </DialogTrigger>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">Alert notifications</TooltipContent>
-              </Tooltip>
-              <DialogContent className="max-w-4xl bg-card border border-border p-6 flex flex-col gap-4 max-h-[85vh]">
-                <DialogHeader className="border-b border-border pb-4 shrink-0 -mx-6 px-6 -mt-2">
-                  <DialogTitle className="text-lg font-medium flex items-center gap-2">
-                    <Icon name="bell" className="size-5" tone="muted" />
-                    Alert notifications
-                  </DialogTitle>
-                </DialogHeader>
-                <div className="flex-1 overflow-y-auto min-h-0 pt-2 pb-2">
-                  <AlertHistoryTab />
-                </div>
-              </DialogContent>
-            </Dialog>
-
-            <Dialog open={configOpen} onOpenChange={setConfigOpen}>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <DialogTrigger asChild>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="icon-sm"
-                      aria-label="Monitoring configuration"
-                    >
-                      <Icon name="settings" className="size-3.5" />
-                    </Button>
-                  </DialogTrigger>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">Monitoring configuration</TooltipContent>
-              </Tooltip>
-              <DialogContent className="max-w-2xl bg-card border border-border p-6 flex flex-col gap-4 max-h-[85vh]">
-                <DialogHeader className="border-b border-border pb-4 shrink-0 -mx-6 px-6 -mt-2">
-                  <DialogTitle className="text-lg font-medium">Monitoring configuration</DialogTitle>
-                </DialogHeader>
-                <div className="flex-1 overflow-y-auto min-h-0 pt-2 pb-2">
-                  <MonitoringConfigTab />
-                </div>
-              </DialogContent>
-            </Dialog>
-          </>
-        }
-      />
-
-      <div className="flex-1 min-h-0">
-        <div className="flex flex-col gap-6 h-full min-h-0">
-          {/* Top Section: Split Rankings (stacks below 1280px, side-by-side with fixed table layout above 1280px) */}
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 shrink-0 z-10">
-            <LagMonitorTab />
-            <LagRankingTab />
-          </div>
-
-          {/* Bottom Chart */}
-          <div className="flex flex-col gap-4 flex-1 min-h-0 border-t border-border pt-6">
-            <SectionTitle className="shrink-0">Lag history</SectionTitle>
-            <LagChartsTab onOpenConfig={() => setConfigOpen(true)} />
-          </div>
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-wrap items-end gap-4">
+        <div className="flex min-w-[min(480px,100%)] flex-1 flex-col gap-1.5">
+          <p className="text-[13px] text-foreground-secondary">Monitoring</p>
+          {!derived ? (
+            <Skeleton className="h-9 w-full max-w-md" />
+          ) : (
+            <h1 className="text-3xl font-semibold leading-tight tracking-tight text-foreground tabular-nums">
+              {over === 0
+                ? "Nothing is over your alert threshold"
+                : `${over === 1 ? "1 group is" : `${formatNumber(over)} groups are`} over your alert threshold`}
+            </h1>
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <RefreshIntervalPicker />
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button type="button" variant="outline" size="icon-lg" aria-label="Alert notifications" className="relative" onClick={() => setHistoryOpen(true)}>
+                <Icon name="bell" className="size-4" aria-hidden />
+                {unreadAlertsCount > 0 && (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-semantic-red px-1 font-mono text-xs font-medium leading-none tabular-nums text-white">
+                    {unreadAlertsCount}
+                  </span>
+                )}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom">Alert notifications</TooltipContent>
+          </Tooltip>
+          <Button type="button" variant="outline" size="lg" onClick={() => setConfigOpen(true)}>
+            <Icon name="settings" className="size-4" aria-hidden />
+            Alert rules
+          </Button>
         </div>
       </div>
+
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] gap-4">
+        <GroupsByLagCard active={derived?.active} threshold={threshold} />
+        <TopicsByLagCard />
+      </div>
+
+      <TrackedLagChart groups={groups} threshold={threshold} onOpenConfig={() => setConfigOpen(true)} />
+
+      <Dialog open={historyOpen} onOpenChange={setHistoryOpen}>
+        <DialogContent className="max-w-4xl bg-card border border-border p-6 flex flex-col gap-4 max-h-[85vh]">
+          <DialogHeader className="border-b border-border pb-4 shrink-0 -mx-6 px-6 -mt-2">
+            <DialogTitle className="text-lg font-medium flex items-center gap-2">
+              <Icon name="bell" className="size-5" tone="muted" />
+              Alert notifications
+            </DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto min-h-0 pt-2 pb-2">
+            <AlertHistoryTab />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={configOpen} onOpenChange={setConfigOpen}>
+        <DialogContent className="max-w-2xl bg-card border border-border p-6 flex flex-col gap-4 max-h-[85vh]">
+          <DialogHeader className="border-b border-border pb-4 shrink-0 -mx-6 px-6 -mt-2">
+            <DialogTitle className="text-lg font-medium">Alert rules and monitoring</DialogTitle>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto min-h-0 pt-2 pb-2">
+            <MonitoringConfigTab />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -1,24 +1,26 @@
 # Design Guidelines (Light)
 
-The light theme keeps the same direction, type, spacing, motion and signature as the dark theme in [design-guidelines.md](design-guidelines.md). This file lists only what differs. The theme class `.light` on `<html>` swaps the tokens in `frontend/src/style.css`; components never branch on theme except for status text shades.
+The light theme keeps the same direction, type, spacing, motion and signature as the dark theme in [design-guidelines.md](design-guidelines.md). This file lists only what differs, for the Tide style. Classic light keeps the `.light` tokens: page `#FAFAFA`, card `#FFFFFF`, raised `#F4F4F5`, text `#171717`, `#525252`, `#737373`, hairline `#171717` at 8%, accent Stream `#0F766E`. The theme class `.light` on `<html>` swaps the tokens in `frontend/src/style.css`; components never branch on theme except for status text shades.
 
 ## Color
 
-The ramp is graphite, as grey as the dark one.
+The ramp is graphite with the same cool tint as dark Tide. Tokens are in `.light[data-style="tide"]`.
 
 | Role | Light | Token |
 |------|-------|-------|
-| Page | `#FAFAFA` | `--background` |
+| Page | `#F6F7F8` | `--background` |
 | Card, popover | `#FFFFFF` | `--card`, `--popover` |
-| Raised (hover, input, sidebar) | `#F4F4F5` | `--secondary`, `--muted`, `--accent`, `--sidebar` |
-| Active nav row | `#FFFFFF` | `--sidebar-accent` |
-| Hairline | `#171717` at 8% | `--border` (inputs 12%, hover 16%) |
-| Primary text | `#171717` | `--foreground` |
-| Secondary text | `#525252` | `--foreground-secondary` |
-| Muted text and icons | `#737373` | `--muted-foreground` |
+| Raised (hover, input, active) | `#EEF0F2` | `--raised`, `--secondary`, `--muted`, `--accent` |
+| Sidebar | `#EEF0F2` | `--sidebar` (active row `#FFFFFF`, `--sidebar-accent`) |
+| Inset | `#E4E7EB` | `--deep` |
+| Hairline | `#DDE1E6` | `--border` (inputs `#CDD2D8`, hover `#B9BFC7`) |
+| Primary text | `#14171A` | `--foreground` |
+| Secondary text | `#4B535C` | `--foreground-secondary` |
+| Muted text and icons | `#5F6770` | `--muted-foreground` |
 
-- Semantic colors darken so they hold contrast on white: healthy `#16A34A` (text `#15803D`), warning `#B7791F` (text `#92400E`), danger `#DC2626` (text `#991B1B`), info `#0E7490`. Components that need readable text use the `*-foreground` status classes in light and the plain ones in dark (`text-status-healthy-foreground dark:text-status-healthy`).
-- The accent is a darker shade of the dark one so white text on it, and the accent as ink on white, both reach 4.5:1. Stream is `#0F766E`. Every preset has its light shade in `.light[data-accent]`.
+- Lag signature darkens to hold contrast on white: data blue and primary `#1A6DAA` (5.5:1 on white, white on it 5.5:1), lag orange `#A55A08` (5.2:1 on white, 4.8:1 on the page), danger `#B3261E`. Pink `#E5608F` stays the logo only.
+- Components that need readable status text use the `*-foreground` status classes in light and the plain ones in dark (`text-status-rebalancing-foreground dark:text-status-rebalancing`). Healthy keeps the Classic light shades.
+- Every accent preset has its light shade in `.light[data-accent]`; the **Tide** preset is `#1A6DAA` and **Stream** is `#0F766E` (explicit `.light[data-style="tide"][data-accent="stream"]` block). White text on any of them reaches 4.5:1.
 
 ## Depth
 
@@ -26,7 +28,7 @@ Light themes have neutral, small shadows: `0 1px 2px rgba(0,0,0,0.05)` on cards 
 
 ## Gauge
 
-The gauge track is the hairline color (`--gauge-track`), the end-offset tick is primary text (`--gauge-mark`), and the committed fill is the accent. Warning and danger gaps use the same tones as in dark.
+The gauge track is the hairline color (`--gauge-track`), the end-offset tick is primary text (`--gauge-mark`), and the committed fill is the accent. Lag gaps use the light lag orange and danger above.
 
 ## Scrollbars
 
@@ -35,6 +37,6 @@ Dark mode styles the scrollbar to a hairline-colored thumb. Light mode uses the 
 ## Checks before shipping a light screen
 
 - Muted text is for meta only; body text is primary or secondary.
-- Raised surfaces are visible against the page: the active nav row (white) reads against the sidebar (`#F4F4F5`) through its hairline.
+- Raised surfaces are visible against the page: the active nav row (white) reads against the sidebar (`#EEF0F2`) through its hairline.
 - Keyboard focus shows the accent ring on every control.
-- Switching theme and accent in Preferences changes tokens only, with no layout shift.
+- Switching style, theme and accent in Preferences changes tokens only, with no layout shift.

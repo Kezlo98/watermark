@@ -1,392 +1,214 @@
-import { useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
-import { type ColumnDef } from "@tanstack/react-table";
-import { DataTable } from "@/components/shared/data-table";
-import { CopyableText } from "@/components/shared/copyable-text";
-import { EmptyState } from "@/components/shared/empty-state";
-import { RowContextMenu, type RowContextMenuItem } from "@/components/shared/row-context-menu";
-import { ClearLagDialog, type ClearLagTarget } from "@/components/consumers/clear-lag-dialog";
-import { Icon } from "@/components/ui/icon";
+import { LagBar } from "@/components/shared/lag-bar";
 import { Button } from "@/components/ui/button";
-import {
-  Tooltip,
-  TooltipTrigger,
-  TooltipContent,
-} from "@/components/ui/tooltip";
-import { SectionTitle } from "@/components/shared/section-title";
-import { LagOverviewChart } from "@/components/dashboard/lag-overview-chart";
+import { Skeleton } from "@/components/ui/skeleton";
+import { useGroupDisplayName } from "@/hooks/use-group-display-name";
 import { lagLevel } from "@/lib/lag";
-import { cn, copyToClipboard, formatBytes, formatNumber } from "@/lib/utils";
-import type { Broker, ConsumerGroup } from "@/types/kafka";
-import { useKafkaQuery, clusterQueryKey } from "@/hooks/use-kafka-query";
-import { useReadOnly } from "@/hooks/use-read-only";
-import { useSettingsStore } from "@/store/settings";
-import { GetDashboardData, GetTopics, GetConsumerGroups } from "@/lib/wails-client";
+import { cn, formatBytes, formatCompact, formatNumber } from "@/lib/utils";
+import type { ConsumerGroup } from "@/types/kafka";
+import { ANONYMOUS_PREFIX, type useOverviewData } from "./overview-data";
 
-// One backend call serves both health and brokers, avoiding duplicate Metadata + LogDirs round-trips.
-function useDashboardData() {
-  return useKafkaQuery(
-    ["dashboard"],
-    GetDashboardData,
-    { staleTime: 30_000, refetchInterval: 30_000 },
-  );
+type Overview = ReturnType<typeof useOverviewData>;
+type Derived = NonNullable<Overview["derived"]>;
+
+const MAX_FALLING = 5;
+const MAX_STALE = 3;
+
+function Mono({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={cn("font-mono", className)}>{children}</span>;
 }
 
-// Invalidates only this widget's query; the page-level RefreshButton owns the Cmd+R binding.
-function WidgetRefreshButton({ queryKey, label }: { queryKey: string[]; label: string }) {
-  const queryClient = useQueryClient();
-  const activeClusterId = useSettingsStore((s) => s.activeClusterId);
-  const [spinning, setSpinning] = useState(false);
+function plural(n: number, one: string, many: string) {
+  return `${formatNumber(n)} ${n === 1 ? one : many}`;
+}
+
+export function OverviewHeading({ clusterName, derived }: { clusterName?: string; derived?: Derived }) {
+  const falling = derived?.falling.length ?? 0;
+  const { fallingTopic, fallingTopicCount } = derived ?? {};
   return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-xs"
-          aria-label={label}
-          onClick={() => {
-            setSpinning(true);
-            queryClient
-              .invalidateQueries({ queryKey: clusterQueryKey(activeClusterId, queryKey) })
-              .finally(() => setTimeout(() => setSpinning(false), 600));
-          }}
-        >
-          <Icon name="refresh" className={cn("size-3.5", spinning && "animate-spin")} />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent side="top">{label}</TooltipContent>
-    </Tooltip>
-  );
-}
-
-const LAG_TEXT = {
-  ok: "text-foreground",
-  warn: "text-status-rebalancing",
-  critical: "text-semantic-red",
-} as const;
-
-function useConsumerGroups() {
-  return useKafkaQuery(["consumer-groups"], GetConsumerGroups, { staleTime: 30_000 });
-}
-
-function isStale(g: ConsumerGroup) {
-  return g.state === "Empty" || g.state === "Dead";
-}
-
-function Stat({ label, value, valueClassName }: { label: string; value: string; valueClassName?: string }) {
-  return (
-    <div className="flex flex-col gap-1 min-w-0">
-      <span className="text-sm text-foreground-secondary">{label}</span>
-      <span className={cn("text-2xl leading-8 font-medium tabular-nums text-foreground", valueClassName)}>
-        {value}
-      </span>
-    </div>
-  );
-}
-
-export function DashboardStats() {
-  const { data } = useDashboardData();
-  const health = data?.health;
-  // Same ["topics"] query as the Topics page, user topics only, so both pages show one number.
-  const { data: topics } = useKafkaQuery(["topics"], GetTopics, { staleTime: 30_000 });
-  const { data: groups } = useConsumerGroups();
-  const userTopicCount = topics ? topics.filter((t) => !t.isInternal).length : health?.topicCount;
-  const activeLag = groups
-    ? groups.filter((g) => !isStale(g)).reduce((sum, g) => sum + g.totalLag, 0)
-    : undefined;
-  const degraded = !!health && health.status !== "healthy";
-
-  return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-4 px-1">
-      <Stat
-        label={degraded ? `Brokers online · ${health.status}` : "Brokers online"}
-        value={health ? `${health.brokersOnline}/${health.brokersTotal}` : "—"}
-        valueClassName={degraded ? "text-semantic-red" : undefined}
-      />
-      <Stat label="Topics" value={userTopicCount?.toString() ?? "—"} />
-      <Stat label="Total size" value={health ? formatBytes(health.totalSize) : "—"} />
-      <Stat
-        label="Active consumer lag"
-        value={activeLag === undefined ? "—" : formatNumber(activeLag)}
-        valueClassName={activeLag === undefined ? undefined : LAG_TEXT[lagLevel(activeLag)]}
-      />
-    </div>
-  );
-}
-
-const brokerColumns: ColumnDef<Broker, unknown>[] = [
-  {
-    accessorKey: "id",
-    header: "ID",
-    cell: ({ row }) => (
-      <span className="inline-flex items-center gap-2 font-mono">
-        {row.original.id}
-        {row.original.isController && (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span className="text-xs text-muted-foreground cursor-help">controller</span>
-            </TooltipTrigger>
-            <TooltipContent side="top" className="text-xs">
-              Coordinates metadata and partition leadership
-            </TooltipContent>
-          </Tooltip>
-        )}
-      </span>
-    ),
-  },
-  {
-    accessorKey: "host",
-    header: "Host / IP",
-    cell: ({ row }) => (
-      <CopyableText
-        value={row.original.host}
-        textClassName="max-w-[300px] text-foreground"
-        copyLabel="Copy broker host"
-      />
-    ),
-  },
-  {
-    accessorKey: "port",
-    header: "Port",
-    meta: { align: "right" },
-    cell: ({ row }) => <span className="font-mono text-muted-foreground tabular-nums">{row.original.port}</span>,
-  },
-  {
-    accessorKey: "partitions",
-    header: "Partitions",
-    meta: { align: "right" },
-    cell: ({ row }) => <span className="font-mono tabular-nums">{formatNumber(row.original.partitions)}</span>,
-  },
-  {
-    accessorKey: "size",
-    header: "Size",
-    meta: { align: "right" },
-    cell: ({ row }) => <span className="font-mono tabular-nums">{formatBytes(row.original.size)}</span>,
-  },
-];
-
-export function BrokerTable({ className }: { className?: string }) {
-  const { data } = useDashboardData();
-  return (
-    <div className={cn("min-w-0", className)}>
-      <SectionTitle className="mb-3">Brokers</SectionTitle>
-      <DataTable data={data?.brokers ?? []} columns={brokerColumns} />
-    </div>
-  );
-}
-
-function LagGroupRow({
-  g,
-  isReadOnly,
-  onClear,
-  onNavigate,
-}: {
-  g: ConsumerGroup;
-  isReadOnly: boolean;
-  onClear: (t: ClearLagTarget) => void;
-  onNavigate: (groupId: string) => void;
-}) {
-  const lagColor = isStale(g) ? "text-muted-foreground" : LAG_TEXT[lagLevel(g.totalLag)];
-  const contextItems: RowContextMenuItem[] = [
-    {
-      label: "Copy group ID",
-      icon: "copy",
-      onSelect: () => copyToClipboard(g.groupId, "Group ID"),
-    },
-  ];
-  if (!isReadOnly) {
-    contextItems.push({
-      label: "Clear consumer lag",
-      icon: "chevrons-right",
-      disabled: g.totalLag <= 0,
-      separatorBefore: true,
-      onSelect: () =>
-        onClear({
-          type: "group",
-          groupId: g.groupId,
-          groupState: g.state,
-          totalLag: g.totalLag,
-        }),
-    });
-  }
-  return (
-    <RowContextMenu items={contextItems}>
-      <div
-        onClick={() => onNavigate(g.groupId)}
-        className="flex items-center justify-between gap-3 h-9 px-2 -mx-2 rounded-md cursor-pointer hover:bg-secondary transition-colors"
-      >
-        <CopyableText value={g.groupId} textClassName="text-foreground text-xs" copyLabel="Copy group ID" />
-        <div className="flex items-center gap-3 shrink-0 text-xs font-mono">
-          {g.state !== "Stable" && !isStale(g) && <span className="text-muted-foreground">{g.state}</span>}
-          <span className={cn("w-20 text-right tabular-nums", lagColor)}>{formatNumber(g.totalLag)}</span>
-        </div>
-      </div>
-    </RowContextMenu>
-  );
-}
-
-function ViewAllLink({ to, label }: { to: string; label: string }) {
-  const navigate = useNavigate();
-  return (
-    <button
-      type="button"
-      onClick={() => navigate({ to })}
-      className="text-xs text-muted-foreground hover:text-foreground transition-colors rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-    >
-      {label}
-    </button>
-  );
-}
-
-function TopConsumerLag() {
-  const navigate = useNavigate();
-  const isReadOnly = useReadOnly();
-  const [clearTarget, setClearTarget] = useState<ClearLagTarget | null>(null);
-  const { data: groups = [] } = useConsumerGroups();
-
-  // Empty/Dead groups keep retained offset backlog that never decreases, so ranking them
-  // would bury live lag; they get their own quiet list below.
-  const activeLagGroups = useMemo(
-    () =>
-      groups
-        .filter((g) => !isStale(g))
-        .sort((a, b) => b.totalLag - a.totalLag)
-        .slice(0, 5),
-    [groups],
-  );
-  const staleGroups = useMemo(
-    () => groups.filter(isStale).sort((a, b) => b.totalLag - a.totalLag),
-    [groups],
-  );
-  const topStaleGroups = staleGroups.slice(0, 3);
-
-  const goToGroup = (groupId: string) =>
-    navigate({ to: "/consumers/$groupId", params: { groupId } });
-
-  return (
-    <div className="glass-panel p-6 flex flex-col gap-3 min-w-0">
-      <div className="flex items-center justify-between">
-        <SectionTitle>Top consumer lag</SectionTitle>
-        <div className="flex items-center gap-2">
-          <WidgetRefreshButton queryKey={["consumer-groups"]} label="Refresh consumer groups" />
-          <ViewAllLink to="/consumers" label="View all" />
-        </div>
-      </div>
-
-      {groups.length === 0 ? (
-        <EmptyState
-          compact
-          icon="users"
-          title="No consumer groups"
-          description="No consumer groups exist on this cluster yet."
-        />
+    <div className="space-y-3">
+      <p className="text-sm text-foreground-secondary">Overview{clusterName ? ` of ${clusterName}` : ""}</p>
+      {!derived ? (
+        <Skeleton className="h-16 w-full max-w-xl" />
       ) : (
-        <>
-          {activeLagGroups.length === 0 ? (
-            <p className="py-2 text-xs text-muted-foreground">
-              No active consumer groups right now. Every group is empty or dead.
-            </p>
+        <h1 className="max-w-3xl text-3xl sm:text-4xl font-semibold leading-tight tracking-tight text-foreground">
+          {falling === 0 ? (
+            "Everything is caught up."
           ) : (
-            <div className="flex flex-col">
-              {activeLagGroups.map((g) => (
-                <LagGroupRow
-                  key={g.groupId}
-                  g={g}
-                  isReadOnly={isReadOnly}
-                  onClear={setClearTarget}
-                  onNavigate={goToGroup}
-                />
-              ))}
-            </div>
+            <>
+              {falling === 1 ? "1 group is" : `${formatNumber(falling)} groups are`} falling behind
+              {fallingTopic && (
+                <>
+                  {" on "}
+                  <Mono className="text-lag">{fallingTopic}</Mono>
+                  {fallingTopicCount && fallingTopicCount > 1 ? ` and ${fallingTopicCount - 1} more` : ""}
+                </>
+              )}
+              . Everything else is caught up.
+            </>
           )}
-
-          {topStaleGroups.length > 0 && (
-            <div className="border-t border-border pt-3">
-              <p className="text-xs text-muted-foreground">
-                Stale backlog, {staleGroups.length} inactive group{staleGroups.length === 1 ? "" : "s"}
-              </p>
-              <p className="text-xs text-muted-foreground/80 mb-1">
-                Retained from empty or dead groups. It will not decrease until consumers rejoin.
-              </p>
-              <div className="flex flex-col opacity-80">
-                {topStaleGroups.map((g) => (
-                  <LagGroupRow
-                    key={g.groupId}
-                    g={g}
-                    isReadOnly={isReadOnly}
-                    onClear={setClearTarget}
-                    onNavigate={goToGroup}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </>
+        </h1>
       )}
-      <ClearLagDialog target={clearTarget} onClose={() => setClearTarget(null)} />
     </div>
   );
 }
 
-export function DashboardLagSection() {
-  const { data: groups = [] } = useConsumerGroups();
-  const groupIds = useMemo(() => groups.map((g) => g.groupId), [groups]);
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-6 items-start">
-      <LagOverviewChart clusterGroupIds={groupIds} />
-      <TopConsumerLag />
-    </div>
-  );
+function groupSubtitle(g: ConsumerGroup): string {
+  const topics = g.topics.length > 2 ? `${g.topics.slice(0, 2).join(", ")} +${g.topics.length - 2}` : g.topics.join(", ");
+  const parts = [topics, g.groupId.startsWith(ANONYMOUS_PREFIX) ? "anonymous group" : ""].filter(Boolean);
+  return parts.length ? parts.join(", ") : "consumer group";
 }
 
-export function LargestTopics({ className }: { className?: string }) {
+export function FallingBehindCard({ derived, threshold, className }: { derived?: Derived; threshold: number; className?: string }) {
   const navigate = useNavigate();
-  const { data: topics = [] } = useKafkaQuery(["topics"], GetTopics, { staleTime: 30_000 });
-  const topTopics = useMemo(
-    () =>
-      topics
-        .filter((t) => !t.isInternal)
-        .sort((a, b) => b.size - a.size)
-        .slice(0, 5),
-    [topics],
-  );
+  const displayName = useGroupDisplayName();
+  const top = derived?.active.slice(0, MAX_FALLING) ?? [];
+  const max = top[0]?.totalLag ?? 0;
 
   return (
-    <div className={cn("glass-panel p-6 flex flex-col gap-3 min-w-0", className)}>
-      <div className="flex items-center justify-between">
-        <SectionTitle>Largest topics</SectionTitle>
-        <div className="flex items-center gap-2">
-          <WidgetRefreshButton queryKey={["topics"]} label="Refresh topics" />
-          <ViewAllLink to="/topics" label="View all" />
-        </div>
+    <section className={cn("glass-panel p-6 flex flex-col gap-4 min-w-0", className)}>
+      <div className="flex items-center justify-between gap-3">
+        <h2 className="text-base font-semibold text-foreground">Falling behind</h2>
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/consumers" })}
+          className="text-sm text-data hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          All groups
+        </button>
       </div>
-
-      {topTopics.length === 0 ? (
-        <EmptyState
-          compact
-          icon="layers"
-          title="No user topics found"
-          description="This cluster has no non-internal topics yet."
-        />
-      ) : (
-        <div className="flex flex-col">
-          {topTopics.map((t) => (
-            <div
-              key={t.name}
-              onClick={() => navigate({ to: "/topics/$topicId", params: { topicId: t.name } })}
-              className="flex items-center justify-between gap-3 h-9 px-2 -mx-2 rounded-md cursor-pointer hover:bg-secondary transition-colors"
-            >
-              <CopyableText value={t.name} textClassName="text-foreground text-xs" copyLabel="Copy topic name" />
-              <div className="flex items-center gap-3 shrink-0 text-xs font-mono text-muted-foreground tabular-nums">
-                <span>{t.partitions}p</span>
-                <span className="text-foreground w-20 text-right">{formatBytes(t.size)}</span>
-              </div>
-            </div>
+      {!derived ? (
+        <div className="space-y-4">
+          {Array.from({ length: MAX_FALLING }, (_, i) => (
+            <Skeleton key={i} className="h-10 w-full" />
           ))}
         </div>
+      ) : top.length === 0 ? (
+        <p className="py-6 text-sm text-foreground-secondary">No active consumer groups right now.</p>
+      ) : (
+        <ul className="flex flex-col gap-4">
+          {top.map((g) => {
+            const over = g.totalLag >= threshold;
+            return (
+              <li key={g.groupId}>
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/consumers/$groupId", params: { groupId: g.groupId } })}
+                  className="block w-full rounded-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="truncate text-sm font-semibold text-foreground">{displayName(g).title}</span>
+                    <Mono className={cn("shrink-0 text-sm tabular-nums", over ? "text-lag" : "text-data")}>
+                      {formatNumber(g.totalLag)}
+                    </Mono>
+                  </div>
+                  <p className="mt-0.5 truncate text-xs text-foreground-secondary">{groupSubtitle(g)}</p>
+                  <LagBar className="mt-2" value={g.totalLag} max={max} level={lagLevel(g.totalLag)} />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+function StripItem({ children }: { children: React.ReactNode }) {
+  return <span className="text-sm text-foreground-secondary tabular-nums">{children}</span>;
+}
+
+export function StatsStrip({ data, schemasMissing }: { data: Overview; schemasMissing: boolean }) {
+  const navigate = useNavigate();
+  const { health, topicStats, derived } = data;
+  const largest = topicStats?.largest;
+  return (
+    <div className="flex flex-wrap items-center gap-x-8 gap-y-2 px-1">
+      {health && (
+        <StripItem>
+          <b className={cn("font-semibold", health.brokersOnline < health.brokersTotal ? "text-semantic-red" : "text-foreground")}>
+            {formatNumber(health.brokersOnline)} of {formatNumber(health.brokersTotal)}
+          </b>{" "}
+          brokers online
+        </StripItem>
+      )}
+      {topicStats && (
+        <StripItem>
+          <b className="font-semibold text-foreground">{plural(topicStats.count, "topic", "topics")}</b>,{" "}
+          {formatBytes(topicStats.size)} on disk
+        </StripItem>
+      )}
+      {largest && largest.size > 0 && (
+        <StripItem>
+          <span className="inline-flex max-w-full items-baseline gap-1.5">
+            Largest: <Mono className="max-w-[16rem] truncate text-foreground">{largest.name}</Mono> {formatBytes(largest.size)}
+          </span>
+        </StripItem>
+      )}
+      {derived && derived.stale.length > 0 && (
+        <StripItem>
+          <b className="font-semibold text-foreground">{formatNumber(derived.stale.length)}</b> stale{" "}
+          {derived.stale.length === 1 ? "group" : "groups"} hidden from totals
+        </StripItem>
+      )}
+      {schemasMissing && (
+        <button
+          type="button"
+          onClick={() => navigate({ to: "/schemas" })}
+          className="ml-auto text-sm font-medium text-data hover:underline rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          Schema registry not connected
+        </button>
       )}
     </div>
+  );
+}
+
+function staleExplanation(d: Derived): React.ReactNode {
+  const total = d.stale.length;
+  if (d.anonymousStaleCount === 0) {
+    return "Their members have all left, so this lag will not shrink on its own. Review them and clear the ones you no longer need.";
+  }
+  const lead =
+    d.anonymousStaleCount / total >= 0.9
+      ? "Almost all are"
+      : d.anonymousStaleCount / total >= 0.5
+        ? "Most are"
+        : `${formatNumber(d.anonymousStaleCount)} of them are`;
+  return (
+    <>
+      {lead} anonymous {d.staleTopic && <Mono className="text-foreground">{d.staleTopic} </Mono>}listeners left behind by restarted app
+      instances. Nobody will read them again, so this is not real pressure. It only inflates the topic ranking.
+    </>
+  );
+}
+
+export function StaleBacklogCard({ derived }: { derived: Derived }) {
+  const navigate = useNavigate();
+  const n = derived.stale.length;
+  return (
+    <section className="rounded-xl border border-dashed border-border p-6 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="min-w-0 space-y-3">
+        <p className="text-sm text-foreground-secondary">Stale backlog, not counted above</p>
+        <h2 className="text-xl font-semibold text-foreground tabular-nums">
+          {formatNumber(n)} abandoned {n === 1 ? "group holds" : "groups hold"} {formatCompact(derived.staleLagSum)} unread offsets
+        </h2>
+        <p className="max-w-xl text-sm leading-relaxed text-foreground-secondary">{staleExplanation(derived)}</p>
+        <Button variant="outline" onClick={() => navigate({ to: "/consumers", search: { tab: "stale" } })}>
+          Review stale groups
+        </Button>
+      </div>
+      <div className="min-w-0">
+        <p className="text-sm text-foreground-secondary">Largest stale groups</p>
+        <ul className="mt-2">
+          {derived.stale.slice(0, MAX_STALE).map((g) => (
+            <li key={g.groupId} className="flex items-baseline justify-between gap-3 border-b border-border py-2 last:border-b-0">
+              <Mono className="min-w-0 truncate text-sm text-foreground">{g.groupId}</Mono>
+              <Mono className="shrink-0 text-sm tabular-nums text-foreground-secondary">{formatNumber(g.totalLag)}</Mono>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

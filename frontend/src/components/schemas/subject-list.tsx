@@ -49,16 +49,18 @@ export function SubjectList({ selectedSubject, onSelect }: SubjectListProps) {
             <button
               key={subject.name}
               type="button"
+              aria-pressed={selectedSubject === subject.name}
               onClick={() => onSelect(subject.name)}
               title={subject.name}
               className={cn(
-                "w-full h-9 text-left px-4 text-sm font-mono truncate transition-colors",
+                "flex w-full h-9 items-center justify-between gap-3 text-left px-4 text-sm transition-colors",
                 selectedSubject === subject.name
-                  ? "bg-secondary text-foreground shadow-[inset_2px_0_0_var(--primary)]"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  ? "bg-raised text-foreground shadow-[inset_2px_0_0_var(--primary)]"
+                  : "text-foreground-secondary hover:text-foreground hover:bg-raised/60"
               )}
             >
-              {subject.name}
+              <span className="truncate font-mono">{subject.name}</span>
+              <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">v{subject.latestVersion}</span>
             </button>
           ))
         )}

@@ -4,6 +4,8 @@ import { useSettingsStore } from "@/store/settings";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { GetClusters, SetKeepAliveCluster } from "@/lib/wails-client";
 import { Icon } from "@/components/ui/icon";
+import { useActiveCluster } from "@/hooks/use-active-cluster";
+import { EnvTag } from "@/components/shared/env-tag";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -53,7 +55,7 @@ export function ClusterDropdown() {
     }
   };
 
-  const activeCluster = clusters.find((c) => c.id === activeClusterId);
+  const activeCluster = useActiveCluster();
 
   const handleSelectCluster = async (id: string) => {
     if (id === activeClusterId && connectionStatus === "connected") return;
@@ -100,9 +102,8 @@ export function ClusterDropdown() {
       <DropdownMenuTrigger asChild>
         <Button
           variant="outline"
-          size="sm"
           className={cn(
-            "gap-2 px-3 h-8",
+            "gap-2.5 px-3 h-10",
             connectionStatus === "error" && "border-semantic-red/40"
           )}
         >
@@ -111,7 +112,8 @@ export function ClusterDropdown() {
           ) : (
             <span className={cn("size-2 rounded-full", statusDot())} />
           )}
-          <span className="text-sm max-w-[140px] truncate text-foreground">
+          <EnvTag environment={activeCluster?.environment} />
+          <span className="text-sm max-w-[160px] truncate text-foreground">
             {statusLabel()}
           </span>
           <Icon name="chevron-down" tone="muted" className="size-4" />

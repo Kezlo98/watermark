@@ -29,11 +29,14 @@ import type { AlertRule } from "@/types/lag-alerts";
 
 interface ConsumerActionDropdownProps {
   groupId: string;
-  onDropGroup: () => void;
+  /** Omit to hide the drop entry (list rows delete from the detail page). */
+  onDropGroup?: () => void;
   onClearLag?: () => void;
   canClearLag?: boolean;
-  canDrop: boolean;
+  canDrop?: boolean;
   disabled?: boolean;
+  /** Icon-only trigger for table rows. */
+  compact?: boolean;
 }
 
 export function ConsumerActionDropdown({
@@ -41,8 +44,9 @@ export function ConsumerActionDropdown({
   onDropGroup,
   onClearLag,
   canClearLag = false,
-  canDrop,
+  canDrop = false,
   disabled,
+  compact = false,
 }: ConsumerActionDropdownProps) {
   const [alertOpen, setAlertOpen] = useState(false);
   const [warningLag, setWarningLag] = useState("");
@@ -115,13 +119,22 @@ export function ConsumerActionDropdown({
       <DropdownMenu>
         <PopoverAnchor asChild>
           <DropdownMenuTrigger asChild>
-            <Button
-              disabled={disabled}
-              className="gap-1.5"
-            >
-              Actions
-              <Icon name="chevron-down" className="size-3.5" />
-            </Button>
+            {compact ? (
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                disabled={disabled}
+                aria-label={`Actions for ${groupId}`}
+                className="text-muted-foreground"
+              >
+                <span aria-hidden className="text-base leading-none">⋯</span>
+              </Button>
+            ) : (
+              <Button disabled={disabled} className="gap-1.5">
+                Actions
+                <Icon name="chevron-down" className="size-3.5" />
+              </Button>
+            )}
           </DropdownMenuTrigger>
         </PopoverAnchor>
         <DropdownMenuContent align="end">
@@ -138,33 +151,26 @@ export function ConsumerActionDropdown({
               Clear consumer lag
             </DropdownMenuItem>
           )}
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DropdownMenuItem disabled>
-                  <Icon name="chevrons-left" className="size-3.5" />
-                  Reset offsets
-                </DropdownMenuItem>
-              </TooltipTrigger>
-              <TooltipContent>Group must be Empty or Dead to reset offsets</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
-          <DropdownMenuSeparator />
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <DropdownMenuItem
-                  disabled={!canDrop}
-                  onSelect={canDrop ? onDropGroup : undefined}
-                  className={canDrop ? "text-destructive focus:text-destructive" : undefined}
-                >
-                  <Icon name="trash" className="size-3.5" tone={canDrop ? "danger" : undefined} />
-                  Drop group
-                </DropdownMenuItem>
-              </TooltipTrigger>
-              {!canDrop && <TooltipContent>Group must be Empty or Dead to drop</TooltipContent>}
-            </Tooltip>
-          </TooltipProvider>
+          {onDropGroup && (
+            <>
+              <DropdownMenuSeparator />
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <DropdownMenuItem
+                      disabled={!canDrop}
+                      onSelect={canDrop ? onDropGroup : undefined}
+                      className={canDrop ? "text-destructive focus:text-destructive" : undefined}
+                    >
+                      <Icon name="trash" className="size-3.5" tone={canDrop ? "danger" : undefined} />
+                      Drop group
+                    </DropdownMenuItem>
+                  </TooltipTrigger>
+                  {!canDrop && <TooltipContent>Group must be Empty or Dead to drop</TooltipContent>}
+                </Tooltip>
+              </TooltipProvider>
+            </>
+          )}
         </DropdownMenuContent>
       </DropdownMenu>
 

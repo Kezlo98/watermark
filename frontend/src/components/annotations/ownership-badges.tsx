@@ -41,7 +41,7 @@ export function OwnershipBadges({
         </span>
       )}
       {producers.length > 0 && consumers.length > 0 && (
-        <span className="text-muted-foreground">→</span>
+        <span className="text-data">→</span>
       )}
       {consumers.length > 0 && (
         <span className="truncate" title={`Consumers: ${consumers.join(", ")}`}>

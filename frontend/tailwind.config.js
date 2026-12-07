@@ -42,6 +42,12 @@ export default {
         border: "color-mix(in srgb, var(--border) calc(<alpha-value> * 100%), transparent)",
         input: "color-mix(in srgb, var(--input) calc(<alpha-value> * 100%), transparent)",
         ring: "color-mix(in srgb, var(--ring) calc(<alpha-value> * 100%), transparent)",
+        /* Tide roles: data = consumed, lag = unread, brand = logo only */
+        data: "color-mix(in srgb, var(--data) calc(<alpha-value> * 100%), transparent)",
+        lag: "color-mix(in srgb, var(--lag) calc(<alpha-value> * 100%), transparent)",
+        brand: "color-mix(in srgb, var(--brand) calc(<alpha-value> * 100%), transparent)",
+        raised: "color-mix(in srgb, var(--raised) calc(<alpha-value> * 100%), transparent)",
+        deep: "color-mix(in srgb, var(--deep) calc(<alpha-value> * 100%), transparent)",
         /* Project-specific tokens */
         sidebar: {
           DEFAULT: "color-mix(in srgb, var(--sidebar) calc(<alpha-value> * 100%), transparent)",

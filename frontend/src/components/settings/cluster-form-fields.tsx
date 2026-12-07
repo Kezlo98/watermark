@@ -4,6 +4,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { AwsProfileSelect } from "./aws-profile-select";
 import { AwsRegionSelect } from "./aws-region-select";
+import { ENVIRONMENTS } from "@/types/config";
 import {
   Select,
   SelectContent,
@@ -17,6 +18,7 @@ interface ClusterFormFieldsProps {
     name: string;
     bootstrapServers: string;
     labelColor: string;
+    environment: string;
     securityProtocol: string;
     saslMechanism: string;
     username: string;
@@ -66,6 +68,25 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
               </SelectContent>
             </Select>
         </div>
+      </div>
+
+      <div>
+        <FieldLabel>Environment</FieldLabel>
+        <Select
+          value={form.environment || "none"}
+          onValueChange={(v) => onChange({ environment: v === "none" ? "" : v })}
+        >
+          <SelectTrigger className="w-full" aria-label="Environment">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">No tag</SelectItem>
+            {ENVIRONMENTS.map((e) => (
+              <SelectItem key={e.value} value={e.value}>{e.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <p className="mt-1.5 text-xs text-muted-foreground">Sets the colour band at the top of every screen.</p>
       </div>
 
       <div>

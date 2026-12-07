@@ -19,6 +19,7 @@ export type ClusterColor = "red" | "orange" | "green" | "purple";
  *  (--primary, --ring, --sidebar-primary, --sidebar-ring,
  *  --icon-brand-primary); semantic colors never change. */
 export type AccentPreset =
+  | "tide"
   | "violet"
   | "stream"
   | "phosphor"
@@ -30,9 +31,16 @@ export type AccentPreset =
   | "lime"
   | "graphite";
 
-export const DEFAULT_ACCENT: AccentPreset = "stream";
+/** Visual style: Tide is the default, Classic is the earlier Geist/teal look. */
+export type UIStyle = "tide" | "classic";
+
+export const DEFAULT_STYLE: UIStyle = "tide";
+
+/** Default accent when none is stored; follows the style. */
+export const DEFAULT_ACCENT_BY_STYLE: Record<UIStyle, AccentPreset> = { tide: "tide", classic: "stream" };
 
 export const ACCENT_PRESETS: Record<AccentPreset, { label: string; value: string }> = {
+  tide: { label: "Tide", value: "#5AB0E8" },
   stream: { label: "Stream", value: "#3AAFA9" },
   ocean: { label: "Ocean", value: "#4B8DFF" },
   indigo: { label: "Indigo", value: "#7575F8" },
@@ -60,3 +68,18 @@ export const DENSITY_CELL_PADDING: Record<UIDensity, string> = {
   comfortable: "py-2",
   spacious: "py-3",
 };
+
+// Cluster environment tags; "" (no tag) is represented by absence.
+export const ENVIRONMENTS = [
+  { value: "local", label: "Local" },
+  { value: "dev", label: "Dev" },
+  { value: "non-prod", label: "Non-prod" },
+  { value: "perf", label: "Perf" },
+  { value: "prod", label: "Prod" },
+] as const;
+
+export type Environment = (typeof ENVIRONMENTS)[number]["value"];
+
+export type GroupNaming = "friendly" | "raw";
+
+export const DEFAULT_GROUP_NAMING: GroupNaming = "friendly";

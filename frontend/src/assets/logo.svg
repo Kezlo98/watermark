@@ -1,4 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="256" height="256" fill="none" stroke="#3AAFA9" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-  <path d="M12 2.5C12 2.5 5.5 9.5 5.5 15a6.5 6.5 0 0 0 13 0C18.5 9.5 12 2.5 12 2.5Z"/>
-  <path d="M3 13.5h18"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 56" width="96" height="112" fill="none">
+  <defs><clipPath id="wm-drop"><path d="M24 3C24 3 6 23 6 35a18 18 0 0 0 36 0C42 23 24 3 24 3Z"/></clipPath></defs>
+  <path d="M24 3C24 3 6 23 6 35a18 18 0 0 0 36 0C42 23 24 3 24 3Z" fill="#E5608F"/>
+  <path d="M0 36c5-4 10-4 15 0s10 4 15 0 10-4 15 0 6 2 6 2V60H0Z" fill="#5AB0E8" clip-path="url(#wm-drop)"/>
 </svg>

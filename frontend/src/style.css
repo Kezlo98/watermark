@@ -4,6 +4,16 @@
 
 @layer base {
   :root {
+    --font-sans: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+
+    /* Lag signature roles; Classic maps them onto its existing tokens */
+    --data: var(--primary);
+    --lag: var(--semantic-orange);
+    --brand: var(--primary);
+    --raised: var(--secondary);
+    --deep: var(--sidebar);
+
     --background: #141415;
     --foreground: #EDEDED;
     --foreground-secondary: #A1A1A6;
@@ -110,9 +120,116 @@
     --gauge-mark: #171717;
   }
 
+  /* Tide style (default). :root and .light above are the Classic look and also
+     apply when data-style is absent. These blocks (0,2,0) beat them and are
+     declared before the accent blocks so a chosen accent still wins. */
+  :root[data-style="tide"] {
+    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --background: #14171A;
+    --foreground: #E9ECEF;
+    --foreground-secondary: #A3AAB2;
+    --primary: #5AB0E8;
+    --primary-foreground: #0F1214;
+
+    --card: #1A1E22;
+    --card-foreground: #E9ECEF;
+    --popover: #1F2328;
+    --popover-foreground: #E9ECEF;
+    --secondary: #1F2328;
+    --secondary-foreground: #E9ECEF;
+    --muted: #1F2328;
+    --muted-foreground: #858C95;
+    --accent: #1F2328;
+    --accent-foreground: #E9ECEF;
+    --destructive: #E5484D;
+    --border: #2A2F35;
+    --input: #2A2F35;
+    --border-hover: #3A4048;
+
+    --semantic-cyan: #5AB0E8;
+    --semantic-orange: #F5A65B;
+    --semantic-red: #F26D6D;
+    --status-rebalancing: #F5A65B;
+    --status-rebalancing-rgb: 245 166 91;
+    --status-dead: #F26D6D;
+    --status-dead-rgb: 242 109 109;
+    --status-empty: #858C95;
+    --status-empty-rgb: 133 140 149;
+
+    --sidebar: #101315;
+    --sidebar-foreground: #E9ECEF;
+    --sidebar-accent: #1F2328;
+    --sidebar-accent-foreground: #E9ECEF;
+
+    --gauge-track: #2A2F35;
+    --gauge-mark: #E9ECEF;
+
+    /* Lag signature: data blue = consumed, lag orange = unread, brand pink = logo only */
+    --data: #5AB0E8;
+    --lag: #F5A65B;
+    --brand: #E5608F;
+    --raised: #1F2328;
+    --deep: #0D0F11;
+  }
+
+  .light[data-style="tide"] {
+    --background: #F6F7F8;
+    --foreground: #14171A;
+    --foreground-secondary: #4B535C;
+    --primary: #1A6DAA;
+    --primary-foreground: #FFFFFF;
+
+    --card: #FFFFFF;
+    --card-foreground: #14171A;
+    --popover: #FFFFFF;
+    --popover-foreground: #14171A;
+    --secondary: #EEF0F2;
+    --secondary-foreground: #14171A;
+    --muted: #EEF0F2;
+    --muted-foreground: #5F6770;
+    --accent: #EEF0F2;
+    --accent-foreground: #14171A;
+    --destructive: #DC2626;
+    --border: #DDE1E6;
+    --input: #CDD2D8;
+    --border-hover: #B9BFC7;
+
+    --semantic-cyan: #1A6DAA;
+    --semantic-orange: #A55A08;
+    --semantic-red: #B3261E;
+    --status-rebalancing: #A55A08;
+    --status-rebalancing-rgb: 165 90 8;
+    --status-rebalancing-foreground: #7C4306;
+    --status-dead: #B3261E;
+    --status-dead-rgb: 179 38 30;
+    --status-dead-foreground: #8C1D18;
+    --status-empty: #5F6770;
+    --status-empty-rgb: 95 103 112;
+    --status-empty-foreground: #4B535C;
+
+    --sidebar: #EEF0F2;
+    --sidebar-foreground: #14171A;
+    --sidebar-accent: #FFFFFF;
+    --sidebar-accent-foreground: #14171A;
+
+    --gauge-track: #DDE1E6;
+    --gauge-mark: #14171A;
+
+    --data: #1A6DAA;
+    --lag: #A55A08;
+    --raised: #EEF0F2;
+    --deep: #E4E7EB;
+  }
+
   /* Presets override only --primary and its ink; ring, sidebar and icon
-     tokens follow through var(). :root[data-accent] (0,2,0) beats .light
-     (0,1,0), and the .light[data-accent] blocks below tie and come later. */
+     tokens follow through var(). :root[data-accent] (0,2,0) ties with the
+     Tide blocks above and comes later, so it wins; the .light[data-accent]
+     blocks below tie and come later again. Stream is the Classic base, so
+     it needs explicit blocks to win over Tide's blue. */
+  :root[data-accent="tide"] { --primary: #5AB0E8; --primary-foreground: #0F1214; }
+  :root[data-style="tide"][data-accent="stream"] { --primary: #3AAFA9; --primary-foreground: #0F0F10; }
   :root[data-accent="violet"] { --primary: #8B5CF6; --primary-foreground: #FFFFFF; }
   :root[data-accent="phosphor"] { --primary: #5BC98A; --primary-foreground: #0F0F10; }
   :root[data-accent="amber"] { --primary: #E8A33D; --primary-foreground: #0F0F10; }
@@ -123,6 +240,8 @@
   :root[data-accent="lime"] { --primary: #A3E635; --primary-foreground: #0F0F10; }
   :root[data-accent="graphite"] { --primary: #D8DEE6; --primary-foreground: #0F0F10; }
 
+  .light[data-accent="tide"] { --primary: #1A6DAA; --primary-foreground: #FFFFFF; }
+  .light[data-style="tide"][data-accent="stream"] { --primary: #0F766E; --primary-foreground: #FFFFFF; }
   .light[data-accent="violet"] { --primary: #7C3AED; --primary-foreground: #FFFFFF; }
   .light[data-accent="phosphor"] { --primary: #15803D; --primary-foreground: #FFFFFF; }
   .light[data-accent="amber"] { --primary: #B45309; --primary-foreground: #FFFFFF; }
@@ -143,7 +262,7 @@
   html {
     background-color: var(--background);
     color: var(--foreground);
-    font-family: "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -197,6 +316,16 @@
 }
 
 @layer utilities {
+  /* Tailwind's font utilities are literal Geist stacks; route them through the per-style vars */
+  .font-sans,
+  .font-body,
+  .font-display {
+    font-family: var(--font-sans);
+  }
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
   .palette-enter {
     animation: palette-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
   }

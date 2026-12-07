@@ -9,6 +9,8 @@ import { Events } from "@wailsio/runtime";
 import { MessagesTable } from "./messages-table";
 import { MessageInspector } from "./message-inspector";
 import { MessagesFilterBar } from "./messages-filter-bar";
+import { MessagesEmptyState } from "./messages-empty-state";
+import { useTopicSummary } from "./use-topic-summary";
 import { ProduceMessageModal } from "./produce-message-modal";
 import { DeleteRecordsDialog, type DeleteMode } from "./delete-records-dialog";
 import { useReadOnly } from "@/hooks/use-read-only";
@@ -52,6 +54,8 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
   const [replayMessage, setReplayMessage] = useState<Message | null>(null);
   const [batchReplayMessages, setBatchReplayMessages] = useState<Message[] | null>(null);
   const [deleteMode, setDeleteMode] = useState<DeleteMode | null>(null);
+  const [produceOpen, setProduceOpen] = useState(false);
+  const { topic, retention, producers } = useTopicSummary(topicName);
 
   const openSingleReplay = (msg: Message) => { setBatchReplayMessages(null); setReplayMessage(msg); };
   const openBatchReplay = (msgs: Message[]) => { setReplayMessage(null); setBatchReplayMessages(msgs); };
@@ -146,6 +150,9 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
       return (a.offset - b.offset) * dir;
     });
   }, [messages, sortDir, liveTailActive]);
+
+  // Only claim "nothing stored" when the broker reports 0 B, not when a filter hid the rows.
+  const showEmptyState = !liveTailActive && !isFetching && fetchedMessages.length === 0 && topic?.size === 0;
 
   const selectedMessages = fetchedMessages.filter(m => selectedIds.has(`${m.partition}-${m.offset}`));
 
@@ -321,20 +328,30 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
         </div>
       )}
 
-      <MessagesTable
-        messages={displayedMessages}
-        selectedMessage={selectedMessage}
-        onSelectMessage={setSelectedMessage}
-        onReplay={isReadOnly ? undefined : openSingleReplay}
-        inspectorOpen={!!selectedMessage}
-        selectMode={selectMode}
-        selectedIds={selectedIds}
-        onToggleSelect={toggleSelection}
-        onToggleAll={toggleSelectAll}
-        onDeleteBefore={!isReadOnly && !liveTailActive ? handleDeleteBefore : undefined}
-        onDeleteBeforeTimestamp={!isReadOnly && !liveTailActive ? handleDeleteBeforeTimestamp : undefined}
-        isLoading={isFetching && fetchedMessages.length === 0}
-      />
+      {showEmptyState ? (
+        <MessagesEmptyState
+          partitions={topic?.partitions ?? 0}
+          producers={producers}
+          retention={retention}
+          onLiveTail={handleStartLiveTail}
+          onProduce={isReadOnly ? undefined : () => setProduceOpen(true)}
+        />
+      ) : (
+        <MessagesTable
+          messages={displayedMessages}
+          selectedMessage={selectedMessage}
+          onSelectMessage={setSelectedMessage}
+          onReplay={isReadOnly ? undefined : openSingleReplay}
+          inspectorOpen={!!selectedMessage}
+          selectMode={selectMode}
+          selectedIds={selectedIds}
+          onToggleSelect={toggleSelection}
+          onToggleAll={toggleSelectAll}
+          onDeleteBefore={!isReadOnly && !liveTailActive ? handleDeleteBefore : undefined}
+          onDeleteBeforeTimestamp={!isReadOnly && !liveTailActive ? handleDeleteBeforeTimestamp : undefined}
+          isLoading={isFetching && fetchedMessages.length === 0}
+        />
+      )}
 
       {selectedMessage && (
         <MessageInspector
@@ -347,8 +364,8 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
       )}
 
       <ProduceMessageModal
-        isOpen={!!replayMessage || !!batchReplayMessages}
-        onClose={() => { setReplayMessage(null); setBatchReplayMessages(null); }}
+        isOpen={!!replayMessage || !!batchReplayMessages || produceOpen}
+        onClose={() => { setReplayMessage(null); setBatchReplayMessages(null); setProduceOpen(false); }}
         topicName={topicName}
         replaySource={replayMessage ?? undefined}
         batchReplaySource={batchReplayMessages ?? undefined}

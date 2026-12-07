@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Slider } from "@/components/ui/slider";
 import { useSettingsStore } from "@/store/settings";
-import { ACCENT_PRESETS, type AccentPreset } from "@/types/config";
+import { ACCENT_PRESETS, type AccentPreset, type GroupNaming, type UIStyle } from "@/types/config";
 import { cn } from "@/lib/utils";
 import { SettingsCard, SettingsRow } from "./settings-card";
 import {
@@ -25,12 +25,24 @@ const SAMPLE_JSON = `{
 }`;
 
 export function AppearanceForm() {
-  const { theme, setTheme, density, setDensity, accent, setAccent, codeFont, setCodeFont, codeFontSize, setCodeFontSize, resolvedTheme } =
+  const { groupNaming, setGroupNaming, style, setStyle, theme, setTheme, density, setDensity, accent, setAccent, codeFont, setCodeFont, codeFontSize, setCodeFontSize, resolvedTheme } =
     useSettingsStore();
 
   return (
     <div className="space-y-3">
       <SettingsCard icon="palette" title="Appearance">
+        <SettingsRow label="Style" description="Tide is the default look. Classic keeps the earlier Geist and teal design.">
+          <Select value={style} onValueChange={(v) => setStyle(v as UIStyle)}>
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="tide">Tide</SelectItem>
+              <SelectItem value="classic">Classic</SelectItem>
+            </SelectContent>
+          </Select>
+        </SettingsRow>
+
         <SettingsRow label="Theme">
           <Select value={theme} onValueChange={(v) => setTheme(v as "dark" | "light" | "system")}>
             <SelectTrigger className="w-48">
@@ -101,6 +113,21 @@ export function AppearanceForm() {
               ))}
             </div>
           </div>
+        </SettingsRow>
+
+        <SettingsRow
+          label="Group names"
+          description="Friendly shows anonymous listeners as '<topic> listener <8 hex>'. Raw always shows the full group ID."
+        >
+          <Select value={groupNaming} onValueChange={(v) => void setGroupNaming(v as GroupNaming)}>
+            <SelectTrigger className="w-48" aria-label="Group names">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="friendly">Friendly</SelectItem>
+              <SelectItem value="raw">Raw</SelectItem>
+            </SelectContent>
+          </Select>
         </SettingsRow>
 
         <SettingsRow label="Code font">
