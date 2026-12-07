@@ -3,6 +3,15 @@
 All notable changes to Watermark are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.1] - 2026-12-07
+
+- New app and DMG icon: the Wave cut logo on the Tide background replaces the old purple drop
+- Monitoring: Topics by lag now matches Groups by lag (top 5, lag bars, "See all topics") and each row opens the topic
+- Overview: Falling behind bars are coloured by your alert threshold, like Monitoring
+- Outline and secondary buttons are clearly raised above cards; Produce message and Fetch use the primary fill
+- Topic annotations table fits without horizontal scrolling and long names truncate with a tooltip
+- Landing page redesigned in the Tide style with the new logo
+
 ## [1.4.0] - 2026-12-07
 
 - New "Tide" design is the default look: IBM Plex type, blue data / orange lag palette, new Wave cut logo, and rebuilt Overview, Consumer groups, Topics, Monitoring, Schemas and Preferences screens. The previous look stays available as "Classic" in Preferences → Appearance, with live switching and accent presets on both
