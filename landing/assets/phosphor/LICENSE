@@ -1,6 +1,6 @@
 Phosphor Icons — https://phosphoricons.com
-Vendored from the npm package `@phosphor-icons/web@2.1.1` (Phosphor.woff2 and the
-subset of style.css in this directory).
+The regular-weight icon paths inlined in index.html (the SVG sprite at the top
+of <body>) come from the npm package `@phosphor-icons/react`.
 
 MIT License
 
