@@ -103,7 +103,7 @@ export function FallingBehindCard({ derived, threshold, className }: { derived?:
                     </Mono>
                   </div>
                   <p className="mt-0.5 truncate text-xs text-foreground-secondary">{groupSubtitle(g)}</p>
-                  <LagBar className="mt-2" value={g.totalLag} max={max} level={lagLevel(g.totalLag)} />
+                  <LagBar className="mt-2" value={g.totalLag} max={max} level={lagLevel(g.totalLag)} tone={over ? "lag" : "data"} />
                 </button>
               </li>
             );
