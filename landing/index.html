@@ -4,14 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Watermark | Kafka client for macOS that shows consumer lag</title>
-    <meta name="description" content="Watermark is a native macOS desktop client for Apache Kafka: consumer lag history, lag ranking, alert rules, topic annotations and multi-cluster management with environment tags.">
+    <meta name="description" content="Watermark is a macOS desktop client for Apache Kafka: consumer lag history, lag ranking, alert rules, topic annotations and multi-cluster management with environment tags.">
     <meta name="theme-color" content="#14171A">
     <meta name="color-scheme" content="dark">
 
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Watermark">
     <meta property="og:title" content="Watermark | Kafka client for macOS that shows consumer lag">
-    <meta property="og:description" content="A native macOS client for Apache Kafka with lag history, lag ranking, alert rules, topic annotations and multi-cluster management.">
+    <meta property="og:description" content="A macOS desktop client for Apache Kafka with lag history, lag ranking, alert rules, topic annotations and multi-cluster management.">
     <meta property="og:url" content="https://watermark.kezlo.dev/">
     <meta property="og:image" content="https://watermark.kezlo.dev/assets/og.png">
     <meta property="og:image:width" content="1200">
@@ -19,12 +19,14 @@
     <meta property="og:image:alt" content="Watermark hero: the headline See which Kafka consumers are falling behind, above the Overview screen with a 24-hour consumer lag chart and the Falling behind list.">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Watermark | Kafka client for macOS that shows consumer lag">
-    <meta name="twitter:description" content="A native macOS client for Apache Kafka with lag history, lag ranking, alert rules, topic annotations and multi-cluster management.">
+    <meta name="twitter:description" content="A macOS desktop client for Apache Kafka with lag history, lag ranking, alert rules, topic annotations and multi-cluster management.">
     <meta name="twitter:image" content="https://watermark.kezlo.dev/assets/og.png">
 
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
     <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
 
     <!-- The `js` class only marks that scripting exists; script.js adds
@@ -94,7 +96,7 @@
             <h1 class="hero-title">See which Kafka consumers are falling behind</h1>
             <div class="hero-aside">
             <p class="hero-subtitle">
-                A native Kafka client for macOS. Watermark ranks consumer groups by lag, charts it over time and alerts you when a group crosses your threshold, on every cluster you run.
+                A Kafka desktop client for macOS. Watermark ranks consumer groups by lag, charts it over time and alerts you when a group crosses your threshold. Every cluster you run sits in the same app.
             </p>
             <div class="hero-actions">
                 <a href="https://github.com/Kezlo98/watermark/releases/latest/download/Watermark-darwin-universal.dmg" class="btn btn-primary btn-large">
@@ -135,7 +137,7 @@
                                 <span class="app-muted">Environment</span>
                                 <span><i class="sq dev"></i>Dev, read and write</span>
                             </div>
-                            <span class="app-version">1.4</span>
+                            <span class="app-version">1.4.0</span>
                         </div>
                     </aside>
                     <div class="app-body">
@@ -203,19 +205,20 @@
             <h2 class="section-title">Why another Kafka client</h2>
             <div class="why-content">
                 <p>
-                    Legacy tools like <strong>Offset Explorer</strong> still connect to anything, but their interfaces and workflows show their age.
+                    Legacy tools like <strong>Offset Explorer</strong> still work, but their interfaces and workflows show their age.
                 </p>
                 <p>
-                    Web-based Kafka UIs look better, but they miss the operational features of daily data engineering work, and they often time out on clusters with many brokers.
+                    Web-based Kafka UIs look better, but they miss the operational features of daily data engineering work.
                 </p>
                 <p class="why-close">
-                    So Watermark is a native desktop app. No browser, no Docker, and the operational features that engineers who run Kafka reach for every day.
+                    So Watermark is a desktop app. No browser tab, no Docker, and the operational features that engineers who run Kafka reach for every day.
                 </p>
             </div>
         </div>
     </section>
 
-    <section id="features" class="features">
+    <section id="features" class="features" aria-labelledby="features-title">
+        <h2 id="features-title" class="sr-only">Features</h2>
         <div class="container features-inner">
 
             <div class="feature-row">
@@ -232,28 +235,28 @@
                     </ul>
                 </div>
                 <div class="feature-visual">
-                    <div class="window" role="img" aria-label="Watermark Monitoring: four groups are over the alert threshold. Groups by lag lists settlement-writer first at 21,655. Below, a one-hour chart shows settlement-writer climbing past the dashed alert line while two other tracked groups stay flat.">
+                    <div class="window" role="img" aria-label="Watermark Monitoring: three groups are over the alert threshold. Groups by lag lists settlement-writer first at 16,388, the same ranking as the Overview. Below, a one-hour chart shows settlement-writer climbing well past the dashed alert line, payment-audit-sink rising slowly above it and a springCloudBus listener holding below it.">
                         <div class="window-bar"><span></span><span></span><span></span></div>
                         <div class="env-band dev"></div>
                         <div class="app-main">
                             <div class="page-head">
                                 <div>
                                     <p class="app-eyebrow">Monitoring</p>
-                                    <p class="app-title">4 groups are over your alert threshold</p>
+                                    <p class="app-title">3 groups are over your alert threshold</p>
                                 </div>
                                 <div class="page-actions">
                                     <span class="app-btn"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg>10s</span>
-                                    <span class="app-btn app-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="badge-count">4</b></span>
+                                    <span class="app-btn app-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="badge-count">3</b></span>
                                     <span class="app-btn hide-sm"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>Alert rules</span>
                                 </div>
                             </div>
                             <div class="card">
                                 <div class="card-head"><span class="card-title">Groups by lag</span><span class="app-muted">active only</span></div>
                                 <ol class="rank-list">
-                                    <li><span class="rank-n">1</span><span class="rank-name">settlement-writer</span><span class="lag-val over">21,655</span><span class="bar over"><b style="--w:100%"></b></span></li>
-                                    <li><span class="rank-n">2</span><span class="rank-name">fraud-scoring</span><span class="lag-val over">21,304</span><span class="bar over"><b style="--w:98%"></b></span></li>
-                                    <li><span class="rank-n">3</span><span class="rank-name">payment-audit-sink</span><span class="lag-val over">20,643</span><span class="bar over"><b style="--w:95%"></b></span></li>
-                                    <li><span class="rank-n">4</span><span class="rank-name">springCloudBus listener acafdb94</span><span class="lag-val over">19,270</span><span class="bar over"><b style="--w:89%"></b></span></li>
+                                    <li><span class="rank-n">1</span><span class="rank-name">settlement-writer</span><span class="lag-val over">16,388</span><span class="bar over"><b style="--w:100%"></b></span></li>
+                                    <li><span class="rank-n">2</span><span class="rank-name">fraud-scoring</span><span class="lag-val over">14,876</span><span class="bar over"><b style="--w:91%"></b></span></li>
+                                    <li><span class="rank-n">3</span><span class="rank-name">payment-audit-sink</span><span class="lag-val over">10,532</span><span class="bar over"><b style="--w:64%"></b></span></li>
+                                    <li><span class="rank-n">4</span><span class="rank-name">springCloudBus listener 4f1c9a20</span><span class="lag-val">2,445</span><span class="bar"><b style="--w:15%"></b></span></li>
                                     <li><span class="rank-n">5</span><span class="rank-name">notification-dispatcher</span><span class="lag-val">28</span><span class="bar"><b style="--w:1%"></b></span></li>
                                 </ol>
                                 <div class="card-foot"><span class="app-muted">Top 5 of 171 active groups</span><span class="link">See all groups</span></div>
@@ -261,17 +264,17 @@
                             <div class="card">
                                 <div class="card-head"><span class="card-title">Which group is pulling away? <span class="app-muted">Lag of tracked groups, last 1h</span></span></div>
                                 <div class="chart chart-tracked">
-                                    <span class="chart-max">max 21.7K</span>
+                                    <span class="chart-max">max 16.4K</span>
                                     <svg class="chart-plot" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
-                                        <line class="alert-line" x1="0" y1="93.3" x2="600" y2="93.3"/>
-                                        <path class="line quiet" d="M0.0,98.3 L20.0,97.6 L40.0,97.2 L60.0,97.1 L80.0,97.0 L100.0,96.7 L120.0,95.9 L140.0,94.6 L160.0,93.0 L180.0,91.2 L200.0,89.5 L220.0,88.2 L240.0,87.4 L260.0,86.8 L280.0,86.4 L300.0,85.8 L320.0,84.7 L340.0,83.2 L360.0,81.3 L380.0,79.3 L400.0,77.4 L420.0,75.9 L440.0,74.9 L460.0,74.2 L480.0,73.5 L500.0,72.7 L520.0,71.5 L540.0,69.9 L560.0,67.8 L580.0,65.7 L600.0,63.7"/>
-                                        <path class="line quiet" d="M0.0,100.6 L20.0,100.9 L40.0,101.3 L60.0,101.6 L80.0,101.8 L100.0,101.6 L120.0,101.2 L140.0,100.6 L160.0,100.0 L180.0,99.7 L200.0,99.6 L220.0,99.8 L240.0,100.2 L260.0,100.5 L280.0,100.6 L300.0,100.4 L320.0,99.9 L340.0,99.3 L360.0,98.7 L380.0,98.3 L400.0,98.2 L420.0,98.4 L440.0,98.7 L460.0,99.0 L480.0,99.1 L500.0,98.9 L520.0,98.4 L540.0,97.7 L560.0,97.1 L580.0,96.7 L600.0,96.6"/>
-                                        <path class="line lead" d="M0.0,118.7 L20.0,116.2 L40.0,113.6 L60.0,111.3 L80.0,109.4 L100.0,107.7 L120.0,105.9 L140.0,103.5 L160.0,100.5 L180.0,96.8 L200.0,92.6 L220.0,88.3 L240.0,84.3 L260.0,80.9 L280.0,77.9 L300.0,75.3 L320.0,72.7 L340.0,69.6 L360.0,65.8 L380.0,61.4 L400.0,56.6 L420.0,51.7 L440.0,47.2 L460.0,43.2 L480.0,39.7 L500.0,36.6 L520.0,33.5 L540.0,29.9 L560.0,25.7 L580.0,20.9 L600.0,15.6"/>
+                                        <line class="alert-line" x1="0" y1="115.6" x2="600" y2="115.6"/>
+                                        <path class="line quiet" d="M0.0,89.5 L20.0,89.0 L40.0,88.8 L60.0,89.0 L80.0,89.2 L100.0,89.2 L120.0,88.7 L140.0,87.8 L160.0,86.4 L180.0,84.8 L200.0,83.4 L220.0,82.4 L240.0,81.9 L260.0,81.8 L280.0,81.8 L300.0,81.6 L320.0,80.9 L340.0,79.8 L360.0,78.2 L380.0,76.5 L400.0,74.9 L420.0,73.8 L440.0,73.2 L460.0,72.9 L480.0,72.8 L500.0,72.5 L520.0,71.7 L540.0,70.4 L560.0,68.7 L580.0,66.9 L600.0,66.4"/>
+                                        <path class="line quiet" d="M0.0,140.8 L20.0,141.0 L40.0,141.3 L60.0,141.5 L80.0,141.6 L100.0,141.5 L120.0,141.2 L140.0,140.8 L160.0,140.4 L180.0,140.1 L200.0,140.1 L220.0,140.2 L240.0,140.4 L260.0,140.6 L280.0,140.7 L300.0,140.5 L320.0,140.2 L340.0,139.8 L360.0,139.4 L380.0,139.1 L400.0,139.0 L420.0,139.1 L440.0,139.3 L460.0,139.5 L480.0,139.5 L500.0,139.4 L520.0,139.0 L540.0,138.6 L560.0,138.2 L580.0,137.9 L600.0,138.3"/>
+                                        <path class="line lead" d="M0.0,124.4 L20.0,121.8 L40.0,119.0 L60.0,116.6 L80.0,114.5 L100.0,112.7 L120.0,110.8 L140.0,108.3 L160.0,105.0 L180.0,101.0 L200.0,96.6 L220.0,92.0 L240.0,87.7 L260.0,84.0 L280.0,80.9 L300.0,78.1 L320.0,75.3 L340.0,72.0 L360.0,68.0 L380.0,63.3 L400.0,58.1 L420.0,52.9 L440.0,48.0 L460.0,43.8 L480.0,40.1 L500.0,36.8 L520.0,33.4 L540.0,29.6 L560.0,25.1 L580.0,19.9 L600.0,14.3"/>
                                     </svg>
                                     <span class="chart-alert">alert</span>
                                     <div class="chart-x"><span>1h ago</span><span>30 min ago</span><span>now</span></div>
                                 </div>
-                                <div class="legend"><span><i class="key lead"></i>settlement-writer</span><span><i class="key"></i>2 other tracked groups</span></div>
+                                <div class="legend"><span><i class="key lead"></i>settlement-writer</span><span><i class="key"></i>payment-audit-sink, springCloudBus listener 4f1c9a20</span></div>
                             </div>
                         </div>
                     </div>
@@ -282,16 +285,16 @@
                 <div class="feature-text">
                     <h3 class="feature-title">Who writes to a topic and who reads it</h3>
                     <p class="feature-desc">
-                        Tag each topic with the services that produce to it and the groups that consume it, and leave notes where the next engineer will look. The data flow shows right in the topic list.
+                        Tag each topic with the services that produce to it and the groups that consume it, and leave a note where the next engineer will look. The data flow shows right in the topic list.
                     </p>
                     <ul class="feature-list">
                         <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Tag producers and consumers</li>
-                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Notes and docs on each topic</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>A note on each topic</li>
                         <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Export annotations and import them on a teammate's machine</li>
                     </ul>
                 </div>
                 <div class="feature-visual">
-                    <div class="window" role="img" aria-label="Watermark Topics list: each topic shows its producer and consumers as a data flow, for example checkout-api to settlement-writer on payment-events, with partitions, replicas and a No redundancy note on a single-replica topic.">
+                    <div class="window" role="img" aria-label="Watermark Topics list: each topic shows its producer and consumers as a data flow, for example checkout-api to settlement-writer on payment-events, with an inline note such as latest per SKU, partitions, replicas and a No redundancy note on a single-replica topic.">
                         <div class="window-bar"><span></span><span></span><span></span></div>
                         <div class="env-band dev"></div>
                         <div class="app-main">
@@ -326,7 +329,7 @@
                                             <td class="num">1 × 1</td><td class="hide-sm"><span class="note-chip">No redundancy</span></td>
                                         </tr>
                                         <tr>
-                                            <td><span class="t-name">inventory-snapshots</span><span class="t-flow t-empty">Add tags</span></td>
+                                            <td><span class="t-name">inventory-snapshots</span><span class="t-flow">stock-sync<i>→</i>pricing<span class="t-note">latest per SKU</span></span></td>
                                             <td class="num">6 × 2</td><td class="hide-sm"></td>
                                         </tr>
                                     </tbody>
@@ -456,7 +459,7 @@
             </div>
 
             <p class="social-proof">
-                Useful to you? <a href="https://github.com/Kezlo98/watermark" class="text-link">Star Watermark on GitHub</a>
+                Useful to you? <a href="https://github.com/Kezlo98/watermark" target="_blank" rel="noopener noreferrer" class="text-link">Star Watermark on GitHub</a>
             </p>
         </div>
     </section>
@@ -472,7 +475,7 @@
                     <path d="M0 36c5-4 10-4 15 0s10 4 15 0 10-4 15 0 6 2 6 2V60H0Z" fill="#5AB0E8" clip-path="url(#wm-drop-footer)"/>
                 </svg>
                 <span class="logo-text">Watermark</span>
-                <span class="footer-desc">A native Kafka client for macOS</span>
+                <span class="footer-desc">A Kafka desktop client for macOS</span>
             </div>
             <nav class="footer-links" aria-label="Project">
                 <a href="https://github.com/Kezlo98/watermark">GitHub repository</a>
