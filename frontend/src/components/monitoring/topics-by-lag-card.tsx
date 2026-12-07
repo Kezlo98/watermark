@@ -33,6 +33,7 @@ export function TopicsByLagCard() {
   }, [topicLags, includeStale]);
 
   const top = ranked?.slice(0, TOP) ?? [];
+  const openTopic = (topicId: string) => navigate({ to: "/topics/$topicId", params: { topicId } });
 
   return (
     <section aria-labelledby="topics-by-lag" className="glass-panel flex min-w-0 flex-col p-5">
@@ -54,11 +55,19 @@ export function TopicsByLagCard() {
           {top.map((t, i) => (
             <li
               key={t.topic}
-              className="grid grid-cols-[24px_minmax(0,1fr)_130px] items-start gap-3 border-b border-border/60 px-1 py-2.5 last:border-b-0"
+              onClick={() => openTopic(t.topic)}
+              className="grid cursor-pointer grid-cols-[24px_minmax(0,1fr)_130px] items-start gap-3 border-b border-border/60 px-1 py-2.5 last:border-b-0 hover:bg-raised/50"
             >
               <span className="pt-0.5 font-mono text-xs tabular-nums text-foreground-secondary">{i + 1}</span>
               <div className="flex min-w-0 flex-col gap-1">
-                <span className="truncate font-mono text-foreground" title={t.topic}>{t.topic}</span>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); openTopic(t.topic); }}
+                  className="w-fit max-w-full truncate rounded-sm text-left font-mono text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  title={t.topic}
+                >
+                  {t.topic}
+                </button>
                 {includeStale && i === 0 && t.staleDominates ? (
                   <>
                     <span className="text-[13px] text-foreground-secondary">
@@ -66,7 +75,7 @@ export function TopicsByLagCard() {
                     </span>
                     <button
                       type="button"
-                      onClick={() => navigate({ to: "/consumers", search: { tab: "stale" } })}
+                      onClick={(e) => { e.stopPropagation(); navigate({ to: "/consumers", search: { tab: "stale" } }); }}
                       className="w-fit rounded-sm text-[13px] font-medium text-data hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
                       Review stale groups
