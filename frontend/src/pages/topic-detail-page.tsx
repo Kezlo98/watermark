@@ -41,7 +41,7 @@ export function TopicDetailPage() {
         </h1>
         <div className="flex shrink-0 items-center gap-2">
           {!isReadOnly && (
-            <Button variant="outline" size="lg" onClick={() => setProduceOpen(true)} className="px-4">
+            <Button size="lg" onClick={() => setProduceOpen(true)} className="px-4">
               Produce message
             </Button>
           )}

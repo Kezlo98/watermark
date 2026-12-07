@@ -92,7 +92,7 @@ Pages open with a sentence that states the finding, in the lag colors, instead o
 ## Components
 
 - **Surfaces**: `glass-panel` is a plain card (card color, hairline, 12px radius; a 1px neutral shadow in light only). `glass-sidebar` is the deepest surface with a hairline.
-- **Buttons**: default is the accent fill (`--primary`, never `--brand`); `secondary` is raised with a hairline; `outline` and `ghost` stay neutral. Height 32 (36 large). Press scales to 0.98.
+- **Buttons**: default is the accent fill (`--primary`, never `--brand`); `secondary` is raised with a hairline; `outline` and `ghost` stay neutral. Height 32 (36 large). Press scales to 0.98. One accent-filled (default) button per view for its main action (Create topic, Produce message, Fetch, Save); everything else is `outline` or `ghost`. Always use `ui/button`, not a styled `<button>`.
 - **Navigation active state**: raised surface step with a hairline and primary text. No tinted background, no dot, no side bar.
 - **Tabs**: active is primary text with a 2px accent underline.
 - **Icons**: `Icon`, Phosphor, `regular` weight everywhere, 16px by default. Tone follows the text role: default, muted, brand (accent), plus success, warning, danger, info for status only.
