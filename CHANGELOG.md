@@ -3,6 +3,19 @@
 All notable changes to Watermark are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.4.0] - 2026-12-07
+
+- New "Tide" design is the default look: IBM Plex type, blue data / orange lag palette, new Wave cut logo, and rebuilt Overview, Consumer groups, Topics, Monitoring, Schemas and Preferences screens. The previous look stays available as "Classic" in Preferences → Appearance, with live switching and accent presets on both
+- Overview lag chart now plots real recorded history (1h / 12h / 1d / 7d) of total lag across active groups; empty windows show an honest empty state instead of a placeholder
+- Stale groups (empty or dead) are separated from active ones: excluded from headline and topic lag totals, listed on their own tab, with an "Include stale groups" toggle in Monitoring
+- Lag is now recorded for every monitored cluster every 30s, independent of alert rules
+- Cluster environment tag (local, dev, non-prod, perf, prod) with a coloured band in the shell so prod is hard to mistake
+- Anonymous consumer groups get readable names ("<topic> listener <8 hex>"); switch to raw IDs in Preferences → Appearance
+- Global header auto-refresh (default 10s) with pause, shared across all cluster views
+- Pin a main cluster that never idles out, from the cluster form or the header dropdown
+- Monitoring simplified to groups-by-lag, topics-by-lag and the tracked-group chart; the old tabs and chart customisation are removed
+- Fixed: consumed percentage no longer rounds up to 100% while lag remains
+
 ## [1.3.2] - 2026-11-18
 
 - Produce messages in batches: set a message count and a target TPS to push the same payload as load-test traffic, with live progress, cancel, and a summary of sent/failed/achieved throughput
