@@ -3,37 +3,31 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Watermark | The Modern Kafka GUI for macOS</title>
-    <meta name="description" content="Watermark is a native macOS desktop client for Apache Kafka: real-time consumer lag alerts, lag ranking, topic annotations and multi-cluster management.">
-    <meta name="theme-color" content="#050505">
+    <title>Watermark | Kafka client for macOS that shows consumer lag</title>
+    <meta name="description" content="Watermark is a macOS desktop client for Apache Kafka: consumer lag history, lag ranking, alert rules, topic annotations and multi-cluster management with environment tags.">
+    <meta name="theme-color" content="#14171A">
+    <meta name="color-scheme" content="dark">
 
-    <!-- Share metadata -->
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Watermark">
-    <meta property="og:title" content="Watermark | The Modern Kafka GUI for macOS">
-    <meta property="og:description" content="A native macOS desktop client for Apache Kafka with real-time lag alerts, lag ranking, topic annotations and multi-cluster management.">
+    <meta property="og:title" content="Watermark | Kafka client for macOS that shows consumer lag">
+    <meta property="og:description" content="A macOS desktop client for Apache Kafka with lag history, lag ranking, alert rules, topic annotations and multi-cluster management.">
     <meta property="og:url" content="https://watermark.kezlo.dev/">
     <meta property="og:image" content="https://watermark.kezlo.dev/assets/og.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="The Watermark hero: The Kafka GUI built for Deep Observability, above the cluster overview dashboard.">
+    <meta property="og:image:alt" content="Watermark hero: the headline See which Kafka consumers are falling behind, above the Overview screen with a 24-hour consumer lag chart and the Falling behind list.">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Watermark | The Modern Kafka GUI for macOS">
-    <meta name="twitter:description" content="A native macOS desktop client for Apache Kafka with real-time lag alerts, lag ranking, topic annotations and multi-cluster management.">
+    <meta name="twitter:title" content="Watermark | Kafka client for macOS that shows consumer lag">
+    <meta name="twitter:description" content="A macOS desktop client for Apache Kafka with lag history, lag ranking, alert rules, topic annotations and multi-cluster management.">
     <meta name="twitter:image" content="https://watermark.kezlo.dev/assets/og.png">
 
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
-    <!-- Custom CSS -->
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
-
-    <!-- Phosphor icons, self-hosted (see assets/phosphor/LICENSE for the MIT notice). -->
-    <link rel="stylesheet" href="assets/phosphor/style.css">
 
     <!-- The `js` class only marks that scripting exists; script.js adds
          `reveal-on` itself before anything may be hidden. -->
@@ -41,496 +35,351 @@
     <script src="script.js" defer></script>
 </head>
 <body>
+    <!-- Phosphor regular icons, the set the app uses (MIT, see assets/phosphor/LICENSE). -->
+    <svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+        <symbol id="i-overview" viewBox="0 0 256 256"><path d="M224,200h-8V40a8,8,0,0,0-8-8H152a8,8,0,0,0-8,8V80H96a8,8,0,0,0-8,8v40H48a8,8,0,0,0-8,8v64H32a8,8,0,0,0,0,16H224a8,8,0,0,0,0-16ZM160,48h40V200H160ZM104,96h40V200H104ZM56,144H88v56H56Z"></path></symbol>
+        <symbol id="i-topics" viewBox="0 0 256 256"><path d="M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z"></path></symbol>
+        <symbol id="i-schemas" viewBox="0 0 256 256"><path d="M181.66,146.34a8,8,0,0,1,0,11.32l-24,24a8,8,0,0,1-11.32-11.32L164.69,152l-18.35-18.34a8,8,0,0,1,11.32-11.32Zm-72-24a8,8,0,0,0-11.32,0l-24,24a8,8,0,0,0,0,11.32l24,24a8,8,0,0,0,11.32-11.32L91.31,152l18.35-18.34A8,8,0,0,0,109.66,122.34ZM216,88V216a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V40A16,16,0,0,1,56,24h96a8,8,0,0,1,5.66,2.34l56,56A8,8,0,0,1,216,88Zm-56-8h28.69L160,51.31Zm40,136V96H152a8,8,0,0,1-8-8V40H56V216H200Z"></path></symbol>
+        <symbol id="i-groups" viewBox="0 0 256 256"><path d="M117.25,157.92a60,60,0,1,0-66.5,0A95.83,95.83,0,0,0,3.53,195.63a8,8,0,1,0,13.4,8.74,80,80,0,0,1,134.14,0,8,8,0,0,0,13.4-8.74A95.83,95.83,0,0,0,117.25,157.92ZM40,108a44,44,0,1,1,44,44A44.05,44.05,0,0,1,40,108Zm210.14,98.7a8,8,0,0,1-11.07-2.33A79.83,79.83,0,0,0,172,168a8,8,0,0,1,0-16,44,44,0,1,0-16.34-84.87,8,8,0,1,1-5.94-14.85,60,60,0,0,1,55.53,105.64,95.83,95.83,0,0,1,47.22,37.71A8,8,0,0,1,250.14,206.7Z"></path></symbol>
+        <symbol id="i-monitoring" viewBox="0 0 256 256"><path d="M240,128a8,8,0,0,1-8,8H204.94l-37.78,75.58A8,8,0,0,1,160,216h-.4a8,8,0,0,1-7.08-5.14L95.35,60.76,63.28,131.31A8,8,0,0,1,56,136H24a8,8,0,0,1,0-16H50.85L88.72,36.69a8,8,0,0,1,14.76.46l57.51,151,31.85-63.71A8,8,0,0,1,200,120h32A8,8,0,0,1,240,128Z"></path></symbol>
+        <symbol id="i-search" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"></path></symbol>
+        <symbol id="i-sun" viewBox="0 0 256 256"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"></path></symbol>
+        <symbol id="i-pause" viewBox="0 0 256 256"><path d="M200,32H160a16,16,0,0,0-16,16V208a16,16,0,0,0,16,16h40a16,16,0,0,0,16-16V48A16,16,0,0,0,200,32Zm0,176H160V48h40ZM96,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16H96a16,16,0,0,0,16-16V48A16,16,0,0,0,96,32Zm0,176H56V48H96Z"></path></symbol>
+        <symbol id="i-gear" viewBox="0 0 256 256"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm88-29.84q.06-2.16,0-4.32l14.92-18.64a8,8,0,0,0,1.48-7.06,107.21,107.21,0,0,0-10.88-26.25,8,8,0,0,0-6-3.93l-23.72-2.64q-1.48-1.56-3-3L186,40.54a8,8,0,0,0-3.94-6,107.71,107.71,0,0,0-26.25-10.87,8,8,0,0,0-7.06,1.49L130.16,40Q128,40,125.84,40L107.2,25.11a8,8,0,0,0-7.06-1.48A107.6,107.6,0,0,0,73.89,34.51a8,8,0,0,0-3.93,6L67.32,64.27q-1.56,1.49-3,3L40.54,70a8,8,0,0,0-6,3.94,107.71,107.71,0,0,0-10.87,26.25,8,8,0,0,0,1.49,7.06L40,125.84Q40,128,40,130.16L25.11,148.8a8,8,0,0,0-1.48,7.06,107.21,107.21,0,0,0,10.88,26.25,8,8,0,0,0,6,3.93l23.72,2.64q1.49,1.56,3,3L70,215.46a8,8,0,0,0,3.94,6,107.71,107.71,0,0,0,26.25,10.87,8,8,0,0,0,7.06-1.49L125.84,216q2.16.06,4.32,0l18.64,14.92a8,8,0,0,0,7.06,1.48,107.21,107.21,0,0,0,26.25-10.88,8,8,0,0,0,3.93-6l2.64-23.72q1.56-1.48,3-3L215.46,186a8,8,0,0,0,6-3.94,107.71,107.71,0,0,0,10.87-26.25,8,8,0,0,0-1.49-7.06Zm-16.1-6.5a73.93,73.93,0,0,1,0,8.68,8,8,0,0,0,1.74,5.48l14.19,17.73a91.57,91.57,0,0,1-6.23,15L187,173.11a8,8,0,0,0-5.1,2.64,74.11,74.11,0,0,1-6.14,6.14,8,8,0,0,0-2.64,5.1l-2.51,22.58a91.32,91.32,0,0,1-15,6.23l-17.74-14.19a8,8,0,0,0-5-1.75h-.48a73.93,73.93,0,0,1-8.68,0,8,8,0,0,0-5.48,1.74L100.45,215.8a91.57,91.57,0,0,1-15-6.23L82.89,187a8,8,0,0,0-2.64-5.1,74.11,74.11,0,0,1-6.14-6.14,8,8,0,0,0-5.1-2.64L46.43,170.6a91.32,91.32,0,0,1-6.23-15l14.19-17.74a8,8,0,0,0,1.74-5.48,73.93,73.93,0,0,1,0-8.68,8,8,0,0,0-1.74-5.48L40.2,100.45a91.57,91.57,0,0,1,6.23-15L69,82.89a8,8,0,0,0,5.1-2.64,74.11,74.11,0,0,1,6.14-6.14A8,8,0,0,0,82.89,69L85.4,46.43a91.32,91.32,0,0,1,15-6.23l17.74,14.19a8,8,0,0,0,5.48,1.74,73.93,73.93,0,0,1,8.68,0,8,8,0,0,0,5.48-1.74L155.55,40.2a91.57,91.57,0,0,1,15,6.23L173.11,69a8,8,0,0,0,2.64,5.1,74.11,74.11,0,0,1,6.14,6.14,8,8,0,0,0,5.1,2.64l22.58,2.51a91.32,91.32,0,0,1,6.23,15l-14.19,17.74A8,8,0,0,0,199.87,123.66Z"></path></symbol>
+        <symbol id="i-timer" viewBox="0 0 256 256"><path d="M128,40a96,96,0,1,0,96,96A96.11,96.11,0,0,0,128,40Zm0,176a80,80,0,1,1,80-80A80.09,80.09,0,0,1,128,216ZM173.66,90.34a8,8,0,0,1,0,11.32l-40,40a8,8,0,0,1-11.32-11.32l40-40A8,8,0,0,1,173.66,90.34ZM96,16a8,8,0,0,1,8-8h48a8,8,0,0,1,0,16H104A8,8,0,0,1,96,16Z"></path></symbol>
+        <symbol id="i-bell" viewBox="0 0 256 256"><path d="M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0c0,35.34-8.26,62.38-13.81,71.94A16,16,0,0,0,48,200H88.81a40,40,0,0,0,78.38,0H208a16,16,0,0,0,13.8-24.06ZM128,216a24,24,0,0,1-22.62-16h45.24A24,24,0,0,1,128,216ZM48,184c7.7-13.24,16-43.92,16-80a64,64,0,1,1,128,0c0,36.05,8.28,66.73,16,80Z"></path></symbol>
+        <symbol id="i-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"></path></symbol>
+        <symbol id="i-lock" viewBox="0 0 256 256"><path d="M208,80H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z"></path></symbol>
+        <symbol id="i-caret" viewBox="0 0 256 256"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80A8,8,0,0,1,53.66,90.34L128,164.69l74.34-74.35a8,8,0,0,1,11.32,11.32Z"></path></symbol>
+        <symbol id="i-github" viewBox="0 0 256 256"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"></path></symbol>
+        <symbol id="i-menu" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H40a8,8,0,0,1,0-16H216A8,8,0,0,1,224,128ZM40,72H216a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16ZM216,184H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Z"></path></symbol>
+        <symbol id="i-download" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"></path></symbol>
+        <symbol id="i-replay" viewBox="0 0 256 256"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"></path></symbol>
+        <symbol id="i-copy" viewBox="0 0 256 256"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"></path></symbol>
+        <symbol id="i-shield" viewBox="0 0 256 256"><path d="M208,40H48A16,16,0,0,0,32,56v56c0,52.72,25.52,84.67,46.93,102.19,23.06,18.86,46,25.26,47,25.53a8,8,0,0,0,4.2,0c1-.27,23.91-6.67,47-25.53C198.48,196.67,224,164.72,224,112V56A16,16,0,0,0,208,40Zm0,72c0,37.07-13.66,67.16-40.6,89.42A129.3,129.3,0,0,1,128,223.62a128.25,128.25,0,0,1-38.92-21.81C61.82,179.51,48,149.3,48,112l0-56,160,0ZM82.34,141.66a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35a8,8,0,0,1,11.32,11.32l-56,56a8,8,0,0,1-11.32,0Z"></path></symbol>
+        <symbol id="i-drive" viewBox="0 0 256 256"><path d="M208,136H48a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V152A16,16,0,0,0,208,136Zm0,64H48V152H208v48Zm0-160H48A16,16,0,0,0,32,56v48a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V56A16,16,0,0,0,208,40Zm0,64H48V56H208v48ZM192,80a12,12,0,1,1-12-12A12,12,0,0,1,192,80Zm0,96a12,12,0,1,1-12-12A12,12,0,0,1,192,176Z"></path></symbol>
+        <symbol id="i-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"></path></symbol>
+    </svg>
+
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <!-- Background ambient lighting -->
-    <div class="ambient-background" aria-hidden="true">
-        <div class="ambient-glow"></div>
-        <div class="subtle-grid"></div>
-    </div>
-
-    <!-- 1. Navigation -->
     <header class="navbar">
         <div class="container navbar-inner">
-            <div class="logo">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <path d="M12 2.5C12 2.5 5.5 9.5 5.5 15C5.5 18.5899 8.41015 21.5 12 21.5C15.5899 21.5 18.5 18.5899 18.5 15C18.5 9.5 12 2.5 12 2.5Z" stroke="var(--color-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M12 11.5C10.067 11.5 8.5 13.067 8.5 15" stroke="var(--color-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <a href="#main-content" class="logo" aria-label="Watermark, back to top">
+                <svg class="logo-mark" viewBox="0 0 48 56" width="20" height="24" aria-hidden="true">
+                    <defs><clipPath id="wm-drop-nav"><path d="M24 3C24 3 6 23 6 35a18 18 0 0 0 36 0C42 23 24 3 24 3Z"/></clipPath></defs>
+                    <path d="M24 3C24 3 6 23 6 35a18 18 0 0 0 36 0C42 23 24 3 24 3Z" fill="#E5608F"/>
+                    <path d="M0 36c5-4 10-4 15 0s10 4 15 0 10-4 15 0 6 2 6 2V60H0Z" fill="#5AB0E8" clip-path="url(#wm-drop-nav)"/>
                 </svg>
                 <span class="logo-text">Watermark</span>
-            </div>
+            </a>
             <nav class="nav-links" id="nav-menu" aria-label="Primary">
-                <a href="#why">Why Watermark?</a>
+                <a href="#why">Why Watermark</a>
                 <a href="#features">Features</a>
-                <a href="#quickstart">Quick Start</a>
+                <a href="#quickstart">Install</a>
             </nav>
             <div class="nav-actions">
                 <a href="https://github.com/Kezlo98/watermark" target="_blank" rel="noopener noreferrer" class="github-link" aria-label="Watermark on GitHub">
-                    <i aria-hidden="true" class="ph ph-github-logo"></i>
+                    <svg class="i i-lg" aria-hidden="true"><use href="#i-github"/></svg>
                 </a>
-                <a href="https://github.com/Kezlo98/watermark/releases/latest/download/Watermark-darwin-universal.dmg" class="btn btn-primary btn-glow">
-                    Download for macOS
-                </a>
+                <a href="https://github.com/Kezlo98/watermark/releases/latest/download/Watermark-darwin-universal.dmg" class="btn btn-primary">Download</a>
                 <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Open navigation menu">
-                    <i aria-hidden="true" class="ph ph-list"></i>
+                    <svg class="i i-lg" aria-hidden="true"><use href="#i-menu"/></svg>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- 2. Hero Section -->
     <main id="main-content">
-    <section class="hero reveal">
-        <div class="container">
-            <h1 class="hero-title">
-                The Kafka GUI built for <span class="text-gradient">Deep Observability.</span>
-            </h1>
+    <section class="hero">
+        <div class="container hero-copy">
+            <h1 class="hero-title">See which Kafka consumers are falling behind</h1>
+            <div class="hero-aside">
             <p class="hero-subtitle">
-                Manage, monitor, and troubleshoot your Kafka clusters locally. Built for developers who need real-time lag alerts, topic annotations, and multi-cluster scale.
+                A Kafka desktop client for macOS. Watermark ranks consumer groups by lag, charts it over time and alerts you when a group crosses your threshold. Every cluster you run sits in the same app.
             </p>
             <div class="hero-actions">
-                <a href="https://github.com/Kezlo98/watermark/releases/latest/download/Watermark-darwin-universal.dmg" class="btn btn-primary btn-large btn-glow">
-                    <i aria-hidden="true" class="ph ph-download-simple"></i>
+                <a href="https://github.com/Kezlo98/watermark/releases/latest/download/Watermark-darwin-universal.dmg" class="btn btn-primary btn-large">
+                    <svg class="i" aria-hidden="true"><use href="#i-download"/></svg>
                     Download for macOS
                 </a>
-                <a href="https://github.com/Kezlo98/watermark" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-large">
-                    <i aria-hidden="true" class="ph ph-github-logo"></i> View in GitHub
+                <a href="https://github.com/Kezlo98/watermark" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-large">
+                    <svg class="i" aria-hidden="true"><use href="#i-github"/></svg>
+                    View on GitHub
                 </a>
             </div>
+            </div>
         </div>
 
-        <!-- Hero App Mockup -->
-        <div class="hero-mockup-wrapper reveal fade-up">
-            <div class="hero-mockup">
-                <div class="mockup-header">
-                    <div class="dot dot-red"></div>
-                    <div class="dot dot-yellow"></div>
-                    <div class="dot dot-green"></div>
-                </div>
-                <div class="mockup-dashboard" role="img" aria-label="Watermark cluster overview: two brokers online, 768 topics, 6.1 GB total, with a broker table listing host, port and size.">
-                    <!-- Top-left: Logo -->
-                    <div class="mockup-logo-cell">
-                        <div class="mockup-topbar-logo">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5C12 2.5 5.5 9.5 5.5 15C5.5 18.5899 8.41015 21.5 12 21.5C15.5899 21.5 18.5 18.5899 18.5 15C18.5 9.5 12 2.5 12 2.5Z" stroke="var(--color-purple)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                            <span>Watermark</span>
+        <div class="container hero-visual reveal fade-up">
+            <div class="window" role="img" aria-label="Watermark Overview of a dev cluster: three groups are falling behind on payment-events. A chart shows active consumer lag rising to 44,286 over 24 hours, next to the Falling behind list ranked by lag.">
+                <div class="window-bar"><span></span><span></span><span></span></div>
+                <div class="env-band dev"></div>
+                <div class="app">
+                    <aside class="app-side">
+                        <div class="app-brand">
+                            <svg viewBox="0 0 48 56" width="16" height="19" aria-hidden="true">
+                                <defs><clipPath id="wm-drop-hero"><path d="M24 3C24 3 6 23 6 35a18 18 0 0 0 36 0C42 23 24 3 24 3Z"/></clipPath></defs>
+                                <path d="M24 3C24 3 6 23 6 35a18 18 0 0 0 36 0C42 23 24 3 24 3Z" fill="#E5608F"/>
+                                <path d="M0 36c5-4 10-4 15 0s10 4 15 0 10-4 15 0 6 2 6 2V60H0Z" fill="#5AB0E8" clip-path="url(#wm-drop-hero)"/>
+                            </svg>
+                            Watermark
                         </div>
-                    </div>
-                    <!-- Top-right: Cluster + Search + Settings -->
-                    <div class="mockup-topbar-cell">
-                        <div class="mockup-topbar-cluster">
-                            <span class="mockup-cluster-dot green"></span>
-                            <span>Dev Cluster</span>
-                            <span class="sort-caret" aria-hidden="true"></span>
-                        </div>
-                        <div class="mockup-topbar-search">
-                            <i aria-hidden="true" class="ph ph-magnifying-glass"></i>
-                            <span>Search...</span>
-                            <span class="mockup-kbd">⌘K</span>
-                        </div>
-                        <div class="mockup-topbar-right">
-                            <i aria-hidden="true" class="ph ph-gear"></i>
-                        </div>
-                    </div>
-                    <!-- Bottom-left: Sidebar Menu -->
-                    <div class="mockup-sidebar">
-                        <div class="mockup-sidebar-nav">
-                            <div class="mockup-sidebar-label">MENU</div>
-                            <a class="mockup-nav-item active"><i aria-hidden="true" class="ph ph-chart-bar"></i> Overview <span class="mockup-nav-dot"></span></a>
-                            <a class="mockup-nav-item"><i aria-hidden="true" class="ph ph-list-dashes"></i> Topics <span class="mockup-nav-dot"></span></a>
-                            <a class="mockup-nav-item"><i aria-hidden="true" class="ph ph-users"></i> Consumers</a>
-                            <a class="mockup-nav-item"><i aria-hidden="true" class="ph ph-chart-line-up"></i> Monitoring</a>
-                            <a class="mockup-nav-item"><i aria-hidden="true" class="ph ph-tree-structure"></i> Schemas</a>
-                        </div>
-                    </div>
-                    <!-- Bottom-right: Main Content -->
-                    <div class="mockup-main">
-                        <div class="mockup-page-header">
-                            <span class="mockup-page-title">CLUSTER OVERVIEW</span>
-                            <i aria-hidden="true" class="ph ph-arrows-clockwise" style="color:var(--color-text-muted);font-size:var(--mockup-text-lg)"></i>
-                        </div>
-                        <!-- Stat Cards -->
-                        <div class="mockup-stat-row">
-                            <div class="mockup-stat-card">
-                                <div class="mockup-stat-label">CLUSTER STATUS <i aria-hidden="true" class="ph ph-check-circle" style="color:var(--color-green)"></i></div>
-                                <div class="mockup-stat-value">2/2 Online</div>
-                                <div class="mockup-stat-sub green">↑ All Healthy</div>
+                        <div class="app-nav-item is-active"><svg class="i" aria-hidden="true"><use href="#i-overview"/></svg>Overview</div>
+                        <div class="app-nav-label">Data</div>
+                        <div class="app-nav-item"><svg class="i" aria-hidden="true"><use href="#i-topics"/></svg>Topics<span class="app-count">663</span></div>
+                        <div class="app-nav-item"><svg class="i" aria-hidden="true"><use href="#i-schemas"/></svg>Schemas<span class="app-count">4</span></div>
+                        <div class="app-nav-label">Consumption</div>
+                        <div class="app-nav-item"><svg class="i" aria-hidden="true"><use href="#i-groups"/></svg>Consumer groups<span class="app-count">171</span></div>
+                        <div class="app-nav-item"><svg class="i" aria-hidden="true"><use href="#i-monitoring"/></svg>Monitoring<span class="app-count lag">3</span></div>
+                        <div class="app-side-foot">
+                            <div class="app-env-card">
+                                <span class="app-muted">Environment</span>
+                                <span><i class="sq dev"></i>Dev, read and write</span>
                             </div>
-                            <div class="mockup-stat-card">
-                                <div class="mockup-stat-label">BROKERS <i aria-hidden="true" class="ph ph-hard-drives" style="color:var(--color-blue)"></i></div>
-                                <div class="mockup-stat-value">2</div>
-                            </div>
-                            <div class="mockup-stat-card">
-                                <div class="mockup-stat-label">TOPICS <i aria-hidden="true" class="ph ph-list-dashes" style="color:var(--color-green)"></i></div>
-                                <div class="mockup-stat-value">768</div>
-                            </div>
-                            <div class="mockup-stat-card">
-                                <div class="mockup-stat-label">TOTAL SIZE <i aria-hidden="true" class="ph ph-database" style="color:var(--color-warning)"></i></div>
-                                <div class="mockup-stat-value">6.1 GB</div>
+                            <span class="app-version">1.4.0</span>
+                        </div>
+                    </aside>
+                    <div class="app-body">
+                        <div class="app-top">
+                            <div class="app-cluster"><i class="dot ok"></i><span class="env-chip dev">Dev</span>Dev Cluster<svg class="i i-sm" aria-hidden="true"><use href="#i-caret"/></svg></div>
+                            <div class="app-search"><svg class="i i-sm" aria-hidden="true"><use href="#i-search"/></svg>Jump to a topic, group or broker<kbd>⌘K</kbd></div>
+                            <div class="app-top-end">
+                                <span class="app-live"><i class="dot data"></i>Refreshing every 10s</span>
+                                <span class="app-icon-btn"><svg class="i" aria-hidden="true"><use href="#i-pause"/></svg></span>
+                                <span class="app-icon-btn"><svg class="i" aria-hidden="true"><use href="#i-sun"/></svg></span>
+                                <span class="app-icon-btn"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg></span>
                             </div>
                         </div>
-                        <!-- Brokers Table -->
-                        <div class="mockup-section-label">BROKERS</div>
-                        <div class="mockup-table-block">
-                            <table class="mockup-table">
-                                <thead>
-                                    <tr>
-                                        <th>ID<span class="sort-caret" aria-hidden="true"></span></th>
-                                        <th>STATUS</th>
-                                        <th>HOST / IP</th>
-                                        <th>PORT</th>
-                                        <th class="col-optional">PARTITIONS</th>
-                                        <th class="num">SIZE</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td class="mono" style="color:var(--color-purple)">1★</td>
-                                        <td><span class="badge stable">● Online</span></td>
-                                        <td class="mono">Localhost</td>
-                                        <td class="mono">9094</td>
-                                        <td class="mono col-optional">1,342</td>
-                                        <td class="mono num">3 GB</td>
-                                    </tr>
-                                    <tr>
-                                        <td class="mono">2</td>
-                                        <td><span class="badge stable">● Online</span></td>
-                                        <td class="mono">Localhost</td>
-                                        <td class="mono">9094</td>
-                                        <td class="mono col-optional">1,367</td>
-                                        <td class="mono num">3.1 GB</td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                        <div class="app-main">
+                            <p class="app-eyebrow">Overview of Dev Cluster</p>
+                            <p class="app-title">3 groups are falling behind on <code class="lag">payment-events</code>. Everything else is caught up.</p>
+                            <div class="ov-grid">
+                                <div class="card ov-chart">
+                                    <div class="ov-chart-head">
+                                        <div>
+                                            <p class="app-muted">Is lag growing? Active consumer lag, last 24h</p>
+                                            <p class="figure">44,286</p>
+                                        </div>
+                                        <div class="ov-threshold">
+                                            <p class="app-muted">Over alert threshold</p>
+                                            <p><span class="lag figure-sm">3 groups</span> of 171 active</p>
+                                        </div>
+                                    </div>
+                                    <div class="seg"><span>1h</span><span>12h</span><span class="is-on">24h</span><span>7d</span></div>
+                                    <div class="chart">
+                                        <div class="chart-y"><span>60K</span><span>45K</span><span>30K</span><span>15K</span><span>0</span></div>
+                                        <svg class="chart-plot" viewBox="0 0 600 200" preserveAspectRatio="none" aria-hidden="true">
+                                            <g class="grid"><line x1="0" y1="0.5" x2="600" y2="0.5"/><line x1="0" y1="50" x2="600" y2="50"/><line x1="0" y1="100" x2="600" y2="100"/><line x1="0" y1="150" x2="600" y2="150"/><line x1="0" y1="199.5" x2="600" y2="199.5"/></g>
+                                            <path class="area" d="M0.0,115.5 L12.5,113.7 L25.0,112.9 L37.5,112.3 L50.0,111.1 L62.5,109.6 L75.0,108.6 L87.5,108.9 L100.0,109.8 L112.5,109.9 L125.0,108.5 L137.5,106.2 L150.0,104.0 L162.5,102.6 L175.0,101.3 L187.5,99.2 L200.0,96.3 L212.5,93.7 L225.0,92.7 L237.5,92.9 L250.0,93.3 L262.5,92.8 L275.0,91.3 L287.5,90.0 L300.0,89.3 L312.5,88.7 L325.0,87.2 L337.5,84.2 L350.0,80.6 L362.5,78.0 L375.0,76.8 L387.5,76.1 L400.0,75.1 L412.5,73.5 L425.0,72.1 L437.5,71.8 L450.0,72.3 L462.5,72.1 L475.0,70.4 L487.5,67.5 L500.0,64.6 L512.5,62.7 L525.0,61.2 L537.5,59.2 L550.0,56.5 L562.5,53.9 L575.0,52.6 L587.5,52.8 L600.0,52.4 L600,200 L0,200 Z"/>
+                                            <path class="line" d="M0.0,115.5 L12.5,113.7 L25.0,112.9 L37.5,112.3 L50.0,111.1 L62.5,109.6 L75.0,108.6 L87.5,108.9 L100.0,109.8 L112.5,109.9 L125.0,108.5 L137.5,106.2 L150.0,104.0 L162.5,102.6 L175.0,101.3 L187.5,99.2 L200.0,96.3 L212.5,93.7 L225.0,92.7 L237.5,92.9 L250.0,93.3 L262.5,92.8 L275.0,91.3 L287.5,90.0 L300.0,89.3 L312.5,88.7 L325.0,87.2 L337.5,84.2 L350.0,80.6 L362.5,78.0 L375.0,76.8 L387.5,76.1 L400.0,75.1 L412.5,73.5 L425.0,72.1 L437.5,71.8 L450.0,72.3 L462.5,72.1 L475.0,70.4 L487.5,67.5 L500.0,64.6 L512.5,62.7 L525.0,61.2 L537.5,59.2 L550.0,56.5 L562.5,53.9 L575.0,52.6 L587.5,52.8 L600.0,52.4"/>
+                                        </svg>
+                                        <div class="chart-x"><span>18:00</span><span>22:00</span><span>02:00</span><span>06:00</span><span>10:00</span><span>14:00</span></div>
+                                    </div>
+                                </div>
+                                <div class="card ov-behind">
+                                    <div class="card-head"><span class="card-title">Falling behind</span><span class="link">All groups</span></div>
+                                    <ol class="lag-list">
+                                        <li><span class="lag-name">settlement-writer</span><span class="lag-val over">16,388</span><span class="lag-meta">payment-events</span><span class="bar over"><b style="--w:100%"></b></span></li>
+                                        <li><span class="lag-name">fraud-scoring</span><span class="lag-val over">14,876</span><span class="lag-meta">payment-events</span><span class="bar over"><b style="--w:91%"></b></span></li>
+                                        <li><span class="lag-name">payment-audit-sink</span><span class="lag-val over">10,532</span><span class="lag-meta">payment-events</span><span class="bar over"><b style="--w:64%"></b></span></li>
+                                        <li><span class="lag-name">springCloudBus listener 4f1c9a20</span><span class="lag-val">2,445</span><span class="lag-meta">springCloudBus, anonymous group</span><span class="bar"><b style="--w:15%"></b></span></li>
+                                        <li><span class="lag-name">notification-dispatcher</span><span class="lag-val">28</span><span class="lag-meta">email-requests</span><span class="bar"><b style="--w:1%"></b></span></li>
+                                    </ol>
+                                </div>
+                            </div>
+                            <p class="ov-stats">
+                                <span><b>2 of 2</b> brokers online</span>
+                                <span><b>663 topics</b>, 12 GB on disk</span>
+                                <span><b>1,223</b> stale groups hidden from totals</span>
+                            </p>
                         </div>
                     </div>
-                    <!-- Footer -->
-                    <div class="mockup-footer-bar">dev</div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- 3. The Origin Story / Why Watermark -->
-    <section id="why" class="why reveal">
-        <div class="container container-small text-center">
-            <h2 class="section-title">Built to solve the gaps in Kafka tooling.</h2>
+    <section id="why" class="why">
+        <div class="container why-inner">
+            <h2 class="section-title">Why another Kafka client</h2>
             <div class="why-content">
                 <p>
-                    We built Watermark because we were tired of choosing between extremes. On one hand, legacy tools like <strong>Offset Explorer</strong> are showing their age with outdated UIs and clunky UX.
+                    Legacy tools like <strong>Offset Explorer</strong> still work, but their interfaces and workflows show their age.
                 </p>
                 <p>
-                    On the other hand, modern web-based Kafka UIs look great, but miss the operational features needed for daily data engineering work, and they often time out on clusters with too many brokers.
+                    Web-based Kafka UIs look better, but they miss the operational features of daily data engineering work.
                 </p>
-                <p class="highlight">
-                    So we built Watermark as a native desktop app: fast by default, no browser, no Docker. It adds the operational features DevOps and engineers actually need.
+                <p class="why-close">
+                    So Watermark is a desktop app. No browser tab, no Docker, and the operational features that engineers who run Kafka reach for every day.
                 </p>
             </div>
         </div>
     </section>
 
-    <!-- 4. Core Features -->
-    <section id="features" class="features">
+    <section id="features" class="features" aria-labelledby="features-title">
+        <h2 id="features-title" class="sr-only">Features</h2>
         <div class="container features-inner">
-            
-            <!-- Feature A: Lag Alerts -->
-            <div class="feature-row reveal fade-up">
+
+            <div class="feature-row">
                 <div class="feature-text">
-                    <div class="icon-box purple">
-                        <i aria-hidden="true" class="ph ph-chart-line-up"></i>
-                    </div>
-                    <h3 class="feature-title">Advanced Observability & Lag Alerts</h3>
+                    <h3 class="feature-title">Lag history, rankings and alerts</h3>
                     <p class="feature-desc">
-                        Stop guessing if your consumers are keeping up. Watermark introduces built-in Lag count monitoring, dynamic Lag Ranking to instantly spot problematic consumers, and real-time lag message alerts.
+                        Know whether your consumers are keeping up without opening a terminal. Monitoring ranks consumer groups and topics by lag, charts the groups you track and alerts you when one crosses the threshold you set.
                     </p>
                     <ul class="feature-list">
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Real-time Lag Visualizations</li>
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Global Lag Ranking Dashboard</li>
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Configurable Alert Thresholds</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Lag history for the cluster and each tracked group</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Groups and topics ranked by lag</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Alert rules with your own thresholds</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Abandoned groups kept out of the totals</li>
                     </ul>
                 </div>
-                <div class="feature-image">
-                    <div class="mockup-app" role="img" aria-label="Watermark monitoring view: consumer and topic lag rankings beside a seven-day lag chart where one topic spikes.">
-                        <!-- Monitoring Header -->
-                        <div class="mockup-monitoring-header">
-                            <span class="mockup-page-title">MONITORING</span>
-                            <div class="mockup-header-actions">
-                                <span class="mockup-indicator green">11s</span>
-                                <span class="mockup-indicator green">3Bs</span>
-                                <i aria-hidden="true" class="ph ph-bell"></i>
-                                <i aria-hidden="true" class="ph ph-gear"></i>
-                            </div>
-                        </div>
-
-                        <!-- Ranking Tables Row -->
-                        <div class="mockup-tables-row">
-                            <!-- Consumer Lag Ranking -->
-                            <div class="mockup-table-block">
-                                <div class="mockup-table-header">
-                                    <span class="mockup-table-icon purple"><i aria-hidden="true" class="ph ph-chart-line-up"></i></span>
-                                    <span class="mockup-table-label">CONSUMER LAG RANKING</span>
+                <div class="feature-visual">
+                    <div class="window" role="img" aria-label="Watermark Monitoring: three groups are over the alert threshold. Groups by lag lists settlement-writer first at 16,388, the same ranking as the Overview. Below, a one-hour chart shows settlement-writer climbing well past the dashed alert line, payment-audit-sink rising slowly above it and a springCloudBus listener holding below it.">
+                        <div class="window-bar"><span></span><span></span><span></span></div>
+                        <div class="env-band dev"></div>
+                        <div class="app-main">
+                            <div class="page-head">
+                                <div>
+                                    <p class="app-eyebrow">Monitoring</p>
+                                    <p class="app-title">3 groups are over your alert threshold</p>
                                 </div>
-                                <table class="mockup-table">
-                                    <thead>
-                                        <tr><th>#</th><th>GROUP ID</th><th>STATE</th><th class="num">TOTAL LAG<span class="sort-caret" aria-hidden="true"></span></th></tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr><td>1</td><td class="mono">GROUP_001</td><td><span class="badge stable">Stable</span></td><td class="lag-val high">5,562</td></tr>
-                                        <tr><td>2</td><td class="mono">GROUP_002</td><td><span class="badge stable">Stable</span></td><td class="lag-val high">1,521</td></tr>
-                                        <tr><td>3</td><td class="mono">GROUP_003</td><td><span class="badge empty">Empty</span></td><td class="lag-val">23</td></tr>
-                                        <tr><td>4</td><td class="mono">GROUP_004</td><td><span class="badge empty">Empty</span></td><td class="lag-val">23</td></tr>
-                                    </tbody>
-                                </table>
-                                <div class="mockup-table-footer">Showing top 4 of 662 groups</div>
-                            </div>
-                            <!-- Topic Lag Ranking -->
-                            <div class="mockup-table-block">
-                                <div class="mockup-table-header">
-                                    <span class="mockup-table-icon cyan"><i aria-hidden="true" class="ph ph-chart-bar"></i></span>
-                                    <span class="mockup-table-label">TOPIC LAG RANKING</span>
-                                </div>
-                                <table class="mockup-table">
-                                    <thead>
-                                        <tr><th>#</th><th>TOPIC</th><th class="num">TOTAL LAG</th><th class="num">GROUPS</th></tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr><td>1</td><td class="mono">springCloudBus</td><td class="lag-val critical">8,871,763</td><td class="num">535</td></tr>
-                                        <tr><td>2</td><td class="mono">TOPIC_001</td><td class="lag-val high">5,198</td><td class="num">2</td></tr>
-                                        <tr><td>3</td><td class="mono">TOPIC_002</td><td class="lag-val high">1,521</td><td class="num">1</td></tr>
-                                        <tr><td>4</td><td class="mono">TOPIC_003</td><td class="lag-val">364</td><td class="num">2</td></tr>
-                                    </tbody>
-                                </table>
-                                <div class="mockup-table-footer">Showing top 4 of 501 topics</div>
-                            </div>
-                        </div>
-
-                        <!-- Lag Visualization -->
-                        <div class="mockup-viz-section">
-                            <div class="mockup-viz-header">
-                                <span class="mockup-table-icon blue"><i aria-hidden="true" class="ph ph-chart-line"></i></span>
-                                <span class="mockup-viz-title">LAG VISUALIZATION</span>
-                            </div>
-                            <div class="mockup-viz-controls">
-                                <div class="mockup-tab-group">
-                                    <span class="tab active">Topics</span>
-                                    <span class="tab">Groups</span>
-                                </div>
-                                <div class="mockup-time-group">
-                                    <span class="time-btn">1h</span>
-                                    <span class="time-btn">12h</span>
-                                    <span class="time-btn">1d</span>
-                                    <span class="time-btn active">7d</span>
-                                    <span class="time-btn">15d</span>
-                                    <span class="time-btn">30d</span>
-                                </div>
-                                <div class="mockup-chart-type">
-                                    <span class="chart-btn active"><i aria-hidden="true" class="ph ph-chart-line"></i> Area</span>
-                                    <span class="chart-btn"><i aria-hidden="true" class="ph ph-chart-line"></i> Line</span>
-                                    <span class="chart-btn"><i aria-hidden="true" class="ph ph-chart-bar"></i> Bar</span>
+                                <div class="page-actions">
+                                    <span class="app-btn"><svg class="i" aria-hidden="true"><use href="#i-timer"/></svg>10s</span>
+                                    <span class="app-btn app-btn-icon"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><b class="badge-count">3</b></span>
+                                    <span class="app-btn hide-sm"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg>Alert rules</span>
                                 </div>
                             </div>
-                            <!-- Mock Chart -->
-                            <div class="mockup-chart">
-                                <svg viewBox="0 0 500 140" preserveAspectRatio="none" class="chart-svg">
-                                    <!-- Y-axis labels -->
-                                    <text x="5" y="15" class="chart-label">1.8K</text>
-                                    <text x="5" y="50" class="chart-label">1.4K</text>
-                                    <text x="5" y="85" class="chart-label">900</text>
-                                    <text x="5" y="115" class="chart-label">450</text>
-                                    <text x="5" y="135" class="chart-label">0</text>
-                                    <!-- Grid lines -->
-                                    <line x1="35" y1="12" x2="500" y2="12" class="grid-line"/>
-                                    <line x1="35" y1="47" x2="500" y2="47" class="grid-line"/>
-                                    <line x1="35" y1="82" x2="500" y2="82" class="grid-line"/>
-                                    <line x1="35" y1="112" x2="500" y2="112" class="grid-line"/>
-                                    <line x1="35" y1="132" x2="500" y2="132" class="grid-line"/>
-                                    <!-- Area fill for TOPIC_A -->
-                                    <path d="M35,130 L120,128 L200,130 L280,125 L340,128 L380,120 L400,118 L420,132 L440,130 L460,128 L480,127 L500,125 L500,132 L35,132 Z" fill="var(--tint-purple)"/>
-                                    <!-- Line for TOPIC_A -->
-                                    <polyline points="35,130 120,128 200,130 280,125 340,128 380,120 400,118 420,132 440,130 460,128 480,127 500,125" fill="none" stroke="var(--color-purple)" stroke-width="1.5"/>
-                                    <!-- Area fill for TOPIC_D — spike -->
-                                    <path d="M420,132 L440,130 L460,40 L470,10 L480,15 L490,20 L500,25 L500,132 L420,132 Z" fill="var(--tint-red)"/>
-                                    <!-- Line for TOPIC_D spike -->
-                                    <polyline points="420,132 440,130 460,40 470,10 480,15 490,20 500,25" fill="none" stroke="var(--color-critical)" stroke-width="1.5"/>
-                                </svg>
+                            <div class="card">
+                                <div class="card-head"><span class="card-title">Groups by lag</span><span class="app-muted">active only</span></div>
+                                <ol class="rank-list">
+                                    <li><span class="rank-n">1</span><span class="rank-name">settlement-writer</span><span class="lag-val over">16,388</span><span class="bar over"><b style="--w:100%"></b></span></li>
+                                    <li><span class="rank-n">2</span><span class="rank-name">fraud-scoring</span><span class="lag-val over">14,876</span><span class="bar over"><b style="--w:91%"></b></span></li>
+                                    <li><span class="rank-n">3</span><span class="rank-name">payment-audit-sink</span><span class="lag-val over">10,532</span><span class="bar over"><b style="--w:64%"></b></span></li>
+                                    <li><span class="rank-n">4</span><span class="rank-name">springCloudBus listener 4f1c9a20</span><span class="lag-val">2,445</span><span class="bar"><b style="--w:15%"></b></span></li>
+                                    <li><span class="rank-n">5</span><span class="rank-name">notification-dispatcher</span><span class="lag-val">28</span><span class="bar"><b style="--w:1%"></b></span></li>
+                                </ol>
+                                <div class="card-foot"><span class="app-muted">Top 5 of 171 active groups</span><span class="link">See all groups</span></div>
                             </div>
-                            <!-- X-axis: evenly spaced ticks for consecutive days -->
-                            <div class="mockup-axis">
-                                <span>Fri 27</span><span>Sat 28</span><span>Sun 29</span><span>Mon 30</span>
-                            </div>
-                            <!-- Legend -->
-                            <div class="mockup-legend">
-                                <span class="legend-item"><span class="legend-dot" style="background:var(--color-purple)"></span> TOPIC_A</span>
-                                <span class="legend-item"><span class="legend-dot" style="background:var(--color-cyan)"></span> TOPIC_B</span>
-                                <span class="legend-item"><span class="legend-dot" style="background:var(--color-yellow)"></span> TOPIC_C</span>
-                                <span class="legend-item"><span class="legend-dot" style="background:var(--color-critical)"></span> TOPIC_D</span>
+                            <div class="card">
+                                <div class="card-head"><span class="card-title">Which group is pulling away? <span class="app-muted">Lag of tracked groups, last 1h</span></span></div>
+                                <div class="chart chart-tracked">
+                                    <span class="chart-max">max 16.4K</span>
+                                    <svg class="chart-plot" viewBox="0 0 600 160" preserveAspectRatio="none" aria-hidden="true">
+                                        <line class="alert-line" x1="0" y1="115.6" x2="600" y2="115.6"/>
+                                        <path class="line quiet" d="M0.0,89.5 L20.0,89.0 L40.0,88.8 L60.0,89.0 L80.0,89.2 L100.0,89.2 L120.0,88.7 L140.0,87.8 L160.0,86.4 L180.0,84.8 L200.0,83.4 L220.0,82.4 L240.0,81.9 L260.0,81.8 L280.0,81.8 L300.0,81.6 L320.0,80.9 L340.0,79.8 L360.0,78.2 L380.0,76.5 L400.0,74.9 L420.0,73.8 L440.0,73.2 L460.0,72.9 L480.0,72.8 L500.0,72.5 L520.0,71.7 L540.0,70.4 L560.0,68.7 L580.0,66.9 L600.0,66.4"/>
+                                        <path class="line quiet" d="M0.0,140.8 L20.0,141.0 L40.0,141.3 L60.0,141.5 L80.0,141.6 L100.0,141.5 L120.0,141.2 L140.0,140.8 L160.0,140.4 L180.0,140.1 L200.0,140.1 L220.0,140.2 L240.0,140.4 L260.0,140.6 L280.0,140.7 L300.0,140.5 L320.0,140.2 L340.0,139.8 L360.0,139.4 L380.0,139.1 L400.0,139.0 L420.0,139.1 L440.0,139.3 L460.0,139.5 L480.0,139.5 L500.0,139.4 L520.0,139.0 L540.0,138.6 L560.0,138.2 L580.0,137.9 L600.0,138.3"/>
+                                        <path class="line lead" d="M0.0,124.4 L20.0,121.8 L40.0,119.0 L60.0,116.6 L80.0,114.5 L100.0,112.7 L120.0,110.8 L140.0,108.3 L160.0,105.0 L180.0,101.0 L200.0,96.6 L220.0,92.0 L240.0,87.7 L260.0,84.0 L280.0,80.9 L300.0,78.1 L320.0,75.3 L340.0,72.0 L360.0,68.0 L380.0,63.3 L400.0,58.1 L420.0,52.9 L440.0,48.0 L460.0,43.8 L480.0,40.1 L500.0,36.8 L520.0,33.4 L540.0,29.6 L560.0,25.1 L580.0,19.9 L600.0,14.3"/>
+                                    </svg>
+                                    <span class="chart-alert">alert</span>
+                                    <div class="chart-x"><span>1h ago</span><span>30 min ago</span><span>now</span></div>
+                                </div>
+                                <div class="legend"><span><i class="key lead"></i>settlement-writer</span><span><i class="key"></i>payment-audit-sink, springCloudBus listener 4f1c9a20</span></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Feature B: Annotations -->
-            <div class="feature-row reversed reveal fade-up">
+            <div class="feature-row reversed">
                 <div class="feature-text">
-                    <div class="icon-box blue">
-                        <i aria-hidden="true" class="ph ph-tag"></i>
-                    </div>
-                    <h3 class="feature-title">Context-Aware Topic Annotations</h3>
+                    <h3 class="feature-title">Who writes to a topic and who reads it</h3>
                     <p class="feature-desc">
-                        Ever looked at a topic and wondered: <em>"Who produces to this? Who consumes it?"</em> With Topic Annotations, you can tag producers, consumers, and add crucial documentation directly to topics.
+                        Tag each topic with the services that produce to it and the groups that consume it, and leave a note where the next engineer will look. The data flow shows right in the topic list.
                     </p>
                     <ul class="feature-list">
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Tag Producers & Consumers</li>
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Add Custom Metadata/Docs</li>
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Share Annotations across your team</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Tag producers and consumers</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>A note on each topic</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Export annotations and import them on a teammate's machine</li>
                     </ul>
                 </div>
-                <div class="feature-image">
-                    <div class="mockup-app" role="img" aria-label="Watermark topics table with annotation chips linking each audit topic to its producer and consumer groups.">
-                        <!-- Topics Header -->
-                        <div class="mockup-monitoring-header">
-                            <span class="mockup-page-title">TOPICS</span>
-                            <div class="mockup-header-actions">
-                                <span class="mockup-btn-create"><i aria-hidden="true" class="ph ph-plus"></i> Create Topic</span>
+                <div class="feature-visual">
+                    <div class="window" role="img" aria-label="Watermark Topics list: each topic shows its producer and consumers as a data flow, for example checkout-api to settlement-writer on payment-events, with an inline note such as latest per SKU, partitions, replicas and a No redundancy note on a single-replica topic.">
+                        <div class="window-bar"><span></span><span></span><span></span></div>
+                        <div class="env-band dev"></div>
+                        <div class="app-main">
+                            <div class="page-head">
+                                <div>
+                                    <p class="app-title app-title-page">Topics</p>
+                                    <p class="app-sub">663 topics, 12 GB on disk</p>
+                                </div>
+                                <span class="app-btn app-btn-primary"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Create topic</span>
+                            </div>
+                            <div class="app-filter"><svg class="i i-sm" aria-hidden="true"><use href="#i-search"/></svg>Filter by name, producer or consumer</div>
+                            <div class="card card-flush">
+                                <table class="app-table">
+                                    <thead>
+                                        <tr><th>Topic and data flow</th><th class="num">Partitions × replicas</th><th class="hide-sm">Notes</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td><span class="t-name">payment-events</span><span class="t-flow">checkout-api<i>→</i>settlement-writer</span></td>
+                                            <td class="num">12 × 3</td><td class="hide-sm"></td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="t-name">ledger-entries</span><span class="t-flow">settlement-writer<i>→</i>ledger-projector</span></td>
+                                            <td class="num">6 × 3</td><td class="hide-sm"></td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="t-name">email-requests</span><span class="t-flow">signup-api<i>→</i>notification-dispatcher</span></td>
+                                            <td class="num">3 × 3</td><td class="hide-sm"></td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="t-name">audit-log</span><span class="t-flow">payment-audit-sink<i>→</i>audit-archiver</span></td>
+                                            <td class="num">1 × 1</td><td class="hide-sm"><span class="note-chip">No redundancy</span></td>
+                                        </tr>
+                                        <tr>
+                                            <td><span class="t-name">inventory-snapshots</span><span class="t-flow">stock-sync<i>→</i>pricing<span class="t-note">latest per SKU</span></span></td>
+                                            <td class="num">6 × 2</td><td class="hide-sm"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
-                        <!-- Search -->
-                        <div class="mockup-search-bar">
-                            <i aria-hidden="true" class="ph ph-magnifying-glass"></i>
-                            <span class="mockup-search-text">AU</span>
-                        </div>
-                        <!-- Topics Table -->
-                        <table class="mockup-table">
-                            <thead>
-                                <tr><th>NAME<span class="sort-caret" aria-hidden="true"></span></th><th class="num">PARTITIONS</th><th class="num">REPLICAS</th><th class="num">SIZE</th><th class="num col-optional">RETENTION</th></tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>
-                                        <div class="mockup-topic-name">AUDIT_001</div>
-                                        <div class="mockup-annotations">
-                                            <span class="mockup-tag purple">● audit-collector</span>
-                                            <span class="mockup-tag-sep">-></span>
-                                            <span class="mockup-tag green">● audit-processor</span>
-                                        </div>
-                                    </td>
-                                    <td class="mono">1</td>
-                                    <td class="mono">2</td>
-                                    <td class="mono">1.1 MB</td>
-                                    <td class="mono col-optional">2d</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="mockup-topic-name">AUDIT_002</div>
-                                        <div class="mockup-annotations">
-                                            <span class="mockup-tag purple">● audit-collector</span>
-                                            <span class="mockup-tag-sep">-></span>
-                                            <span class="mockup-tag green">● audit-processor</span>
-                                        </div>
-                                    </td>
-                                    <td class="mono">1</td>
-                                    <td class="mono">2</td>
-                                    <td class="mono">2.2 MB</td>
-                                    <td class="mono col-optional">2d</td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <div class="mockup-topic-name">AUDIT_003</div>
-                                        <div class="mockup-annotations">
-                                            <span class="mockup-tag purple">● audit-collector</span>
-                                            <span class="mockup-tag-sep">-></span>
-                                            <span class="mockup-tag green">● audit-processor</span>
-                                        </div>
-                                    </td>
-                                    <td class="mono">5</td>
-                                    <td class="mono">1</td>
-                                    <td class="mono">113.1 KB</td>
-                                    <td class="mono col-optional">2d</td>
-                                </tr>
-                            </tbody>
-                        </table>
                     </div>
                 </div>
             </div>
 
-            <!-- Feature C: Multi-Cluster -->
-            <div class="feature-row reversed reveal fade-up">
+            <div class="feature-row">
                 <div class="feature-text">
-                    <div class="icon-box green">
-                        <i aria-hidden="true" class="ph ph-plugs-connected"></i>
-                    </div>
-                    <h3 class="feature-title">Built for Complex Environments</h3>
+                    <h3 class="feature-title">Every cluster, tagged by environment</h3>
                     <p class="feature-desc">
-                        Manage dozens of clusters without the UI freezing. Switch contexts, manage multiple authentications, and export your configurations.
+                        Keep local, dev, non-prod, perf and prod clusters in one app and switch between them. Each tag sets a colour band at the top of every screen, so production never looks like dev.
                     </p>
                     <ul class="feature-list">
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Multi-Cluster Support (No Timeouts)</li>
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Export & Import Cluster Configs</li>
-                        <li><i aria-hidden="true" class="ph ph-check-circle"></i> Auth: SSL, AWS IAM, SASL</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Environment tags with a colour band</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Export and import cluster configs</li>
+                        <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg>Auth: SSL, SASL and AWS IAM</li>
                     </ul>
                 </div>
-                <div class="feature-image">
-                    <div class="mockup-app" role="img" aria-label="Watermark preferences window listing connected clusters, each with a read-only badge and connection actions.">
-                        <!-- Preferences Header -->
-                        <div class="mockup-monitoring-header">
-                            <span class="mockup-page-title"><i aria-hidden="true" class="ph ph-gear" style="font-size:var(--mockup-text-lg);margin-right:4px"></i> Preferences</span>
-                            <i aria-hidden="true" class="ph ph-x" style="color:var(--color-text-muted);font-size:var(--mockup-text-lg);cursor:pointer"></i>
-                        </div>
-                        <div class="mockup-preferences">
-                            <!-- Sidebar -->
-                            <div class="mockup-pref-sidebar">
-                                <div class="mockup-pref-item active"><i aria-hidden="true" class="ph ph-globe" style="color:var(--color-green)"></i> Clusters</div>
-                                <div class="mockup-pref-item"><i aria-hidden="true" class="ph ph-paint-brush" style="color:var(--color-warning)"></i> Appearance</div>
-                                <div class="mockup-pref-item"><i aria-hidden="true" class="ph ph-folder" style="color:var(--color-warning)"></i> Annotations</div>
-                                <div class="mockup-pref-item"><i aria-hidden="true" class="ph ph-file" style="color:var(--color-text-muted)"></i> Templates</div>
-                                <div class="mockup-pref-item"><i aria-hidden="true" class="ph ph-desktop" style="color:var(--color-text-muted)"></i> System</div>
+                <div class="feature-visual">
+                    <div class="window" role="img" aria-label="Watermark Preferences, Clusters: Payments Prod is connected, tagged Prod and read-only, so a red band runs along the top of the window. Local, Dev, Non-prod and Perf clusters are listed below with their own tags.">
+                        <div class="window-bar"><span></span><span></span><span></span></div>
+                        <div class="env-band prod"></div>
+                        <div class="prefs">
+                            <div class="prefs-side">
+                                <p class="app-title app-title-sm">Preferences</p>
+                                <span class="prefs-item is-active">Clusters</span>
+                                <span class="prefs-item">Appearance</span>
+                                <span class="prefs-item">Annotations</span>
+                                <span class="prefs-item">Message templates</span>
+                                <span class="prefs-item">System</span>
                             </div>
-                            <!-- Content -->
-                            <div class="mockup-pref-content">
-                                <div class="mockup-pref-header">
-                                    <span><i aria-hidden="true" class="ph ph-globe" style="color:var(--color-green);margin-right:4px"></i> CLUSTER CONNECTIONS</span>
-                                    <span class="mockup-btn-create small"><i aria-hidden="true" class="ph ph-plus"></i> Add</span>
+                            <div class="prefs-main">
+                                <div class="page-head">
+                                    <div>
+                                        <p class="card-title">Clusters</p>
+                                        <p class="app-sub">The tag sets the colour band at the top of every screen</p>
+                                    </div>
+                                    <span class="app-btn app-btn-primary hide-sm"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg>Add cluster</span>
                                 </div>
-                                <!-- Cluster Items -->
-                                <div class="mockup-cluster-item">
-                                    <div class="mockup-cluster-info">
-                                        <span class="mockup-cluster-dot green"></span>
-                                        <span class="mockup-cluster-name green">Dev Cluster</span>
-                                    </div>
-                                    <div class="mockup-cluster-actions">
-                                        <span class="badge stable">Connected</span>
-                                        <i aria-hidden="true" class="ph ph-power"></i><i aria-hidden="true" class="ph ph-pencil-simple"></i><i aria-hidden="true" class="ph ph-copy"></i><i aria-hidden="true" class="ph ph-trash"></i>
-                                    </div>
-                                </div>
-                                <div class="mockup-cluster-item">
-                                    <div class="mockup-cluster-info">
-                                        <span class="mockup-cluster-dot green"></span>
-                                        <span class="mockup-cluster-name green">Local Cluster</span>
-                                    </div>
-                                    <div class="mockup-cluster-actions">
-                                        <span class="badge read-only">Read-Only</span>
-                                        <i aria-hidden="true" class="ph ph-power"></i><i aria-hidden="true" class="ph ph-pencil-simple"></i><i aria-hidden="true" class="ph ph-copy"></i><i aria-hidden="true" class="ph ph-trash"></i>
-                                    </div>
-                                </div>
-                                <div class="mockup-cluster-item">
-                                    <div class="mockup-cluster-info">
-                                        <span class="mockup-cluster-dot"></span>
-                                        <span class="mockup-cluster-name green">AVB Non-Prod</span>
-                                    </div>
-                                    <div class="mockup-cluster-actions">
-                                        <i aria-hidden="true" class="ph ph-power"></i><i aria-hidden="true" class="ph ph-pencil-simple"></i><i aria-hidden="true" class="ph ph-copy"></i><i aria-hidden="true" class="ph ph-trash"></i>
-                                    </div>
-                                </div>
-                                <div class="mockup-cluster-item">
-                                    <div class="mockup-cluster-info">
-                                        <span class="mockup-cluster-dot"></span>
-                                        <span class="mockup-cluster-name green">Eagle Prod</span>
-                                    </div>
-                                    <div class="mockup-cluster-actions">
-                                        <span class="badge read-only">Read-Only</span>
-                                        <i aria-hidden="true" class="ph ph-power"></i><i aria-hidden="true" class="ph ph-pencil-simple"></i><i aria-hidden="true" class="ph ph-copy"></i><i aria-hidden="true" class="ph ph-trash"></i>
-                                    </div>
-                                </div>
+                                <ul class="card card-flush cluster-list">
+                                    <li><span class="cl-name">Payments Prod</span><span class="env-chip prod">Prod</span><span class="cl-ro"><svg class="i i-sm" aria-hidden="true"><use href="#i-lock"/></svg>Read-only</span><span class="cl-state"><i class="dot data"></i>Connected</span></li>
+                                    <li><span class="cl-name">Local</span><span class="env-chip local">Local</span><span class="cl-state app-muted">Not connected</span></li>
+                                    <li><span class="cl-name">Dev Cluster</span><span class="env-chip dev">Dev</span><span class="cl-state app-muted">Not connected</span></li>
+                                    <li><span class="cl-name">Staging</span><span class="env-chip dev">Non-prod</span><span class="cl-state app-muted">Not connected</span></li>
+                                    <li><span class="cl-name">Load Test</span><span class="env-chip perf">Perf</span><span class="cl-state app-muted">Not connected</span></li>
+                                </ul>
                             </div>
                         </div>
                     </div>
@@ -540,49 +389,39 @@
         </div>
     </section>
 
-    <!-- 5. Developer Productivity (Bento Box) -->
-    <section class="why reveal fade-up">
-        <div class="container container-large">
-            <div class="text-center section-header">
-                <h2 class="section-title">Quality of Life Improvements</h2>
-                <p class="section-subtitle">Smaller features designed to save you hours of manual work.</p>
+    <section class="qol">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Smaller things that save time</h2>
+                <p class="section-subtitle">Quality of life features for the daily work around a cluster</p>
             </div>
-
-            <div class="bento-grid">
-                <!-- Replay -->
-                <div class="bento-card">
-                    <i aria-hidden="true" class="ph ph-clock-counter-clockwise icon-purple"></i>
-                    <h3>Replay Messages</h3>
-                    <p>Resend existing messages to test downstream consumers quickly.</p>
-                </div>
-
-                <!-- Templates -->
-                <div class="bento-card">
-                    <i aria-hidden="true" class="ph ph-copy icon-blue"></i>
-                    <h3>Topic Templates</h3>
-                    <p>Clone topic settings or use predefined templates for lightning-fast creation.</p>
-                </div>
-
-                <!-- Read Only -->
-                <div class="bento-card">
-                    <i aria-hidden="true" class="ph ph-shield-check icon-green"></i>
-                    <h3>Read-Only Clusters</h3>
-                    <p>Protect production by marking specific clusters as read-only.</p>
-                </div>
-
-                <!-- Local -->
-                <div class="bento-card">
-                    <i aria-hidden="true" class="ph ph-hard-drives icon-neutral"></i>
-                    <h3>100% Local &amp; Lite</h3>
-                    <p>All settings and configs are stored safely on your local machine.</p>
-                </div>
-            </div>
+            <ul class="qol-grid">
+                <li>
+                    <svg class="i i-lg" aria-hidden="true"><use href="#i-replay"/></svg>
+                    <h3>Replay and produce</h3>
+                    <p>Resend existing messages, or produce new ones in batches, to test downstream consumers.</p>
+                </li>
+                <li>
+                    <svg class="i i-lg" aria-hidden="true"><use href="#i-copy"/></svg>
+                    <h3>Topic templates</h3>
+                    <p>Clone a topic's settings or start from a saved template when you create one.</p>
+                </li>
+                <li>
+                    <svg class="i i-lg" aria-hidden="true"><use href="#i-shield"/></svg>
+                    <h3>Read-only clusters</h3>
+                    <p>Mark production read-only. The built-in MCP server for AI agents respects it too.</p>
+                </li>
+                <li>
+                    <svg class="i i-lg" aria-hidden="true"><use href="#i-drive"/></svg>
+                    <h3>Local by default</h3>
+                    <p>Settings and cluster configs are stored on your own machine.</p>
+                </li>
+            </ul>
         </div>
     </section>
 
-    <!-- 6. Quick Start & Social Proof -->
-    <section id="quickstart" class="quickstart reveal fade-up">
-        <div class="container container-small text-center">
+    <section id="quickstart" class="quickstart">
+        <div class="container">
             <div class="section-header">
                 <h2 class="section-title">Install Watermark on macOS</h2>
                 <p class="section-subtitle">Three steps and about a minute. The build is unsigned, so the last step clears the quarantine flag macOS adds to downloads.</p>
@@ -603,48 +442,45 @@
                 </li>
                 <li>
                     <h3 class="step-title">Clear the quarantine flag</h3>
-                    <p>
-                        Run this once in Terminal. Without it macOS reports the app as damaged, because the build is not notarized.
-                        <code class="cmd">xattr -cr /Applications/Watermark.app</code>
-                    </p>
+                    <p>Run this once in Terminal. Without it macOS reports the app as damaged, because the build is not notarized.</p>
+                    <code class="cmd">xattr -cr /Applications/Watermark.app</code>
                 </li>
             </ol>
 
-            <!-- Actions -->
             <div class="quickstart-actions">
-                <a href="https://github.com/Kezlo98/watermark/releases/latest/download/Watermark-darwin-universal.dmg" class="btn btn-primary btn-large btn-glow">
-                    <i aria-hidden="true" class="ph ph-download-simple"></i>
+                <a href="https://github.com/Kezlo98/watermark/releases/latest/download/Watermark-darwin-universal.dmg" class="btn btn-primary btn-large">
+                    <svg class="i" aria-hidden="true"><use href="#i-download"/></svg>
                     Download for macOS
                 </a>
-                <a href="https://github.com/Kezlo98/watermark" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-large">
-                    <i aria-hidden="true" class="ph ph-github-logo"></i> View in GitHub
+                <a href="https://github.com/Kezlo98/watermark" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-large">
+                    <svg class="i" aria-hidden="true"><use href="#i-github"/></svg>
+                    View on GitHub
                 </a>
             </div>
 
-            <div class="social-proof">
-                <a href="https://github.com/Kezlo98/watermark" class="social-link">
-                    <i aria-hidden="true" class="ph ph-github-logo"></i> Star on GitHub
-                </a>
-            </div>
+            <p class="social-proof">
+                Useful to you? <a href="https://github.com/Kezlo98/watermark" target="_blank" rel="noopener noreferrer" class="text-link">Star Watermark on GitHub</a>
+            </p>
         </div>
     </section>
 
     </main>
 
-    <!-- 7. Footer -->
     <footer class="footer">
         <div class="container footer-inner">
             <div class="footer-brand">
+                <svg class="logo-mark" viewBox="0 0 48 56" width="16" height="19" aria-hidden="true">
+                    <defs><clipPath id="wm-drop-footer"><path d="M24 3C24 3 6 23 6 35a18 18 0 0 0 36 0C42 23 24 3 24 3Z"/></clipPath></defs>
+                    <path d="M24 3C24 3 6 23 6 35a18 18 0 0 0 36 0C42 23 24 3 24 3Z" fill="#E5608F"/>
+                    <path d="M0 36c5-4 10-4 15 0s10 4 15 0 10-4 15 0 6 2 6 2V60H0Z" fill="#5AB0E8" clip-path="url(#wm-drop-footer)"/>
+                </svg>
                 <span class="logo-text">Watermark</span>
-                <span class="footer-desc">| Kafka GUI for macOS</span>
+                <span class="footer-desc">A Kafka desktop client for macOS</span>
             </div>
-            <div class="footer-links">
-                <a href="https://github.com/Kezlo98/watermark">GitHub Repository</a>
-                <a href="https://github.com/Kezlo98/watermark/issues">Report an Issue</a>
-            </div>
-            <div class="footer-copy">
-                A native desktop Kafka GUI for macOS.
-            </div>
+            <nav class="footer-links" aria-label="Project">
+                <a href="https://github.com/Kezlo98/watermark">GitHub repository</a>
+                <a href="https://github.com/Kezlo98/watermark/issues">Report an issue</a>
+            </nav>
         </div>
     </footer>
 </body>

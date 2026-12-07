@@ -55,18 +55,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const menu = document.getElementById("nav-menu");
 
   if (toggle && menu) {
+    const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
     const setOpen = (open) => {
       menu.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", String(open));
       toggle.setAttribute("aria-label", open ? "Close navigation menu" : "Open navigation menu");
+      // The menu precedes the toggle in the DOM, so move focus into it or Tab would skip it.
+      if (open) menu.querySelector("a")?.focus();
     };
 
     toggle.addEventListener("click", () => {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+      setOpen(!isOpen());
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {
+      if (event.key === "Escape" && isOpen()) {
         setOpen(false);
         toggle.focus();
       }
@@ -74,6 +77,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     menu.addEventListener("click", (event) => {
       if (event.target.closest("a")) setOpen(false);
+    });
+
+    document.addEventListener("click", (event) => {
+      if (isOpen() && !menu.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
     });
 
     const desktop = window.matchMedia("(min-width: 768px)");
