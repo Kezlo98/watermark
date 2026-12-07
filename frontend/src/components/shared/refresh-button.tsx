@@ -142,7 +142,7 @@ export function RefreshButton({
           className={cn(
             "relative flex items-center justify-center size-9 rounded-lg border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97]",
             state === "idle" &&
-              "border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer",
+              "border-foreground/20 bg-foreground/[0.06] text-muted-foreground shadow-[inset_0_-1px_0_0_rgb(0_0_0/0.18)] hover:border-foreground/35 hover:bg-foreground/[0.11] hover:text-foreground cursor-pointer",
             state === "refreshing" &&
               "border-border bg-secondary text-foreground cursor-wait",
             state === "success" &&

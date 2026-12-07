@@ -139,7 +139,6 @@ export function MessagesFilterBar({
         />
 
         <Button
-          variant="secondary"
           onClick={onRefresh}
           disabled={isFetching}
           className={cn("h-9 px-4 text-sm font-semibold", isFetching && "cursor-wait opacity-60")}
