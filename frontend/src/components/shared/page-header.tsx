@@ -16,7 +16,7 @@ export function PageHeader({ title, actions, description, className }: PageHeade
   return (
     <div className={cn("flex items-center justify-between gap-4", className)}>
       <div className="min-w-0">
-        <h1 className="text-xl sm:text-2xl font-medium text-foreground min-w-0">
+        <h1 className="page-title text-xl sm:text-2xl font-medium text-foreground min-w-0">
           {title}
         </h1>
         {description && (

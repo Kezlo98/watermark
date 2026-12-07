@@ -24,19 +24,23 @@ export function summarizeOffsets(offsets: readonly ConsumerGroupOffset[]): Offse
     last = Math.max(last, o.partition);
   }
   const raw = end > 0 ? (committed / end) * 100 : 100;
-  const floored = Math.floor(Math.min(raw, 100) * 10) / 10;
+  const rounded = Math.round(Math.min(raw, 100) * 10) / 10;
+  // Rounding must not claim 100% with lag left or 0% with progress made.
+  const consumedPct = totalLag > 0 ? Math.min(rounded, 99.9) : rounded;
   return {
     totalLag,
     firstPartition: offsets.length ? first : 0,
     lastPartition: offsets.length ? last : 0,
     topicCount: new Set(offsets.map((o) => o.topic)).size,
-    consumedPct: totalLag > 0 ? Math.min(floored, 99.9) : floored,
+    consumedPct: committed > 0 ? Math.max(consumedPct, 0.1) : consumedPct,
   };
 }
 
 export function partitionPct(committed: number, end: number): number {
   if (end <= 0) return 100;
-  return Math.floor(Math.min((Math.max(committed, 0) / end) * 100, 100) * 10) / 10;
+  const rounded = Math.round(Math.min((Math.max(committed, 0) / end) * 100, 100) * 10) / 10;
+  if (committed >= end) return rounded;
+  return Math.min(Math.max(rounded, committed > 0 ? 0.1 : 0), 99.9);
 }
 
 const compact = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : formatNumber(n));

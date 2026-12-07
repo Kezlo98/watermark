@@ -36,7 +36,7 @@ export function TopicDetailPage() {
       </nav>
 
       <div className="flex items-center justify-between gap-4">
-        <h1 className="min-w-0 text-2xl font-mono font-semibold text-foreground">
+        <h1 className="page-title min-w-0 text-2xl font-mono font-semibold text-foreground">
           <CopyableText value={topicId} alwaysShowCopy copyLabel="Copy topic name" />
         </h1>
         <div className="flex shrink-0 items-center gap-2">

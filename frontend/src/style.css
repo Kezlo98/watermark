@@ -188,7 +188,7 @@
     --secondary: #EEF0F2;
     --secondary-foreground: #14171A;
     --muted: #EEF0F2;
-    --muted-foreground: #5F6770;
+    --muted-foreground: #565E67; /* 5.3:1 on --deep, was 4.6:1 */
     --accent: #EEF0F2;
     --accent-foreground: #14171A;
     --destructive: #DC2626;
@@ -310,6 +310,13 @@
   }
   .light .glass-panel {
     box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  }
+
+  /* Tide titles are larger and heavier than Classic's text-2xl. */
+  :root[data-style="tide"] .page-title {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.15;
   }
 
   .glass-sidebar {

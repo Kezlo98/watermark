@@ -31,13 +31,19 @@ export function SettingsOverlay() {
   return (
     <Dialog open={isSettingsOpen} onOpenChange={(open) => !open && closeSettings()}>
       {/* Radix Dialog traps focus and closes on Esc. */}
-      <DialogContent className="sm:min-w-[60vw] sm:max-w-5xl h-[80vh] flex flex-col gap-0 p-0 bg-card">
+      <DialogContent
+        // Focus the dialog itself so no nav item shows a keyboard ring on open.
+        onOpenAutoFocus={(e) => {
+          e.preventDefault();
+          (e.currentTarget as HTMLElement).focus();
+        }}
+        className="sm:min-w-[60vw] sm:max-w-5xl min-h-[480px] max-h-[85vh] flex flex-col gap-0 p-0 bg-card">
         <DialogHeader className="px-6 py-5 border-b border-border">
           <DialogTitle className="text-lg font-semibold">Preferences</DialogTitle>
           <DialogDescription className="sr-only">Clusters, appearance, annotations, message templates and system settings</DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-1 overflow-hidden">
+        <div className="flex min-h-0 flex-1 overflow-hidden">
           <nav aria-label="Preferences sections" className="w-52 shrink-0 border-r border-border bg-deep/40 p-3">
             <ul className="flex flex-col gap-1">
               {SETTINGS_TABS.map((tab) => (

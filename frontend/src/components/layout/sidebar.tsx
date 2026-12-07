@@ -24,7 +24,7 @@ function ItemMeta({ id, counts }: { id: string; counts: NavCounts }) {
     return (
       <span
         aria-label={`${counts.alerts} unread alerts`}
-        className="ml-auto min-w-5 rounded-md bg-lag/15 px-1.5 text-center text-xs font-semibold tabular-nums text-lag"
+        className="ml-auto min-w-5 rounded-md bg-lag/15 px-1.5 text-center text-xs font-semibold tabular-nums text-lag [.light[data-style=tide]_&]:text-status-rebalancing-foreground"
       >
         {counts.alerts > 99 ? "99+" : counts.alerts}
       </span>

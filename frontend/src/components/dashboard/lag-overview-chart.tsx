@@ -80,7 +80,7 @@ export function LagTrendCard({ liveTotal, overThreshold, activeCount, pollInterv
 
       {series.length > 1 ? (
         <ChartContainer config={chartConfig} className="h-60 w-full">
-          <AreaChart accessibilityLayer data={series} margin={{ left: 0, right: 8, top: 8 }}>
+          <AreaChart accessibilityLayer data={series} margin={{ left: 0, right: 28, top: 8 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis
               dataKey="timestamp"
