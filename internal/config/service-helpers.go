@@ -70,7 +70,12 @@ func (s *ConfigService) ImportConfig(jsonData string) error {
 	}
 
 	// Validate clusters and encrypt passwords
+	keepAliveSeen := false
 	for i := range imported.Clusters {
+		if imported.Clusters[i].KeepAlive {
+			imported.Clusters[i].KeepAlive = !keepAliveSeen
+			keepAliveSeen = true
+		}
 		if imported.Clusters[i].ID == "" {
 			imported.Clusters[i].ID = uuid.New().String()
 		}

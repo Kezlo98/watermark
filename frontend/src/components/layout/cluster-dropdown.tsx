@@ -1,7 +1,8 @@
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { useSettingsStore } from "@/store/settings";
-import { useQuery } from "@tanstack/react-query";
-import { GetClusters } from "@/lib/wails-client";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { GetClusters, SetKeepAliveCluster } from "@/lib/wails-client";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
 import {
@@ -47,6 +48,18 @@ export function ClusterDropdown() {
     refetchInterval: false,
     staleTime: Infinity,
   });
+
+  const queryClient = useQueryClient();
+  const pinnedId = clusters.find((c) => c.keepAlive)?.id ?? "";
+
+  const handleTogglePin = async (id: string) => {
+    try {
+      await SetKeepAliveCluster(id === pinnedId ? "" : id);
+      await queryClient.invalidateQueries({ queryKey: ["clusters"] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to update main cluster");
+    }
+  };
 
   const activeCluster = clusters.find((c) => c.id === activeClusterId);
 
@@ -146,6 +159,7 @@ export function ClusterDropdown() {
           clusters.map((cluster) => {
             const isActive = cluster.id === activeClusterId;
             const isThisConnected = isActive && connectionStatus === "connected";
+            const isPinned = cluster.id === pinnedId;
             const isWarm = !isThisConnected && pooledClusterIds.includes(cluster.id);
 
             return (
@@ -153,7 +167,7 @@ export function ClusterDropdown() {
                 key={cluster.id}
                 onSelect={() => handleSelectCluster(cluster.id)}
                 className={cn(
-                  "flex items-center gap-3 px-3 py-2.5 cursor-pointer",
+                  "group/cluster-row flex items-center gap-3 px-3 py-2.5 cursor-pointer",
                   isThisConnected && "bg-status-healthy/10"
                 )}
               >
@@ -183,12 +197,34 @@ export function ClusterDropdown() {
                 )}
                 {isWarm && (
                   <span
-                    title="Warm connection cached in pool (auto-closes after 15m idle)"
+                    title={isPinned ? "Main cluster: kept connected, never auto-closes" : "Warm connection cached in pool (auto-closes after 15m idle)"}
                     className="text-[10px] font-mono text-amber-500 dark:text-amber-400 shrink-0"
                   >
                     ● Warm
                   </span>
                 )}
+                <button
+                  type="button"
+                  aria-label={isPinned ? `Unpin ${cluster.name} as main cluster` : `Pin ${cluster.name} as main cluster`}
+                  aria-pressed={isPinned}
+                  title={isPinned ? "Main cluster: never auto-disconnects (click to unpin)" : "Set as main cluster (never auto-disconnects)"}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onPointerUp={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") e.stopPropagation();
+                  }}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    void handleTogglePin(cluster.id);
+                  }}
+                  className={cn(
+                    "shrink-0 rounded p-1 hover:bg-secondary focus-visible:opacity-100",
+                    isPinned ? "opacity-100" : "opacity-0 group-hover/cluster-row:opacity-60 hover:!opacity-100"
+                  )}
+                >
+                  <Icon name="pin" tone={isPinned ? "brand" : "muted"} weight={isPinned ? "fill" : "regular"} className="size-3.5" />
+                </button>
               </DropdownMenuItem>
             );
           })

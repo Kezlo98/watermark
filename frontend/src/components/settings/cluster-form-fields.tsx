@@ -21,6 +21,7 @@ interface ClusterFormFieldsProps {
     username: string;
     password: string;
     readOnly: boolean;
+    keepAlive: boolean;
     schemaRegistryUrl: string;
     schemaRegistryPassword: string;
     awsProfile: string;
@@ -170,6 +171,18 @@ export function ClusterFormFields({ form, onChange, clusterId, isNew }: ClusterF
         />
         <Label htmlFor={`read-only-toggle-${clusterId}`} className="text-sm text-foreground font-normal cursor-pointer">
           Enable Read-Only Mode (Disable write operations)
+        </Label>
+      </div>
+
+      <div className="flex items-start gap-2">
+        <Switch
+          id={`keep-alive-toggle-${clusterId}`}
+          checked={form.keepAlive}
+          onCheckedChange={(checked) => onChange({ keepAlive: checked })}
+        />
+        <Label htmlFor={`keep-alive-toggle-${clusterId}`} className="flex flex-col items-start gap-0.5 text-sm text-foreground font-normal cursor-pointer">
+          Main cluster (never auto-disconnect)
+          <span className="text-xs text-muted-foreground">Only one cluster can be main; enabling it here unpins the current one.</span>
         </Label>
       </div>
     </>

@@ -236,3 +236,74 @@ func TestGetDecryptedSchemaRegistryPassword(t *testing.T) {
 		t.Fatalf("expected 'sr-secret', got %q", decrypted)
 	}
 }
+
+func TestKeepAliveSingleCluster(t *testing.T) {
+	svc := newTestService(t)
+	for _, n := range []string{"a", "b"} {
+		if err := svc.SaveCluster(ClusterProfile{Name: n, BootstrapServers: "x:9092", SecurityProtocol: "NONE", KeepAlive: n == "a"}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cl := svc.GetClusters()
+	a, b := cl[0].ID, cl[1].ID
+	if got := svc.GetKeepAliveClusterID(); got != a {
+		t.Fatalf("want %s pinned, got %s", a, got)
+	}
+
+	b2 := cl[1]
+	b2.KeepAlive = true
+	if err := svc.SaveCluster(b2); err != nil {
+		t.Fatal(err)
+	}
+	if got := svc.GetKeepAliveClusterID(); got != b {
+		t.Fatalf("save should move pin to %s, got %s", b, got)
+	}
+
+	if err := svc.SetKeepAliveCluster(a); err != nil {
+		t.Fatal(err)
+	}
+	if got := svc.GetKeepAliveClusterID(); got != a {
+		t.Fatalf("want %s pinned, got %s", a, got)
+	}
+	if err := svc.SetKeepAliveCluster("missing"); err == nil {
+		t.Fatal("expected error for unknown id")
+	}
+	if got := svc.GetKeepAliveClusterID(); got != a {
+		t.Fatalf("failed pin must not change state, got %s", got)
+	}
+
+	dup, err := svc.DuplicateCluster(a)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dup.KeepAlive || svc.GetKeepAliveClusterID() != a {
+		t.Fatal("duplicate must not take the pin")
+	}
+
+	if err := svc.SetKeepAliveCluster(""); err != nil {
+		t.Fatal(err)
+	}
+	if got := svc.GetKeepAliveClusterID(); got != "" {
+		t.Fatalf("want none pinned, got %s", got)
+	}
+}
+
+func TestImportConfigKeepsFirstKeepAlive(t *testing.T) {
+	svc := newTestService(t)
+	data := `{"clusters":[{"id":"1","name":"a","keepAlive":true,"securityProtocol":"NONE"},{"id":"2","name":"b","keepAlive":true,"securityProtocol":"NONE"}],"activeClusterId":"1","settings":{"theme":"dark"}}`
+	if err := svc.ImportConfig(data); err != nil {
+		t.Fatal(err)
+	}
+	if got := svc.GetKeepAliveClusterID(); got != "1" {
+		t.Fatalf("want first pin kept, got %q", got)
+	}
+	n := 0
+	for _, c := range svc.GetClusters() {
+		if c.KeepAlive {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("want exactly 1 pinned, got %d", n)
+	}
+}

@@ -162,7 +162,7 @@ func (k *KafkaService) Connect(profileID string) error {
 
 	// Fast path: reuse warm pooled client for this cluster if still healthy
 	if conn, ok := k.pool[profileID]; ok {
-		if conn.idleDuration() <= inactiveClusterTTL {
+		if profile.KeepAlive || conn.idleDuration() <= inactiveClusterTTL {
 			pingCtx, cancel := context.WithTimeout(k.getCtx(), warmPingTimeout)
 			pingErr := conn.client.Ping(pingCtx)
 			cancel()
@@ -334,12 +334,20 @@ func (k *KafkaService) reapIdleConnections() {
 	var toClose []*clusterConn
 	var idleDisconnectedID string
 
+	pinned := ""
+	if k.configSvc != nil {
+		pinned = k.configSvc.GetKeepAliveClusterID()
+	}
+
 	k.mu.Lock()
 	for id, conn := range k.pool {
+		if id == pinned {
+			continue
+		}
 		idle := conn.idleDuration()
 		if id == k.activeProfile {
-			// Keep active cluster alive if Live Tail is running or within activeClusterTTL
-			if !hasActiveTail && idle > activeClusterTTL {
+			// Without a pin the active cluster is the main one and never idles out
+			if pinned != "" && !hasActiveTail && idle > activeClusterTTL {
 				delete(k.pool, id)
 				toClose = append(toClose, conn)
 				idleDisconnectedID = id

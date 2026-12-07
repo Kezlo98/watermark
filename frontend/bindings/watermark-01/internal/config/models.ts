@@ -91,6 +91,11 @@ export class ClusterProfile {
      */
     "awsRegion"?: string;
 
+    /**
+     * main cluster: never closed by the idle reaper; at most one
+     */
+    "keepAlive"?: boolean;
+
     /** Creates a new ClusterProfile instance. */
     constructor($$source: Partial<ClusterProfile> = {}) {
         if (!("id" in $$source)) {

@@ -15,6 +15,7 @@ type ClusterProfile struct {
 	SchemaRegistryPassword string `json:"schemaRegistryPassword,omitempty"`
 	AwsProfile             string `json:"awsProfile,omitempty"` // AWS profile name for MSK IAM auth
 	AwsRegion              string `json:"awsRegion,omitempty"`  // AWS region override (empty = from config/env)
+	KeepAlive              bool   `json:"keepAlive,omitempty"`  // main cluster: never closed by the idle reaper; at most one
 }
 
 // AppSettings matches frontend AppSettings interface in types/config.ts
