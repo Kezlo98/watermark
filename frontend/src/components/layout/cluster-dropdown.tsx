@@ -17,10 +17,10 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const COLOR_DOTS: Record<string, string> = {
-  red: "bg-red-500",
-  orange: "bg-orange-500",
-  green: "bg-green-500",
-  purple: "bg-primary",
+  red: "bg-semantic-red",
+  orange: "bg-semantic-orange",
+  green: "bg-status-healthy",
+  purple: "bg-semantic-purple",
 };
 
 export function ClusterDropdown() {

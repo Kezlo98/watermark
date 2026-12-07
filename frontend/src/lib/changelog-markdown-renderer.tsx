@@ -32,7 +32,7 @@ export function renderChangelogMarkdown(md: string): ReactNode {
     if (line.startsWith("### ")) {
       flushList();
       nodes.push(
-        <h4 key={i} className="text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-wider mt-2 mb-1">
+        <h4 key={i} className="text-xs font-medium text-foreground-secondary mt-2 mb-1">
           {line.slice(4)}
         </h4>
       );

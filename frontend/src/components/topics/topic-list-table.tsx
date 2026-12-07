@@ -142,7 +142,7 @@ export function TopicListTable({
                           />
                         </td>
                         <td className="px-5 py-3">
-                          <CopyableText value={t.name} copyLabel="Copy topic name" textClassName="text-sm font-bold text-foreground">
+                          <CopyableText value={t.name} copyLabel="Copy topic name" textClassName="text-sm font-semibold text-foreground">
                             <Link
                               to="/topics/$topicId"
                               params={{ topicId: t.name }}

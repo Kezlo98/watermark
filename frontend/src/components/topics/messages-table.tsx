@@ -101,7 +101,7 @@ export function MessagesTable({
       <div className={cn("overflow-auto min-h-[280px]", inspectorOpen ? "max-h-[30vh]" : "max-h-[50vh]")}>
         <table className="w-full">
           <thead>
-            <tr className="bg-secondary">
+            <tr className="bg-card">
               {selectMode && (
                 <th className={cn("px-3 w-8", cellPadding)}>
                   <Checkbox
@@ -190,7 +190,7 @@ export function MessagesTable({
       </div>
 
       {/* Pagination footer */}
-      <div className="flex items-center justify-between px-4 py-2.5 border-t border-border bg-secondary/80">
+      <div className="flex items-center justify-between px-4 py-2.5 border-t border-border bg-card">
         {/* Page size selector */}
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">Rows</span>

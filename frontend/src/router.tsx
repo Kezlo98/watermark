@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type CSSProperties } from "react";
 import { Toaster } from "sonner";
 import {
   createRootRoute,
@@ -80,7 +80,16 @@ function AppShell() {
       </div>
       <BottomTabBar />
       <SettingsOverlay />
-      <Toaster theme={resolvedTheme} position="bottom-right" richColors />
+      <Toaster
+        theme={resolvedTheme}
+        position="bottom-right"
+        style={{
+          "--normal-bg": "var(--popover)",
+          "--normal-text": "var(--foreground)",
+          "--normal-border": "var(--border)",
+          "--border-radius": "12px",
+        } as CSSProperties}
+      />
     </div>
   );
 }

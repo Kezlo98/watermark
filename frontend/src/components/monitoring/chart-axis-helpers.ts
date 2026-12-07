@@ -3,7 +3,7 @@
  * Ensures each time window shows sensible, evenly-spaced X-axis labels.
  */
 
-import type { TimeWindow } from "./chart-entity-types";
+type TimeWindow = "1h" | "12h" | "1d" | "7d" | "15d" | "30d";
 
 /**
  * Desired tick interval per time window.

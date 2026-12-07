@@ -199,6 +199,9 @@
     --semantic-cyan: #1A6DAA;
     --semantic-orange: #A55A08;
     --semantic-red: #B3261E;
+    --status-healthy: #157A3A;
+    --status-healthy-rgb: 21 122 58;
+    --status-healthy-foreground: #157A3A;
     --status-rebalancing: #A55A08;
     --status-rebalancing-rgb: 165 90 8;
     --status-rebalancing-foreground: #7C4306;

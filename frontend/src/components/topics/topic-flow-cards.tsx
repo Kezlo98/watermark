@@ -30,7 +30,7 @@ function ServiceCard({ label, names, verb, missing, onAdd }: {
       <p className="text-xs text-muted-foreground">{label}, from your annotations</p>
       <ul className="mt-1.5 space-y-0.5">
         {names.map((n) => (
-          <li key={n} title={n} className="truncate font-mono text-sm font-bold text-foreground">{n}</li>
+          <li key={n} title={n} className="truncate font-mono text-sm font-semibold text-foreground">{n}</li>
         ))}
       </ul>
       <p className="mt-1 text-xs text-foreground-secondary">{verb}</p>
@@ -61,7 +61,7 @@ export function TopicFlowCards({ topicName, onEditAnnotations }: { topicName: st
       <div className={cn(CARD, "border-data/40 bg-raised")}>
         <p className="text-xs text-muted-foreground">This topic</p>
         {topic ? (
-          <p className="mt-1.5 font-mono text-sm font-bold tabular-nums text-foreground">
+          <p className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-foreground">
             {`${formatNumber(topic.partitions)} ${topic.partitions === 1 ? "partition" : "partitions"} × ${formatNumber(topic.replicas)} ${topic.replicas === 1 ? "replica" : "replicas"}`}
           </p>
         ) : (

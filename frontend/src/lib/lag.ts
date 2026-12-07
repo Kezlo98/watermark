@@ -1,7 +1,7 @@
 export type LagLevel = "ok" | "warn" | "critical";
 
 export const LAG_WARN_THRESHOLD = 1_000;
-export const LAG_CRITICAL_THRESHOLD = 10_000;
+const LAG_CRITICAL_THRESHOLD = 10_000;
 
 export function lagLevel(lag: number): LagLevel {
   if (lag > LAG_CRITICAL_THRESHOLD) return "critical";
@@ -18,7 +18,7 @@ export interface GroupLike {
 }
 
 // Same rule the dashboard used: Empty/Dead groups are stale and excluded from totals.
-export function isStaleGroup(g: Pick<GroupLike, "state">): boolean {
+function isStaleGroup(g: Pick<GroupLike, "state">): boolean {
   return g.state === "Empty" || g.state === "Dead";
 }
 

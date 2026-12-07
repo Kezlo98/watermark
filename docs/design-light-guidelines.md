@@ -19,7 +19,7 @@ The ramp is graphite with the same cool tint as dark Tide. Tokens are in `.light
 | Muted text and icons | `#5F6770` | `--muted-foreground` |
 
 - Lag signature darkens to hold contrast on white: data blue and primary `#1A6DAA` (5.5:1 on white, white on it 5.5:1), lag orange `#A55A08` (5.2:1 on white, 4.8:1 on the page), danger `#B3261E`. Pink `#E5608F` stays the logo only.
-- Components that need readable status text use the `*-foreground` status classes in light and the plain ones in dark (`text-status-rebalancing-foreground dark:text-status-rebalancing`). Healthy keeps the Classic light shades.
+- Components that need readable status text use the `*-foreground` status classes in light and the plain ones in dark (`text-status-rebalancing-foreground dark:text-status-rebalancing`). Healthy is `#157A3A` in Tide light (5.0:1 on white).
 - Every accent preset has its light shade in `.light[data-accent]`; the **Tide** preset is `#1A6DAA` and **Stream** is `#0F766E` (explicit `.light[data-style="tide"][data-accent="stream"]` block). White text on any of them reaches 4.5:1.
 
 ## Depth
