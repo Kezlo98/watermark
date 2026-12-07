@@ -18,6 +18,8 @@ type LagSnapshot struct {
 	Timestamp time.Time        `json:"timestamp"`
 	Groups    map[string]int64 `json:"groups"` // groupID → totalLag
 	Topics    map[string]int64 `json:"topics"` // topic → sumLag
+	// nil on snapshots recorded before this field existed
+	ActiveTotal *int64 `json:"activeTotal,omitempty"`
 }
 
 // TimeSeriesData is the persisted structure per cluster.

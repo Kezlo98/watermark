@@ -32,11 +32,13 @@ export function ClusterForm({ clusterId, clusterName, onClose }: ClusterFormProp
     name: clusterName || "",
     bootstrapServers: "",
     labelColor: "green",
+    environment: "",
     securityProtocol: "NONE",
     saslMechanism: "PLAIN",
     username: "",
     password: "",
     readOnly: false,
+    keepAlive: false,
     schemaRegistryUrl: "",
     schemaRegistryPassword: "",
     awsProfile: "",
@@ -59,11 +61,13 @@ export function ClusterForm({ clusterId, clusterName, onClose }: ClusterFormProp
         name: clusterName || "",
         bootstrapServers: "",
         labelColor: "green",
+        environment: "",
         securityProtocol: "NONE",
         saslMechanism: "PLAIN",
         username: "",
         password: "",
         readOnly: false,
+        keepAlive: false,
         schemaRegistryUrl: "",
         schemaRegistryPassword: "",
         awsProfile: "",
@@ -80,11 +84,13 @@ export function ClusterForm({ clusterId, clusterName, onClose }: ClusterFormProp
           name: cluster.name,
           bootstrapServers: cluster.bootstrapServers,
           labelColor: cluster.color || "green",
+          environment: cluster.environment || "",
           securityProtocol: cluster.securityProtocol || "NONE",
           saslMechanism: cluster.saslMechanism || "PLAIN",
           username: cluster.username || "",
           password: "",
           readOnly: cluster.readOnly,
+          keepAlive: cluster.keepAlive ?? false,
           schemaRegistryUrl: cluster.schemaRegistryUrl || "",
           schemaRegistryPassword: "",
           awsProfile: cluster.awsProfile || "",
@@ -142,7 +148,9 @@ export function ClusterForm({ clusterId, clusterName, onClose }: ClusterFormProp
         name: form.name.trim(),
         bootstrapServers: form.bootstrapServers.trim(),
         color: form.labelColor,
+        environment: form.environment,
         readOnly: form.readOnly,
+        keepAlive: form.keepAlive,
         securityProtocol: form.securityProtocol,
         saslMechanism: (!isNoAuth && !isAwsMsk) ? form.saslMechanism : "",
         username: (!isNoAuth && !isAwsMsk) ? form.username : "",
@@ -179,7 +187,7 @@ export function ClusterForm({ clusterId, clusterName, onClose }: ClusterFormProp
   return (
     <SettingsCard
       icon={isNew ? "sparkles" : "server"}
-      title={isNew ? "New Cluster" : `Edit Cluster: ${form.name}`}
+      title={isNew ? "New cluster" : `Edit cluster: ${form.name}`}
     >
       <SettingsRow className="py-4">
         <div className="space-y-4">
@@ -197,8 +205,8 @@ export function ClusterForm({ clusterId, clusterName, onClose }: ClusterFormProp
                 "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono",
                 testStatus === "testing" && "bg-primary/10 text-primary",
                 testStatus === "ok" && "bg-status-healthy/10 text-status-healthy",
-                testStatus === "auth_error" && "bg-orange-500/10 text-orange-400",
-                testStatus === "forbidden" && "bg-amber-500/10 text-amber-400",
+                testStatus === "auth_error" && "bg-semantic-orange/10 text-semantic-orange",
+                testStatus === "forbidden" && "bg-semantic-orange/10 text-semantic-orange",
                 testStatus === "unreachable" && "bg-semantic-red/10 text-semantic-red",
               )}
             >
@@ -207,7 +215,7 @@ export function ClusterForm({ clusterId, clusterName, onClose }: ClusterFormProp
               {testStatus === "auth_error" && <Icon name="shield-x" className="size-3.5" tone="warning" />}
               {testStatus === "forbidden" && <Icon name="shield-alert" className="size-3.5" tone="warning" />}
               {testStatus === "unreachable" && <Icon name="x-circle" className="size-3.5" tone="danger" />}
-              <span>{testStatus === "testing" ? "Testing connection..." : testMessage}</span>
+              <span>{testStatus === "testing" ? "Testing connection" : testMessage}</span>
             </div>
           )}
 

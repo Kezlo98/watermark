@@ -1,7 +1,17 @@
 import { create } from "zustand";
 import { Events } from "@wailsio/runtime";
 import { toast } from "sonner";
-import { ACCENT_PRESETS, type AccentPreset, type ThemeMode, type UIDensity } from "@/types/config";
+import {
+  ACCENT_PRESETS,
+  DEFAULT_ACCENT_BY_STYLE,
+  DEFAULT_GROUP_NAMING,
+  DEFAULT_STYLE,
+  type AccentPreset,
+  type GroupNaming,
+  type ThemeMode,
+  type UIDensity,
+  type UIStyle,
+} from "@/types/config";
 import {
   Connect,
   Disconnect,
@@ -12,9 +22,13 @@ import {
   SetActiveCluster,
   ConfigureSchemaRegistry,
   RestartMonitoring,
+  GetSettings,
+  SaveSettings,
 } from "@/lib/wails-client";
 
 /** Frontend timeout (slightly longer than backend's 10s to let backend timeout trigger first) */
+const DEFAULT_CODE_FONT = "Geist Mono Variable";
+
 const CONNECTION_TIMEOUT_MS = 15_000;
 
 /** Cache TTL — invalidate cluster cache if older than 30 minutes */
@@ -42,6 +56,15 @@ interface SettingsState {
   /* UI Density */
   density: UIDensity;
   setDensity: (density: UIDensity) => void;
+
+  /* Visual style */
+  style: UIStyle;
+  setStyle: (style: UIStyle) => void;
+
+  /* Consumer group naming (persisted in backend AppSettings) */
+  groupNaming: GroupNaming;
+  loadGroupNaming: () => Promise<void>;
+  setGroupNaming: (naming: GroupNaming) => Promise<void>;
 
   /* Accent preset */
   accent: AccentPreset;
@@ -129,20 +152,34 @@ export function initTheme() {
   return { saved, resolved };
 }
 
+const STYLE_STORAGE_KEY = "watermark-style";
+
+function readStoredStyle(): UIStyle {
+  const saved = localStorage.getItem(STYLE_STORAGE_KEY);
+  return saved === "tide" || saved === "classic" ? saved : DEFAULT_STYLE;
+}
+
+function applyStyle(style: UIStyle) {
+  document.documentElement.dataset.style = style;
+  localStorage.setItem(STYLE_STORAGE_KEY, style);
+}
+
+export function initStyle() {
+  applyStyle(readStoredStyle());
+}
+
 const ACCENT_STORAGE_KEY = "watermark-accent";
 
 /** Accent presets mirror the theme pattern: a data attribute on <html>
  *  (CSS var overrides live in style.css) + localStorage persistence.
- *  Violet is the default and needs no override block — the :root tokens
- *  already are violet. */
+ *  With nothing stored the default follows the style (tide -> tide, classic -> stream). */
 function applyAccent(accent: AccentPreset) {
   document.documentElement.dataset.accent = accent;
-  localStorage.setItem(ACCENT_STORAGE_KEY, accent);
 }
 
 function readStoredAccent(): AccentPreset {
   const saved = localStorage.getItem(ACCENT_STORAGE_KEY);
-  return saved !== null && saved in ACCENT_PRESETS ? (saved as AccentPreset) : "violet";
+  return saved !== null && saved in ACCENT_PRESETS ? (saved as AccentPreset) : DEFAULT_ACCENT_BY_STYLE[readStoredStyle()];
 }
 
 export function initAccent() {
@@ -173,9 +210,47 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
     set({ density });
   },
 
+  style: readStoredStyle(),
+  setStyle: (style) => {
+    const hadStoredAccent = localStorage.getItem(ACCENT_STORAGE_KEY) !== null;
+    applyStyle(style);
+    // An accent the user never picked keeps following the style default
+    if (!hadStoredAccent) {
+      const accent = DEFAULT_ACCENT_BY_STYLE[style];
+      applyAccent(accent);
+      set({ style, accent });
+      return;
+    }
+    set({ style });
+  },
+
+  groupNaming: DEFAULT_GROUP_NAMING,
+  loadGroupNaming: async () => {
+    try {
+      const settings = await GetSettings();
+      set({ groupNaming: settings.groupNaming === "raw" ? "raw" : DEFAULT_GROUP_NAMING });
+    } catch {
+      // keep default
+    }
+  },
+  setGroupNaming: async (naming) => {
+    const previous = get().groupNaming;
+    set({ groupNaming: naming });
+    try {
+      // Read-modify-write so the other backend settings are preserved
+      const settings = await GetSettings();
+      await SaveSettings({ ...settings, groupNaming: naming });
+    } catch (err) {
+      set({ groupNaming: previous });
+      toast.error(`Could not save group naming: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  },
+
   accent: readStoredAccent(),
   setAccent: (accent) => {
     applyAccent(accent);
+    // Persist only explicit picks so an untouched accent keeps following the style
+    localStorage.setItem(ACCENT_STORAGE_KEY, accent);
     set({ accent });
   },
 
@@ -267,6 +342,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   },
 
   initializeConnection: async () => {
+    void get().loadGroupNaming();
     // Subscribe to backend idle-TTL auto-disconnect events
     Events.On("cluster:idle-disconnected", () => {
       get().refreshPooledClusters();
@@ -315,7 +391,7 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   openSettings: () => set({ isSettingsOpen: true }),
   closeSettings: () => set({ isSettingsOpen: false }),
 
-  codeFont: "JetBrains Mono",
+  codeFont: DEFAULT_CODE_FONT,
   setCodeFont: (font) => set({ codeFont: font }),
   codeFontSize: 13,
   setCodeFontSize: (size) => set({ codeFontSize: size }),

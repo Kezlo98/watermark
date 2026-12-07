@@ -126,7 +126,7 @@ export function RefreshButton({
     state === "cooldown"
       ? `Refresh available in ${countdown}s`
       : state === "refreshing"
-        ? "Refreshing…"
+        ? "Refreshing"
         : enableShortcut
           ? "Refresh data (⌘R)"
           : "Refresh data";
@@ -140,13 +140,13 @@ export function RefreshButton({
           onClick={handleRefresh}
           disabled={isDisabled}
           className={cn(
-            "relative flex items-center justify-center size-9 rounded-lg border transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-95",
+            "relative flex items-center justify-center size-9 rounded-lg border transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97]",
             state === "idle" &&
-              "border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent hover:border-border-hover cursor-pointer",
+              "border-border bg-secondary text-muted-foreground hover:text-foreground hover:bg-accent cursor-pointer",
             state === "refreshing" &&
-              "border-primary/30 bg-primary/10 text-primary cursor-wait",
+              "border-border bg-secondary text-foreground cursor-wait",
             state === "success" &&
-              "border-emerald-500/30 bg-emerald-500/10 text-emerald-400",
+              "border-status-healthy/30 bg-status-healthy/10 text-status-healthy",
             state === "cooldown" &&
               "border-border bg-secondary text-muted-foreground cursor-not-allowed",
             className
@@ -166,7 +166,7 @@ export function RefreshButton({
 
           {/* Countdown badge */}
           {state === "cooldown" && countdown > 0 && (
-            <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-mono font-semibold text-muted-foreground bg-card border border-border rounded-full px-1">
+            <span className="absolute -top-1.5 -right-1.5 min-w-5 h-5 flex items-center justify-center text-xs font-mono tabular-nums text-muted-foreground bg-card border border-border rounded-md px-1">
               {countdown}
             </span>
           )}

@@ -19,7 +19,7 @@ interface EmptyStateProps {
 
 /**
  * Shared empty state — every "nothing here yet" screen follows the same
- * shape: icon in a tinted tile, a headline, a sentence that explains what
+ * shape: a muted icon, a headline, a sentence that explains what
  * the thing is for and where to start, and (when there is a next step) one
  * action. See DESIGN.md §4.
  *
@@ -41,13 +41,11 @@ export function EmptyState({
         className
       )}
     >
-      <div className="size-12 rounded-xl bg-secondary border border-border flex items-center justify-center">
-        <Icon name={icon} tone="muted" className="size-6" />
-      </div>
+      <Icon name={icon} tone="muted" className="size-6" />
       <div className="space-y-1.5 max-w-md">
-        <p className="text-sm font-semibold text-foreground">{title}</p>
+        <p className="text-sm font-medium text-foreground">{title}</p>
         {description && (
-          <div className="text-xs text-muted-foreground leading-relaxed">
+          <div className="text-sm text-foreground-secondary leading-relaxed">
             {description}
           </div>
         )}

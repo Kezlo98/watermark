@@ -3,6 +3,7 @@ package config
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 
@@ -69,8 +70,22 @@ func (s *ConfigService) ImportConfig(jsonData string) error {
 		imported.Settings.MCPPort = 34120
 	}
 
+	naming, err := normalizeGroupNaming(imported.Settings.GroupNaming)
+	if err != nil {
+		return fmt.Errorf("import config: %w", err)
+	}
+	imported.Settings.GroupNaming = naming
+
 	// Validate clusters and encrypt passwords
+	keepAliveSeen := false
 	for i := range imported.Clusters {
+		if err := validateEnvironment(imported.Clusters[i].Environment); err != nil {
+			return fmt.Errorf("import config: cluster %q: %w", imported.Clusters[i].Name, err)
+		}
+		if imported.Clusters[i].KeepAlive {
+			imported.Clusters[i].KeepAlive = !keepAliveSeen
+			keepAliveSeen = true
+		}
 		if imported.Clusters[i].ID == "" {
 			imported.Clusters[i].ID = uuid.New().String()
 		}
@@ -97,8 +112,30 @@ func (s *ConfigService) ImportConfig(jsonData string) error {
 	return s.saveConfig()
 }
 
+const (
+	groupNamingFriendly = "friendly"
+	groupNamingRaw      = "raw"
+)
 
+var validEnvironments = map[string]bool{"": true, "local": true, "dev": true, "non-prod": true, "perf": true, "prod": true}
 
+func validateEnvironment(env string) error {
+	if !validEnvironments[env] {
+		return fmt.Errorf("invalid environment %q", env)
+	}
+	return nil
+}
+
+// normalizeGroupNaming maps empty to the default and rejects unknown values.
+func normalizeGroupNaming(v string) (string, error) {
+	switch v {
+	case "":
+		return groupNamingFriendly, nil
+	case groupNamingFriendly, groupNamingRaw:
+		return v, nil
+	}
+	return "", fmt.Errorf("invalid group naming %q", v)
+}
 
 // loadConfig reads the config JSON file from disk.
 func (s *ConfigService) loadConfig() error {
@@ -110,6 +147,20 @@ func (s *ConfigService) loadConfig() error {
 
 	if err := json.Unmarshal(data, &s.config); err != nil {
 		return fmt.Errorf("parse config: %w", err)
+	}
+
+	// Stored values may be hand-edited; fall back to the default rather than fail to load.
+	if n, err := normalizeGroupNaming(s.config.Settings.GroupNaming); err == nil {
+		s.config.Settings.GroupNaming = n
+	} else {
+		s.config.Settings.GroupNaming = groupNamingFriendly
+	}
+
+	for i := range s.config.Clusters {
+		if err := validateEnvironment(s.config.Clusters[i].Environment); err != nil {
+			log.Printf("config: cluster %q: %v, resetting to none", s.config.Clusters[i].Name, err)
+			s.config.Clusters[i].Environment = ""
+		}
 	}
 
 	return nil
@@ -143,6 +194,7 @@ func (s *ConfigService) defaultConfig() AppConfig {
 			MinimizeToTray:  false,
 			MCPEnabled:      false,
 			MCPPort:         34120,
+			GroupNaming:     groupNamingFriendly,
 		},
 		ActiveClusterID: "",
 	}

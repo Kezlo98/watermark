@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useSyncExternalStore } from "react";
 
 interface AlertRefreshPrefs {
   /** Whether auto-refresh is active. */
@@ -32,31 +32,29 @@ function readPrefs(): AlertRefreshPrefs {
   return DEFAULTS;
 }
 
-function writePrefs(prefs: AlertRefreshPrefs) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+// Module-level store so the header and the Monitoring page always see the same prefs.
+let current: AlertRefreshPrefs = readPrefs();
+const listeners = new Set<() => void>();
+
+function setPrefs(updater: (p: AlertRefreshPrefs) => AlertRefreshPrefs) {
+  current = updater(current);
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(current));
+  } catch { /* storage unavailable: keep in-memory value */ }
+  listeners.forEach((l) => l());
 }
 
-/** Persisted auto-refresh preferences for the Alerts page. */
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+const getSnapshot = () => current;
+const toggle = () => setPrefs((p) => ({ ...p, enabled: !p.enabled }));
+const setIntervalMs = (intervalMs: number) => setPrefs((p) => ({ ...p, intervalMs, enabled: true }));
+
+/** Persisted auto-refresh preferences, shared across all consumers. */
 export function useAlertRefreshPrefs() {
-  const [prefs, setPrefsState] = useState<AlertRefreshPrefs>(readPrefs);
-
-  const setPrefs = useCallback((updater: (p: AlertRefreshPrefs) => AlertRefreshPrefs) => {
-    setPrefsState((prev) => {
-      const next = updater(prev);
-      writePrefs(next);
-      return next;
-    });
-  }, []);
-
-  const toggle = useCallback(
-    () => setPrefs((p) => ({ ...p, enabled: !p.enabled })),
-    [setPrefs],
-  );
-
-  const setIntervalMs = useCallback(
-    (intervalMs: number) => setPrefs((p) => ({ ...p, intervalMs, enabled: true })),
-    [setPrefs],
-  );
-
+  const prefs = useSyncExternalStore(subscribe, getSnapshot);
   return { ...prefs, toggle, setIntervalMs };
 }

@@ -10,11 +10,12 @@ export interface IconProps extends Omit<PhosphorIconProps, "ref"> {
 }
 
 // `style` spreads after tone color, so consumer style wins over tone.
-export function Icon({ name, tone = "default", weight = "thin", style, ...rest }: IconProps) {
+export function Icon({ name, tone = "default", weight = "regular", size = 16, style, ...rest }: IconProps) {
   const Component = ICON_MAP[name];
   return (
     <Component
       weight={weight}
+      size={size}
       style={{ color: `var(--icon-${tone}-primary)`, ...style }}
       {...rest}
     />

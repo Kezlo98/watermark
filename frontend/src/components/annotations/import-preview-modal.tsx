@@ -59,7 +59,7 @@ export function ImportPreviewModal({
     <Dialog open={open} onOpenChange={(v) => !v && onCancel()}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Import Preview</DialogTitle>
+          <DialogTitle>Import preview</DialogTitle>
         </DialogHeader>
 
         <DialogBody className="space-y-4">
@@ -67,18 +67,14 @@ export function ImportPreviewModal({
             <>
               <div className="grid grid-cols-2 gap-3">
                 <div className="p-3 bg-secondary rounded-lg">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                    Topics
-                  </p>
-                  <p className="text-lg font-mono font-bold text-primary">
+                  <p className="text-xs text-muted-foreground">Topics</p>
+                  <p className="text-lg font-mono font-medium tabular-nums text-foreground">
                     {stats.totalTopics}
                   </p>
                 </div>
                 <div className="p-3 bg-secondary rounded-lg">
-                  <p className="text-xs text-muted-foreground uppercase tracking-wider">
-                    Clusters
-                  </p>
-                  <p className="text-lg font-mono font-bold text-foreground">
+                  <p className="text-xs text-muted-foreground">Clusters</p>
+                  <p className="text-lg font-mono font-medium tabular-nums text-foreground">
                     {stats.clusters}
                   </p>
                 </div>
@@ -94,7 +90,7 @@ export function ImportPreviewModal({
                   </span>
                 </p>
                 {mode === "replace" && (
-                  <p className="flex items-center gap-1.5 text-xs text-status-rebalancing mt-1">
+                  <p className="flex items-center gap-1.5 text-xs text-foreground-secondary mt-1">
                     <Icon name="alert-triangle" className="size-3 shrink-0" tone="warning" /> This will overwrite all existing annotations
                   </p>
                 )}
@@ -114,7 +110,7 @@ export function ImportPreviewModal({
             Cancel
           </Button>
           <Button onClick={onConfirm} disabled={!stats.valid || isImporting}>
-            {isImporting ? "Importing..." : "Apply"}
+            {isImporting ? "Importing" : "Apply"}
           </Button>
         </DialogFooter>
       </DialogContent>

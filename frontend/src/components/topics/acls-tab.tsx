@@ -1,7 +1,7 @@
 import { type ColumnDef } from "@tanstack/react-table";
 import { DataTable } from "@/components/shared/data-table";
 import type { AclEntry } from "@/types/kafka";
-import { cn } from "@/lib/utils";
+import { StatusBadge } from "@/components/shared/status-badge";
 import { useKafkaQuery } from "@/hooks/use-kafka-query";
 import { GetTopicACLs } from "@/lib/wails-client";
 
@@ -15,23 +15,17 @@ const columns: ColumnDef<AclEntry, unknown>[] = [
     accessorKey: "operation",
     header: "Operation",
     cell: ({ row }) => (
-      <span className="font-mono text-semantic-cyan">{row.original.operation}</span>
+      <span className="font-mono">{row.original.operation}</span>
     ),
   },
   {
     accessorKey: "permissionType",
     header: "Permission",
     cell: ({ row }) => (
-      <span
-        className={cn(
-          "px-2 py-0.5 rounded text-xs font-semibold",
-          row.original.permissionType === "Allow"
-            ? "bg-status-healthy/10 text-status-healthy"
-            : "bg-semantic-red/10 text-semantic-red"
-        )}
-      >
-        {row.original.permissionType}
-      </span>
+      <StatusBadge
+        status={row.original.permissionType === "Allow" ? "healthy" : "dead"}
+        label={row.original.permissionType}
+      />
     ),
   },
   {

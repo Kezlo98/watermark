@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icon";
 import { type IconName } from "@/lib/icon-map";
 import { cn } from "@/lib/utils";
+import { SectionTitle } from "@/components/shared/section-title";
 
 interface SettingsCardProps {
   icon: IconName;
@@ -23,18 +24,18 @@ export function SettingsCard({
   return (
     <section
       className={cn(
-        "overflow-hidden rounded-2xl border border-border bg-card",
+        "overflow-hidden rounded-xl border border-border bg-card",
         className
       )}
     >
       <div className="flex items-start gap-3 border-b border-border/60 px-[22px] pb-4 pt-[18px]">
-        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/[0.13]">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-raised">
           <Icon name={icon} tone="brand" className="size-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <h3 className="flex h-8 items-center font-mono text-xs font-bold uppercase tracking-wider text-foreground">
+          <SectionTitle as="h3" className="flex h-8 items-center text-foreground">
             {title}
-          </h3>
+          </SectionTitle>
           {description != null && (
             <p className="mt-1 text-[13px] leading-relaxed text-muted-foreground">
               {description}

@@ -31,11 +31,11 @@ export function MonitoringRuleRow({
 
   const handleBlur = () => {
     if (local.warningLag <= 0 || local.criticalLag <= 0) {
-      setError("Thresholds must be positive.");
+      setError("Thresholds must be positive");
       return;
     }
     if (local.warningLag >= local.criticalLag) {
-      setError("Warning must be less than critical.");
+      setError("Warning must be less than critical");
       return;
     }
     setError("");
@@ -48,15 +48,16 @@ export function MonitoringRuleRow({
         <button
           onClick={() => { const u = { ...local, enabled: !local.enabled }; setLocal(u); onUpdate(u); }}
           disabled={disabled}
-          className={`w-2 h-2 rounded-full shrink-0 ${local.enabled ? "bg-primary" : "bg-muted"}`}
+          className={`size-2 rounded-full shrink-0 ${local.enabled ? "bg-primary" : "bg-muted-foreground/40"}`}
+          aria-label={local.enabled ? "Disable rule" : "Enable rule"}
           title={local.enabled ? "Enabled" : "Disabled"}
         />
         <input
           value={local.groupPattern}
           onChange={(e) => setLocal({ ...local, groupPattern: e.target.value })}
           onBlur={handleBlur}
-          placeholder="Group pattern (e.g. payment-*)"
-          className="flex-1 px-2 py-1 text-xs bg-secondary border border-border rounded text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring font-mono"
+          placeholder="Group pattern, e.g. payment-*"
+          className="flex-1 px-2 py-1 text-xs bg-card border border-border rounded text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-ring font-mono"
         />
         <input
           type="number"
@@ -65,7 +66,7 @@ export function MonitoringRuleRow({
           onChange={(e) => setLocal({ ...local, warningLag: parseInt(e.target.value) || 0 })}
           onBlur={handleBlur}
           title="Warning lag threshold"
-          className="w-20 px-2 py-1 text-xs bg-secondary border border-border rounded text-yellow-400 focus:outline-none focus:border-ring"
+          className="w-20 px-2 py-1 text-xs font-mono tabular-nums bg-card border border-border rounded text-status-rebalancing-foreground dark:text-status-rebalancing focus:outline-none focus:border-ring"
         />
         <input
           type="number"
@@ -74,7 +75,7 @@ export function MonitoringRuleRow({
           onChange={(e) => setLocal({ ...local, criticalLag: parseInt(e.target.value) || 0 })}
           onBlur={handleBlur}
           title="Critical lag threshold"
-          className="w-20 px-2 py-1 text-xs bg-secondary border border-border rounded text-semantic-red focus:outline-none focus:border-ring"
+          className="w-20 px-2 py-1 text-xs font-mono tabular-nums bg-card border border-border rounded text-status-dead-foreground dark:text-status-dead focus:outline-none focus:border-ring"
         />
         <Tooltip>
           <TooltipTrigger asChild>
@@ -84,7 +85,7 @@ export function MonitoringRuleRow({
               onClick={onDelete}
               disabled={disabled}
               aria-label="Delete rule"
-              className="text-muted-foreground hover:text-semantic-red hover:bg-semantic-red/10"
+              className="text-muted-foreground hover:text-semantic-red"
             >
               <Icon name="x" className="size-3" />
             </Button>

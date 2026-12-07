@@ -26,6 +26,11 @@ export class AppSettings {
      */
     "mcpPort": number;
 
+    /**
+     * "friendly" | "raw"; empty is normalised to friendly
+     */
+    "groupNaming"?: string;
+
     /** Creates a new AppSettings instance. */
     constructor($$source: Partial<AppSettings> = {}) {
         if (!("theme" in $$source)) {
@@ -90,6 +95,16 @@ export class ClusterProfile {
      * AWS region override (empty = from config/env)
      */
     "awsRegion"?: string;
+
+    /**
+     * main cluster: never closed by the idle reaper; at most one
+     */
+    "keepAlive"?: boolean;
+
+    /**
+     * "" | local | dev | non-prod | perf | prod
+     */
+    "environment"?: string;
 
     /** Creates a new ClusterProfile instance. */
     constructor($$source: Partial<ClusterProfile> = {}) {

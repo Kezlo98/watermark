@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { SectionTitle } from "@/components/shared/section-title";
 import { SearchInput } from "@/components/shared/search-input";
 import { cn } from "@/lib/utils";
 import { useKafkaQuery } from "@/hooks/use-kafka-query";
@@ -25,13 +26,13 @@ export function SubjectList({ selectedSubject, onSelect }: SubjectListProps) {
   return (
     <div className="flex flex-col h-full">
       <div className="p-3 border-b border-border">
-        <h3 className="text-xs font-mono font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-          Subjects ({filtered.length})
-        </h3>
+        <SectionTitle as="h3" className="mb-2">
+          Subjects <span className="font-mono tabular-nums text-muted-foreground">{filtered.length}</span>
+        </SectionTitle>
         <SearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Filter..."
+          placeholder="Filter"
           disabled={subjects.length === 0}
         />
       </div>
@@ -48,16 +49,18 @@ export function SubjectList({ selectedSubject, onSelect }: SubjectListProps) {
             <button
               key={subject.name}
               type="button"
+              aria-pressed={selectedSubject === subject.name}
               onClick={() => onSelect(subject.name)}
               title={subject.name}
               className={cn(
-                "w-full text-left px-4 py-2.5 text-sm font-mono truncate transition-colors",
+                "flex w-full h-9 items-center justify-between gap-3 text-left px-4 text-sm transition-colors",
                 selectedSubject === subject.name
-                  ? "bg-primary/15 text-primary border-l-2 border-primary font-medium"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary"
+                  ? "bg-raised text-foreground shadow-[inset_2px_0_0_var(--primary)]"
+                  : "text-foreground-secondary hover:text-foreground hover:bg-raised/60"
               )}
             >
-              {subject.name}
+              <span className="truncate font-mono">{subject.name}</span>
+              <span className="shrink-0 font-mono text-xs tabular-nums text-muted-foreground">v{subject.latestVersion}</span>
             </button>
           ))
         )}

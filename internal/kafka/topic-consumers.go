@@ -54,6 +54,7 @@ func (k *KafkaService) GetTopicConsumers(topicName string) ([]ConsumerGroup, err
 			State:    mapGroupState(gl.State),
 			Members:  len(gl.Members),
 			TotalLag: topicLag,
+			Topics:   []string{},
 		})
 	})
 

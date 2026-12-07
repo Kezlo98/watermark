@@ -13,8 +13,10 @@ type ClusterProfile struct {
 	Password               string `json:"password,omitempty"`
 	SchemaRegistryURL      string `json:"schemaRegistryUrl,omitempty"`
 	SchemaRegistryPassword string `json:"schemaRegistryPassword,omitempty"`
-	AwsProfile             string `json:"awsProfile,omitempty"` // AWS profile name for MSK IAM auth
-	AwsRegion              string `json:"awsRegion,omitempty"`  // AWS region override (empty = from config/env)
+	AwsProfile             string `json:"awsProfile,omitempty"`  // AWS profile name for MSK IAM auth
+	AwsRegion              string `json:"awsRegion,omitempty"`   // AWS region override (empty = from config/env)
+	KeepAlive              bool   `json:"keepAlive,omitempty"`   // main cluster: never closed by the idle reaper; at most one
+	Environment            string `json:"environment,omitempty"` // "" | local | dev | non-prod | perf | prod
 }
 
 // AppSettings matches frontend AppSettings interface in types/config.ts
@@ -25,8 +27,9 @@ type AppSettings struct {
 	CodeFontSize    int    `json:"codeFontSize"`
 	LaunchOnStartup bool   `json:"launchOnStartup"`
 	MinimizeToTray  bool   `json:"minimizeToTray"`
-	MCPEnabled      bool   `json:"mcpEnabled"` // MCP server toggle (default: false — opt-in)
-	MCPPort         int    `json:"mcpPort"`    // MCP server port (default: 34120)
+	MCPEnabled      bool   `json:"mcpEnabled"`            // MCP server toggle (default: false — opt-in)
+	MCPPort         int    `json:"mcpPort"`               // MCP server port (default: 34120)
+	GroupNaming     string `json:"groupNaming,omitempty"` // "friendly" | "raw"; empty is normalised to friendly
 }
 
 // AppConfig is the root config structure persisted to disk at ~/.watermark/config.json

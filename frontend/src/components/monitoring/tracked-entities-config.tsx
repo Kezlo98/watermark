@@ -8,6 +8,7 @@
 import { useState, useMemo } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
+import { SectionTitle } from "@/components/shared/section-title";
 import { useKafkaQuery } from "@/hooks/use-kafka-query";
 import { GetAllGroupsLagDetail, GetConsumerGroups } from "@/lib/wails-client";
 import { globMatch } from "@/lib/glob-match";
@@ -146,40 +147,36 @@ export function TrackedEntitiesConfig({
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold text-foreground uppercase tracking-wider">
-          Chart Tracking
-        </span>
+        <SectionTitle as="h3">Chart tracking</SectionTitle>
         {totalMatched > WARN_THRESHOLD && (
-          <span className="flex items-center gap-1 text-[10px] text-amber-400">
+          <span className="flex items-center gap-1 text-xs text-status-rebalancing-foreground dark:text-status-rebalancing">
             <Icon name="alert-triangle" className="size-3" tone="warning" />
-            {totalMatched} entities tracked — may increase disk usage
+            {totalMatched} entities tracked, may increase disk usage
           </span>
         )}
       </div>
 
       {/* Tab switcher */}
-      <div className="flex gap-0.5 bg-secondary rounded-lg p-0.5 w-fit">
+      <div className="flex gap-0.5 w-fit">
         {(["topics", "groups"] as ActiveTab[]).map((t) => (
           <button
             key={t}
             onClick={() => { setTab(t); setNewPattern(""); setNewExcludePattern(""); }}
             className={cn(
-              "px-3 py-1 text-xs rounded-md transition-colors capitalize",
+              "h-7 px-3 text-xs rounded-md transition-colors capitalize",
               tab === t
-                ? "bg-primary/20 text-primary"
+                ? "bg-secondary text-foreground"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {t} ({t === "topics" ? trackedTopics.length : trackedGroups.length})
+            {t} <span className="font-mono tabular-nums">{t === "topics" ? trackedTopics.length : trackedGroups.length}</span>
           </button>
         ))}
       </div>
 
       {/* Include section */}
       <div className="space-y-2">
-        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-          Include
-        </span>
+        <span className="block text-xs font-medium text-muted-foreground">Include</span>
 
         {/* Add pattern input */}
         <div className="flex gap-2">
@@ -196,9 +193,9 @@ export function TrackedEntitiesConfig({
             size="sm"
             onClick={handleAdd}
             disabled={disabled || !newPattern.trim()}
-            className="gap-1 text-xs bg-primary/10 border-primary/30 text-primary hover:bg-primary/20"
+            className="gap-1 text-xs"
           >
-            <Icon name="plus" className="size-3" tone="brand" />
+            <Icon name="plus" className="size-3" />
             Add
           </Button>
         </div>
@@ -207,8 +204,8 @@ export function TrackedEntitiesConfig({
         {activePatterns.length === 0 ? (
           <p className="text-xs text-muted-foreground py-3 text-center border border-dashed border-border rounded-lg">
             {tab === "topics"
-              ? "No topics tracked. Select topics in the chart or add patterns here."
-              : "No groups tracked. Select groups in the chart or add patterns here."}
+              ? "No topics tracked. Select topics in the chart or add patterns here"
+              : "No groups tracked. Select groups in the chart or add patterns here"}
           </p>
         ) : (
           <div className="space-y-1.5">
@@ -221,7 +218,7 @@ export function TrackedEntitiesConfig({
                 >
                   <span className="text-xs font-mono text-foreground">{pattern}</span>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       matches {matchCount} {tab === "topics" ? "topic" : "group"}
                       {matchCount !== 1 ? "s" : ""}
                     </span>
@@ -243,9 +240,7 @@ export function TrackedEntitiesConfig({
 
       {/* Exclude section */}
       <div className="space-y-2">
-        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
-          Exclude
-        </span>
+        <span className="block text-xs font-medium text-muted-foreground">Exclude</span>
 
         <div className="flex gap-2">
           <input
@@ -270,7 +265,7 @@ export function TrackedEntitiesConfig({
 
         {activeExcludePatterns.length === 0 ? (
           <p className="text-xs text-muted-foreground py-2 text-center">
-            No exclude patterns — all included entities will be recorded.
+            No exclude patterns, so all included entities are recorded
           </p>
         ) : (
           <div className="space-y-1.5">
@@ -279,11 +274,11 @@ export function TrackedEntitiesConfig({
               return (
                 <div
                   key={pattern}
-                  className="flex items-center justify-between px-3 py-1.5 bg-semantic-red/5 border border-semantic-red/10 rounded-md group"
+                  className="flex items-center justify-between px-3 py-1.5 bg-secondary border border-border rounded-md group"
                 >
                   <span className="text-xs font-mono text-foreground">{pattern}</span>
                   <div className="flex items-center gap-3">
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       excludes {matchCount} {tab === "topics" ? "topic" : "group"}
                       {matchCount !== 1 ? "s" : ""}
                     </span>
@@ -292,7 +287,7 @@ export function TrackedEntitiesConfig({
                       disabled={disabled}
                       className="text-muted-foreground hover:text-semantic-red transition-colors opacity-0 group-hover:opacity-100"
                     >
-                      <Icon name="x" className="size-3" tone="danger" />
+                      <Icon name="x" className="size-3" tone="muted" />
                     </button>
                   </div>
                 </div>

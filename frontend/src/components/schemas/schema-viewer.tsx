@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState, useEffect } from "react";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
+import { SectionTitle } from "@/components/shared/section-title";
 import { CompatibilityBadge } from "./compatibility-badge";
 import type { SchemaType, CompatibilityLevel } from "@/types/kafka";
 import { useKafkaQuery } from "@/hooks/use-kafka-query";
@@ -40,7 +41,7 @@ export function SchemaViewer({ subjectName }: SchemaViewerProps) {
   );
 
   const [selectedVersion, setSelectedVersion] = useState(versions[0]?.version ?? 1);
-  const { resolvedTheme } = useSettingsStore();
+  const { resolvedTheme, codeFont } = useSettingsStore();
 
   // Reset version selection when subject changes
   useEffect(() => {
@@ -69,9 +70,9 @@ export function SchemaViewer({ subjectName }: SchemaViewerProps) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border">
         <div className="flex items-center gap-4">
-          <h3 className="text-sm font-display font-bold text-foreground uppercase tracking-wider">
+          <SectionTitle as="h3" className="font-mono text-foreground">
             {subjectName}
-          </h3>
+          </SectionTitle>
           <Select value={String(selectedVersion)} onValueChange={(v) => setSelectedVersion(Number(v))}>
               <SelectTrigger className="h-8 w-auto">
                 <SelectValue />
@@ -79,7 +80,7 @@ export function SchemaViewer({ subjectName }: SchemaViewerProps) {
               <SelectContent>
                 {versions.map((v) => (
                   <SelectItem key={v.version} value={String(v.version)}>
-                    v{v.version} {v.version === versions[0].version ? "(latest)" : ""}
+                    v{v.version}{v.version === versions[0].version ? " (latest)" : ""}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -90,7 +91,7 @@ export function SchemaViewer({ subjectName }: SchemaViewerProps) {
         </div>
         <div className="flex items-center gap-3">
           <span className="text-xs font-mono text-muted-foreground">
-            {schemaType} | ID: {currentVersion.id}
+            {schemaType.toLowerCase()} · id {currentVersion.id}
           </span>
           <Button
             variant="outline"
@@ -105,7 +106,7 @@ export function SchemaViewer({ subjectName }: SchemaViewerProps) {
 
       {/* Monaco editor */}
       <div className="flex-1 min-h-[300px]">
-        <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading editor...</div>}>
+        <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading editor</div>}>
           <MonacoEditor
             height="100%"
             language={LANGUAGE_MAP[schemaType]}
@@ -116,7 +117,7 @@ export function SchemaViewer({ subjectName }: SchemaViewerProps) {
               minimap: { enabled: false },
               scrollBeyondLastLine: false,
               fontSize: 13,
-              fontFamily: "JetBrains Mono",
+              fontFamily: `${codeFont}, monospace`,
               lineNumbers: "on",
               folding: true,
               renderLineHighlight: "none",

@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Slider } from "@/components/ui/slider";
 import { useSettingsStore } from "@/store/settings";
-import { ACCENT_PRESETS, type AccentPreset } from "@/types/config";
+import { ACCENT_PRESETS, type AccentPreset, type GroupNaming, type UIStyle } from "@/types/config";
 import { cn } from "@/lib/utils";
 import { SettingsCard, SettingsRow } from "./settings-card";
 import {
@@ -25,12 +25,24 @@ const SAMPLE_JSON = `{
 }`;
 
 export function AppearanceForm() {
-  const { theme, setTheme, density, setDensity, accent, setAccent, codeFont, setCodeFont, codeFontSize, setCodeFontSize, resolvedTheme } =
+  const { groupNaming, setGroupNaming, style, setStyle, theme, setTheme, density, setDensity, accent, setAccent, codeFont, setCodeFont, codeFontSize, setCodeFontSize, resolvedTheme } =
     useSettingsStore();
 
   return (
     <div className="space-y-3">
       <SettingsCard icon="palette" title="Appearance">
+        <SettingsRow label="Style" description="Tide is the default look. Classic keeps the earlier Geist and teal design.">
+          <Select value={style} onValueChange={(v) => setStyle(v as UIStyle)}>
+            <SelectTrigger className="w-48">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="tide">Tide</SelectItem>
+              <SelectItem value="classic">Classic</SelectItem>
+            </SelectContent>
+          </Select>
+        </SettingsRow>
+
         <SettingsRow label="Theme">
           <Select value={theme} onValueChange={(v) => setTheme(v as "dark" | "light" | "system")}>
             <SelectTrigger className="w-48">
@@ -45,7 +57,7 @@ export function AppearanceForm() {
         </SettingsRow>
 
         <SettingsRow
-          label="UI Density"
+          label="UI density"
           description="Controls row height and padding in tables"
         >
           <Select value={density} onValueChange={(v) => setDensity(v as "compact" | "comfortable" | "spacious")}>
@@ -103,16 +115,32 @@ export function AppearanceForm() {
           </div>
         </SettingsRow>
 
-        <SettingsRow label="Code Font">
+        <SettingsRow
+          label="Group names"
+          description="Friendly shows anonymous listeners as '<topic> listener <8 hex>'. Raw always shows the full group ID."
+        >
+          <Select value={groupNaming} onValueChange={(v) => void setGroupNaming(v as GroupNaming)}>
+            <SelectTrigger className="w-48" aria-label="Group names">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="friendly">Friendly</SelectItem>
+              <SelectItem value="raw">Raw</SelectItem>
+            </SelectContent>
+          </Select>
+        </SettingsRow>
+
+        <SettingsRow label="Code font">
           <input
             type="text"
             value={codeFont}
             onChange={(e) => setCodeFont(e.target.value)}
-            className="w-48 h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-48 h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+            style={{ fontFamily: `${codeFont}, monospace` }}
           />
         </SettingsRow>
 
-        <SettingsRow label={`Font Size (${codeFontSize}px)`}>
+        <SettingsRow label="Font size" description={`${codeFontSize}px`}>
           <div className="w-48">
             <Slider
               value={[codeFontSize]}
@@ -122,7 +150,7 @@ export function AppearanceForm() {
               step={1}
               className="w-full"
             />
-            <div className="flex justify-between mt-1 text-[10px] font-mono text-muted-foreground/70">
+            <div className="flex justify-between mt-1 text-xs tabular-nums text-muted-foreground">
               <span>12px</span>
               <span>16px</span>
             </div>
@@ -133,7 +161,7 @@ export function AppearanceForm() {
       <SettingsCard icon="code" title="Preview">
         <SettingsRow>
           <div className="overflow-hidden rounded-lg border border-border">
-            <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading preview...</div>}>
+            <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Loading preview</div>}>
               <MonacoEditor
                 height="180px"
                 language="json"
@@ -144,7 +172,7 @@ export function AppearanceForm() {
                   minimap: { enabled: false },
                   scrollBeyondLastLine: false,
                   fontSize: codeFontSize,
-                  fontFamily: codeFont,
+                  fontFamily: `${codeFont}, monospace`,
                   lineNumbers: "on",
                   renderLineHighlight: "none",
                   padding: { top: 12 },

@@ -19,13 +19,16 @@ import { useDensity } from "@/hooks/use-density";
 
 /** Column meta supported by DataTable. Set `meta: { align: "right" }` on
  *  numeric columns (partitions, size, lag, offsets…) — numbers are
- *  right-aligned with tabular figures so magnitudes compare down a column.
- *  See DESIGN.md §4. */
-export type DataTableColumnMeta = { align?: "left" | "right" | "center" };
+ *  right-aligned with tabular figures so magnitudes compare down a column. */
+export type DataTableColumnMeta = { align?: "left" | "right" | "center"; grow?: boolean };
 
 function columnAlign(column: { columnDef: ColumnDef<unknown, unknown> }): "left" | "right" | "center" {
   const meta = column.columnDef.meta as DataTableColumnMeta | undefined;
   return meta?.align ?? "left";
+}
+
+function columnGrow(column: { columnDef: ColumnDef<unknown, unknown> }): boolean {
+  return (column.columnDef.meta as DataTableColumnMeta | undefined)?.grow ?? false;
 }
 
 interface DataTableProps<T> {
@@ -85,11 +88,12 @@ export function DataTable<T>({
                     <th
                       key={header.id}
                       className={cn(
-                        "px-4 text-[11px] font-mono font-semibold",
-                        "text-muted-foreground uppercase tracking-wider whitespace-nowrap tabular-nums",
+                        "px-4 text-xs font-medium",
+                        "text-muted-foreground whitespace-nowrap tabular-nums",
                         cellPadding,
                         align === "right" && "text-right",
                         align === "center" && "text-center",
+                        columnGrow(header.column as unknown as { columnDef: ColumnDef<unknown, unknown> }) && "w-full max-w-0",
                         header.column.getCanSort() && "cursor-pointer select-none"
                       )}
                       onClick={header.column.getToggleSortingHandler()}
@@ -162,8 +166,9 @@ export function DataTable<T>({
                           className={cn(
                             "px-4 text-sm text-foreground font-mono tabular-nums",
                             cellPadding,
-                            align === "right" && "text-right",
-                            align === "center" && "text-center"
+                            align === "right" && "text-right whitespace-nowrap",
+                            align === "center" && "text-center",
+                            columnGrow(cell.column as unknown as { columnDef: ColumnDef<unknown, unknown> }) && "w-full max-w-0"
                           )}
                         >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}

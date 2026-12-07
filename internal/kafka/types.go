@@ -55,6 +55,8 @@ type ConsumerGroup struct {
 	State    string `json:"state"`
 	Members  int    `json:"members"`
 	TotalLag int64  `json:"totalLag"`
+	// Topics lists topics with committed offsets, sorted; never nil.
+	Topics []string `json:"topics"`
 }
 
 // ConsumerGroupDetail represents full consumer group info.
@@ -128,6 +130,10 @@ type TopicLagSummary struct {
 	Topic    string `json:"topic"`
 	TotalLag int64  `json:"totalLag"`
 	Groups   int    `json:"groups"`
+	// ActiveLag/StaleLag split TotalLag by group state; stale = Empty/Dead groups.
+	ActiveLag    int64 `json:"activeLag"`
+	StaleLag     int64 `json:"staleLag"`
+	ActiveGroups int   `json:"activeGroups"`
 }
 
 // ClearLagResult reports the outcome per partition after clearing consumer lag.

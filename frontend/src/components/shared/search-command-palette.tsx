@@ -72,15 +72,15 @@ export function SearchCommandPalette() {
       open={isOpen}
       onOpenChange={handleOpenChange}
       title="Search"
-      description="Search topics, groups, schemas, annotations…"
+      description="Search topics, groups, schemas and annotations"
     >
       <div className="flex flex-col">
         <CommandInput
-          placeholder="Search topics, groups, schemas, annotations…"
+          placeholder="Search"
           onValueChange={setQuery}
         />
         <CommandList className="max-h-[360px]">
-          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandEmpty>No results</CommandEmpty>
           {visibleGroups.map(({ category, items }) => {
             const meta = CATEGORY_META[category];
             return (
@@ -88,7 +88,7 @@ export function SearchCommandPalette() {
                 key={category}
                 heading={
                   <span className="flex items-center gap-1.5">
-                    <Icon name={meta.icon} className="size-3" />
+                    <Icon name={meta.icon} tone="muted" className="size-4" />
                     {meta.label}
                   </span>
                 }
@@ -105,7 +105,7 @@ export function SearchCommandPalette() {
                         {item.label}
                       </span>
                       {item.description && (
-                        <span className="text-[11px] text-muted-foreground truncate block">
+                        <span className="text-xs text-muted-foreground truncate block">
                           {item.description}
                         </span>
                       )}

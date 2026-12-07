@@ -15,7 +15,7 @@ const isIsrMismatch = (p: Partition) => p.isr.length !== p.replicas.length;
 function buildColumns(onPurge?: (partition: Partition) => void): ColumnDef<Partition, unknown>[] {
   const base: ColumnDef<Partition, unknown>[] = [
     { accessorKey: "id", header: "Partition", meta: { align: "right" } },
-    { accessorKey: "leader", header: "Leader Broker", meta: { align: "right" } },
+    { accessorKey: "leader", header: "Leader broker", meta: { align: "right" } },
     {
       accessorKey: "replicas",
       header: "Replicas",
@@ -25,20 +25,20 @@ function buildColumns(onPurge?: (partition: Partition) => void): ColumnDef<Parti
       accessorKey: "isr",
       header: "ISR",
       cell: ({ row }) => (
-        <span className={cn(isIsrMismatch(row.original) && "text-semantic-red font-bold")}>
+        <span className={cn(isIsrMismatch(row.original) && "text-semantic-red")}>
           {row.original.isr.join(", ")}
         </span>
       ),
     },
     {
       accessorKey: "lowWatermark",
-      header: "Low Watermark",
+      header: "Low watermark",
       meta: { align: "right" },
       cell: ({ row }) => formatNumber(row.original.lowWatermark),
     },
     {
       accessorKey: "highWatermark",
-      header: "High Watermark",
+      header: "High watermark",
       meta: { align: "right" },
       cell: ({ row }) => formatNumber(row.original.highWatermark),
     },
@@ -99,9 +99,6 @@ export function PartitionsTab({ topicName }: PartitionsTabProps) {
       <DataTable
         data={partitions}
         columns={columns}
-        highlightRow={(row) =>
-          isIsrMismatch(row) ? "bg-semantic-red/10" : undefined
-        }
       />
       <DeleteRecordsDialog
         mode={deleteMode}

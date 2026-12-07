@@ -95,6 +95,13 @@ export function GetDecryptedSchemaRegistryPassword(id: string): $CancellableProm
 }
 
 /**
+ * GetKeepAliveClusterID returns the pinned main cluster ID, or "" when none is pinned.
+ */
+export function GetKeepAliveClusterID(): $CancellablePromise<string> {
+    return $Call.ByID(594982168);
+}
+
+/**
  * GetSettings returns current app settings.
  */
 export function GetSettings(): $CancellablePromise<$models.AppSettings> {
@@ -155,6 +162,13 @@ export function SaveSettings(settings: $models.AppSettings): $CancellablePromise
  */
 export function SetActiveCluster(id: string): $CancellablePromise<void> {
     return $Call.ByID(1854957799, id);
+}
+
+/**
+ * SetKeepAliveCluster pins id as the main cluster, unpinning any other. An empty id unpins all.
+ */
+export function SetKeepAliveCluster(id: string): $CancellablePromise<void> {
+    return $Call.ByID(2236477729, id);
 }
 
 /**

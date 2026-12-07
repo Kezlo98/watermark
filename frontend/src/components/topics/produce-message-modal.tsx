@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Events } from "@wailsio/runtime";
 import { Icon } from "@/components/ui/icon";
+import { FieldLabel } from "@/components/shared/field-label";
 import { Button } from "@/components/ui/button";
 import {
   CancelProduceMessageBatch,
@@ -106,10 +107,10 @@ function batchValidationMessage(count: number | null, tps: number): string | nul
 }
 
 function sendButtonLabel(isBatch: boolean, isReplay: boolean, count: number): string {
-  if (isBatch) return "Replay All";
+  if (isBatch) return "Replay all";
   if (isReplay) return "Replay";
-  if (count > 1) return `Send ${count.toLocaleString()} Messages`;
-  return "Send Message";
+  if (count > 1) return `Send ${count.toLocaleString()} messages`;
+  return "Send message";
 }
 
 export function ProduceMessageModal({ isOpen, onClose, topicName, replaySource, batchReplaySource }: ProduceMessageModalProps) {
@@ -263,7 +264,7 @@ export function ProduceMessageModal({ isOpen, onClose, topicName, replaySource, 
       const headers = parseHeaders(form.headers);
       await ProduceMessage(topicName, form.partition, form.key, form.value, headers);
       setStatus("success");
-      setStatusMessage(replaySource ? "Message replayed successfully!" : "Message sent successfully!");
+      setStatusMessage(replaySource ? "Message replayed successfully" : "Message sent successfully");
       successTimerRef.current = setTimeout(() => {
         setStatus("idle");
         setStatusMessage("");
@@ -308,25 +309,25 @@ export function ProduceMessageModal({ isOpen, onClose, topicName, replaySource, 
     <Dialog open={isOpen} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-lg">
-            {isBatch ? "Replay Messages" : isReplay ? "Replay Message" : "Produce Message"}
+          <DialogTitle>
+            {isBatch ? "Replay messages" : isReplay ? "Replay message" : "Produce message"}
           </DialogTitle>
         </DialogHeader>
 
         <DialogBody className="space-y-4">
-          <p className="text-xs text-muted-foreground font-mono">Topic: {topicName}</p>
+          <p className="text-xs text-muted-foreground font-mono">{topicName}</p>
 
           {/* Batch mode UI */}
           {isBatch ? (
             <div className="space-y-4">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/5 border border-primary/10">
-                <Icon name="rotate-ccw" className="size-3.5" tone="brand" />
-                <span className="text-xs font-mono text-primary">
+              <div className="flex items-center gap-2">
+                <Icon name="rotate-ccw" className="size-3.5" tone="muted" />
+                <span className="text-xs font-mono text-foreground-secondary">
                   Replaying {batchReplaySource!.length} messages
                 </span>
               </div>
               {batchReplaySource!.length >= 10 && status === "idle" && (
-                <div className="px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs font-mono text-amber-400">
+                <div className="px-3 py-2 rounded-lg bg-secondary border border-border text-xs text-status-rebalancing-foreground dark:text-status-rebalancing">
                   You are about to replay {batchReplaySource!.length} messages to {topicName}. Continue?
                 </div>
               )}
@@ -340,7 +341,7 @@ export function ProduceMessageModal({ isOpen, onClose, topicName, replaySource, 
                 />
               )}
               {status === "error" && (
-                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-semantic-red/10 text-semantic-red text-xs font-mono">
+                <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary text-semantic-red text-xs font-mono">
                   <Icon name="x-circle" className="size-3.5" tone="danger" />
                   {statusMessage}
                 </div>
@@ -350,58 +351,58 @@ export function ProduceMessageModal({ isOpen, onClose, topicName, replaySource, 
             /* Single produce/replay UI */
             <>
               {isReplay && (
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-primary/5 border border-primary/10">
-                  <Icon name="rotate-ccw" className="size-3.5" tone="brand" />
-                  <span className="text-xs font-mono text-primary">
+                <div className="flex items-center gap-2">
+                  <Icon name="rotate-ccw" className="size-3.5" tone="muted" />
+                  <span className="text-xs font-mono text-foreground-secondary">
                     Replaying from P:{replaySource!.partition} O:{replaySource!.offset}
                   </span>
                 </div>
               )}
               <div className="space-y-4">
                 <div>
-                  <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Partition (-1 for auto)</label>
+                  <FieldLabel>Partition (-1 for auto)</FieldLabel>
                   <input type="number" value={form.partition} onChange={(e) => setForm({ ...form, partition: Number(e.target.value) })}
-                    className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                    className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-ring/40" />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Key (optional)</label>
+                  <FieldLabel>Key (optional)</FieldLabel>
                   <input type="text" value={form.key} onChange={(e) => setForm({ ...form, key: e.target.value })} placeholder="message-key"
-                    className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                    className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/40" />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Value</label>
+                  <FieldLabel>Value</FieldLabel>
                   <textarea value={form.value} onChange={(e) => { setForm({ ...form, value: e.target.value }); if (status === "error") { setStatus("idle"); setStatusMessage(""); } }}
                     placeholder='{"key": "value"}' rows={6}
-                    className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 resize-none" />
+                    className="w-full px-3 py-2 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/40 resize-none" />
                 </div>
                 <div>
-                  <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Headers (optional, JSON)</label>
+                  <FieldLabel>Headers (optional, JSON)</FieldLabel>
                   <input type="text" value={form.headers} onChange={(e) => setForm({ ...form, headers: e.target.value })} placeholder='{"Content-Type": "application/json"}'
-                    className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50" />
+                    className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/40" />
                 </div>
                 {!isReplay && (
                   <div className="space-y-1.5">
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label htmlFor="produce-batch-count" className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Message count</label>
+                        <FieldLabel htmlFor="produce-batch-count">Message count</FieldLabel>
                         <input id="produce-batch-count" type="number" min={1} step={1} value={batchCountInput}
                           onChange={(e) => setBatchCountInput(e.target.value)}
                           disabled={batchRun.phase === "running"}
-                          className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary/50 disabled:opacity-50" />
+                          className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-ring/40 disabled:opacity-50" />
                       </div>
                       <div>
-                        <label htmlFor="produce-batch-tps" className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">Target TPS</label>
+                        <FieldLabel htmlFor="produce-batch-tps">Target TPS</FieldLabel>
                         <input id="produce-batch-tps" type="number" min={0} step={1} value={targetTpsInput} placeholder="0 = unthrottled"
                           onChange={(e) => setTargetTpsInput(e.target.value)}
                           disabled={batchRun.phase === "running"}
-                          className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 disabled:opacity-50" />
+                          className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/40 disabled:opacity-50" />
                       </div>
                     </div>
-                    <p className="text-[10px] font-mono text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       Count &gt; 1 sends the same message repeatedly and expands {"${VARIABLE}"} tokens per message, e.g. {"${SEQUENCE}"}.
                     </p>
                     {batchValidationError ? (
-                      <p className="text-[10px] font-mono text-semantic-red">{batchValidationError}</p>
+                      <p className="text-xs text-semantic-red">{batchValidationError}</p>
                     ) : null}
                   </div>
                 )}
@@ -418,14 +419,14 @@ export function ProduceMessageModal({ isOpen, onClose, topicName, replaySource, 
               ) : null}
               {status !== "idle" && (
                 <div className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono ${
-                  status === "sending" ? "bg-primary/10 text-primary" :
-                  status === "success" ? "bg-status-healthy/10 text-status-healthy" :
-                  "bg-semantic-red/10 text-semantic-red"
+                  status === "sending" ? "bg-secondary text-foreground-secondary" :
+                  status === "success" ? "bg-secondary text-status-healthy-foreground dark:text-status-healthy" :
+                  "bg-secondary text-semantic-red"
                 }`}>
-                  {status === "sending" && <Icon name="loader" className="size-3.5 animate-spin" tone="brand" />}
+                  {status === "sending" && <Icon name="loader" className="size-3.5 animate-spin" tone="muted" />}
                   {status === "success" && <Icon name="check-circle" className="size-3.5" tone="success" />}
                   {status === "error" && <Icon name="x-circle" className="size-3.5" tone="danger" />}
-                  <span>{status === "sending" ? "Sending message..." : statusMessage}</span>
+                  <span>{status === "sending" ? "Sending message" : statusMessage}</span>
                 </div>
               )}
             </>

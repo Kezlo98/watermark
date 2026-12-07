@@ -2,7 +2,10 @@ package kafka
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"sort"
+	"time"
 
 	"github.com/twmb/franz-go/pkg/kadm"
 	"golang.org/x/sync/errgroup"
@@ -72,28 +75,40 @@ func (k *KafkaService) GetConsumerGroups() ([]ConsumerGroup, error) {
 				State:    mapGroupState(g.State),
 				Members:  0,
 				TotalLag: 0,
+				Topics:   []string{},
 			})
 		}
 		return result, nil
 	}
 
-	result := make([]ConsumerGroup, 0, len(groups))
-	lags.Each(func(gl kadm.DescribedGroupLag) {
-		totalLag := effectiveGroupTotalLag(gl)
+	return consumerGroupsFromLags(lags), nil
+}
 
+// consumerGroupsFromLags converts a Lag() result into the UI summary; never nil.
+func consumerGroupsFromLags(lags kadm.DescribedGroupLags) []ConsumerGroup {
+	result := make([]ConsumerGroup, 0, len(lags))
+	lags.Each(func(gl kadm.DescribedGroupLag) {
 		result = append(result, ConsumerGroup{
 			GroupID:  gl.Group,
 			State:    mapGroupState(gl.State),
 			Members:  len(gl.Members),
-			TotalLag: totalLag,
+			TotalLag: effectiveGroupTotalLag(gl),
+			Topics:   groupTopics(gl),
 		})
 	})
+	return result
+}
 
-	if len(result) == 0 {
-		return []ConsumerGroup{}, nil
+// groupTopics returns the sorted topic names in a group's lag data; never nil.
+func groupTopics(gl kadm.DescribedGroupLag) []string {
+	topics := make([]string, 0, len(gl.Lag))
+	for t, parts := range gl.Lag {
+		if len(parts) > 0 {
+			topics = append(topics, t)
+		}
 	}
-
-	return result, nil
+	sort.Strings(topics)
+	return topics
 }
 
 // GetConsumerGroupDetail returns full detail for a single consumer group.
@@ -254,23 +269,111 @@ func (k *KafkaService) GetAllGroupsLagDetail() ([]TopicLagSummary, error) {
 		return []TopicLagSummary{}, nil // graceful fallback
 	}
 
+	return topicLagFromLags(lags), nil
+}
+
+// ErrLagUnavailable means the whole lag read failed; callers must not treat it as zero lag.
+var ErrLagUnavailable = errors.New("consumer group lag unavailable")
+
+// PollResult is a background lag read. Unreliable* name entities whose lag may be understated
+// because a describe/fetch/partition error was reported for them; callers must not record those as data.
+type PollResult struct {
+	Groups           []ConsumerGroup
+	Topics           []TopicLagSummary
+	UnreliableGroups map[string]bool
+	UnreliableTopics map[string]bool
+}
+
+// Partial reports whether any group's lag is unreliable.
+func (r PollResult) Partial() bool { return len(r.UnreliableGroups) > 0 }
+
+// PollLag reads consumer groups and per-topic lag in one Lag() call for background pollers.
+// Unlike GetConsumerGroups it never refreshes the cluster idle timer, never reconnects, and returns
+// ErrNotConnected unless clusterID is the connected active cluster. A total Lag() failure yields
+// ErrLagUnavailable; per-group/partition errors are flagged in PollResult instead of becoming zeros.
+// The read is bounded by ctx and timeout so a hung cluster cannot hold the service lock indefinitely.
+func PollLag(ctx context.Context, k *KafkaService, clusterID string, timeout time.Duration) (PollResult, error) {
+	k.mu.RLock()
+	defer k.mu.RUnlock()
+
+	if !k.connected || k.activeProfile != clusterID {
+		return PollResult{}, ErrNotConnected
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+
+	groups, err := k.admin.ListGroups(ctx)
+	if err != nil {
+		return PollResult{}, fmt.Errorf("list groups: %w", err)
+	}
+	if len(groups) == 0 {
+		return PollResult{Groups: []ConsumerGroup{}, Topics: []TopicLagSummary{}}, nil
+	}
+
+	groupIDs := make([]string, 0, len(groups))
+	for _, g := range groups {
+		groupIDs = append(groupIDs, g.Group)
+	}
+	lags, lagErr := k.safeLag(ctx, groupIDs...)
+	if lagErr != nil {
+		return PollResult{}, fmt.Errorf("%w: %v", ErrLagUnavailable, lagErr)
+	}
+
+	res := PollResult{
+		Groups:           consumerGroupsFromLags(lags),
+		Topics:           topicLagFromLags(lags),
+		UnreliableGroups: map[string]bool{},
+		UnreliableTopics: map[string]bool{},
+	}
+	flagUnreliable(lags, &res)
+	return res, nil
+}
+
+// flagUnreliable marks groups with describe/fetch errors and topics with partition errors.
+func flagUnreliable(lags kadm.DescribedGroupLags, res *PollResult) {
+	for _, gl := range lags {
+		bad := gl.Error() != nil
+		for topic, parts := range gl.Lag {
+			for _, ml := range parts {
+				if ml.Err != nil {
+					bad = true
+					res.UnreliableTopics[topic] = true
+				}
+			}
+		}
+		if bad {
+			res.UnreliableGroups[gl.Group] = true
+		}
+	}
+}
+
+// topicLagFromLags aggregates a Lag() result by topic; never nil.
+func topicLagFromLags(lags kadm.DescribedGroupLags) []TopicLagSummary {
 	// Aggregate by topic
 	type topicAgg struct {
-		totalLag int64
-		groups   map[string]bool // unique group IDs consuming this topic
+		totalLag, staleLag int64
+		groups             map[string]bool // unique group IDs consuming this topic
+		activeGroups       map[string]bool
 	}
 	agg := make(map[string]*topicAgg)
 
 	lags.Each(func(gl kadm.DescribedGroupLag) {
+		stale := gl.State == "Empty" || gl.State == "Dead"
 		for _, ml := range gl.Lag.Sorted() {
 			entry, ok := agg[ml.Topic]
 			if !ok {
-				entry = &topicAgg{groups: make(map[string]bool)}
+				entry = &topicAgg{groups: make(map[string]bool), activeGroups: make(map[string]bool)}
 				agg[ml.Topic] = entry
 			}
 			_, lag := effectivePartitionLag(ml)
 			entry.totalLag += lag
 			entry.groups[gl.Group] = true
+			if stale {
+				entry.staleLag += lag
+			} else {
+				entry.activeGroups[gl.Group] = true
+			}
 		}
 	})
 
@@ -280,13 +383,14 @@ func (k *KafkaService) GetAllGroupsLagDetail() ([]TopicLagSummary, error) {
 			Topic:    topic,
 			TotalLag: entry.totalLag,
 			Groups:   len(entry.groups),
+
+			ActiveLag:    entry.totalLag - entry.staleLag,
+			StaleLag:     entry.staleLag,
+			ActiveGroups: len(entry.activeGroups),
 		})
 	}
 
-	if len(result) == 0 {
-		return []TopicLagSummary{}, nil
-	}
-	return result, nil
+	return result
 }
 
 // effectivePartitionLag returns the effective current offset and remaining lag for a partition,

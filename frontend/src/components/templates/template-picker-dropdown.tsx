@@ -57,9 +57,6 @@ export function TemplatePickerDropdown({
         className="flex w-full items-center justify-between rounded-lg border border-border bg-card px-4 py-2 text-sm text-foreground transition-colors hover:border-border min-w-0"
       >
         <div className="flex items-center gap-2 min-w-0">
-          {suggestedTemplate && !selectedTemplate && (
-            <Icon name="sparkles" className="size-3.5 shrink-0" tone="warning" />
-          )}
           <span className={cn("truncate", !selectedTemplate ? "text-muted-foreground" : "")}>
             {selectedTemplate
               ? selectedTemplate.name
@@ -71,7 +68,7 @@ export function TemplatePickerDropdown({
         <Icon
           name="chevron-down"
           tone="muted"
-          className={`size-4 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          className={`size-4 shrink-0 transition-transform duration-150 ${isOpen ? "rotate-180" : ""}`}
         />
       </button>
 
@@ -84,7 +81,7 @@ export function TemplatePickerDropdown({
           />
 
           {/* Dropdown */}
-          <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-border bg-card shadow-xl">
+          <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-64 overflow-y-auto rounded-lg border border-border bg-popover">
             {/* None option */}
             <button
               type="button"
@@ -99,9 +96,8 @@ export function TemplatePickerDropdown({
               <button
                 type="button"
                 onClick={() => handleSelect(suggestedTemplate)}
-                className="flex w-full items-center gap-2 border-t border-border/50 bg-yellow-400/5 px-4 py-2 text-left text-sm transition-colors hover:bg-yellow-400/10 min-w-0"
+                className="flex w-full items-center gap-2 border-t border-border bg-secondary px-4 py-2 text-left text-sm transition-colors hover:bg-accent min-w-0"
               >
-                <Icon name="sparkles" className="size-3.5 shrink-0" tone="warning" />
                 <div className="flex-1 min-w-0">
                   <div className="font-medium text-foreground truncate">
                     {suggestedTemplate.name}
@@ -114,7 +110,7 @@ export function TemplatePickerDropdown({
             )}
 
             {/* All templates */}
-            <div className="border-t border-border/50">
+            <div className="border-t border-border">
               {templateList
                 .filter((t) => t.id !== suggestedTemplate?.id)
                 .map((template) => (

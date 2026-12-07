@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useSettingsStore } from "@/store/settings";
 import { useSearchPaletteStore } from "@/store/search-palette";
 import { ClusterDropdown } from "./cluster-dropdown";
+import { HeaderLiveStatus } from "./header-live-status";
 import { SearchCommandPalette } from "@/components/shared/search-command-palette";
 import { Icon } from "@/components/ui/icon";
 import { Button } from "@/components/ui/button";
@@ -32,61 +33,57 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="h-12 flex items-center justify-between px-6 border-b border-border bg-background/80 backdrop-blur-sm sticky top-0 z-40">
-        {/* Left: Cluster selector + search */}
-        <div className="flex items-center gap-4">
-          <ClusterDropdown />
+      <header className="sticky top-0 z-40 flex flex-wrap items-center gap-2 border-b border-border bg-background px-4 py-2.5 min-[860px]:gap-3 min-[860px]:px-8 min-[860px]:py-3.5">
+        <ClusterDropdown />
 
-          <Button
-            variant="outline"
-            onClick={toggleSearch}
-            className="h-8 gap-2 px-3 text-muted-foreground hover:text-foreground"
-          >
-            <Icon name="search" className="size-3.5" />
-            <span className="text-xs">Search...</span>
-            <kbd className="ml-3 text-[10px] bg-secondary/80 px-1.5 py-0.5 rounded border border-border font-mono">
-              {isMac ? "⌘K" : "Ctrl+K"}
-            </kbd>
-          </Button>
-        </div>
+        <button
+          type="button"
+          onClick={toggleSearch}
+          aria-label="Search topics, groups and brokers"
+          className="order-last flex h-10 min-w-[180px] basis-full items-center gap-2.5 rounded-lg border border-input bg-card px-3 text-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-data min-[860px]:order-none min-[860px]:max-w-[340px] min-[860px]:flex-[0_1_340px] min-[860px]:basis-auto"
+        >
+          <Icon name="search" tone="muted" className="size-[15px] shrink-0" aria-hidden />
+          <span className="flex-1 truncate text-left">Jump to a topic, group or broker</span>
+          <kbd className="rounded border border-input px-1.5 py-0.5 font-mono text-[11px]">
+            {isMac ? "⌘K" : "Ctrl+K"}
+          </kbd>
+        </button>
 
-        {/* Right: Actions */}
-        <div className="flex items-center gap-1.5">
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-                onClick={() => setTheme(isDark ? "light" : "dark")}
-              >
-                {isDark ? <Icon name="sun" className="size-4" /> : <Icon name="moon" className="size-4" />}
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              {isDark ? "Switch to light mode" : "Switch to dark mode"}
-            </TooltipContent>
-          </Tooltip>
+        <div className="flex-1" />
 
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Button
-                id="settings-trigger"
-                type="button"
-                variant="ghost"
-                size="icon"
-                aria-label={`Settings (${isMac ? "⌘," : "Ctrl+,"})`}
-                onClick={openSettings}
-              >
-                <Icon name="settings" className="size-4" />
-              </Button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom">
-              Settings ({isMac ? "⌘," : "Ctrl+,"})
-            </TooltipContent>
-          </Tooltip>
-        </div>
+        <HeaderLiveStatus />
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+              onClick={() => setTheme(isDark ? "light" : "dark")}
+            >
+              <Icon name={isDark ? "sun" : "moon"} className="size-4" aria-hidden />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">{isDark ? "Switch to light mode" : "Switch to dark mode"}</TooltipContent>
+        </Tooltip>
+
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Button
+              id="settings-trigger"
+              type="button"
+              variant="outline"
+              size="icon-lg"
+              aria-label={`Settings (${isMac ? "⌘," : "Ctrl+,"})`}
+              onClick={openSettings}
+              className="max-[859px]:hidden"
+            >
+              <Icon name="settings" className="size-4" aria-hidden />
+            </Button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">Settings ({isMac ? "⌘," : "Ctrl+,"})</TooltipContent>
+        </Tooltip>
       </header>
 
       <SearchCommandPalette />

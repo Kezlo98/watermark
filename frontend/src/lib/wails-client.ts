@@ -67,6 +67,7 @@ export {
   SaveSettings,
   GetActiveClusterID,
   SetActiveCluster,
+  SetKeepAliveCluster,
   ExportConfig,
   ImportConfig,
   ExportConfigFile,

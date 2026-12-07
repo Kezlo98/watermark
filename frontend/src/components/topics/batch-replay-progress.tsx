@@ -20,8 +20,8 @@ export function BatchReplayProgress({ total, completed, failed, results, isSendi
     <div className="space-y-3">
       {/* Progress bar — role="progressbar" + aria-valuenow/min/max via Radix */}
       <div className="space-y-1.5">
-        <div className="flex justify-between text-xs font-mono text-muted-foreground">
-          <span>{isSending ? "Replaying..." : completed === total ? "Done" : "Ready"}</span>
+        <div className="flex justify-between text-xs font-mono tabular-nums text-muted-foreground">
+          <span>{isSending ? "Replaying" : completed === total ? "Done" : "Ready"}</span>
           <span>{completed}/{total}</span>
         </div>
         <Progress value={progress} className="h-1.5" />
@@ -30,7 +30,7 @@ export function BatchReplayProgress({ total, completed, failed, results, isSendi
       {/* Summary */}
       {completed > 0 && (
         <div className="flex items-center gap-4 text-xs font-mono">
-          <span className="flex items-center gap-1 text-status-healthy">
+          <span className="flex items-center gap-1 text-status-healthy-foreground dark:text-status-healthy">
             <Icon name="check-circle" className="size-3.5" tone="success" />
             {succeeded} sent
           </span>
@@ -40,7 +40,7 @@ export function BatchReplayProgress({ total, completed, failed, results, isSendi
               {failed} failed
             </span>
           )}
-          {isSending && <Icon name="loader" className="size-3.5 animate-spin" tone="brand" />}
+          {isSending && <Icon name="loader" className="size-3.5 animate-spin" tone="muted" />}
         </div>
       )}
 
@@ -54,7 +54,7 @@ export function BatchReplayProgress({ total, completed, failed, results, isSendi
           <CollapsibleContent>
             <div className="mt-2 space-y-1 max-h-32 overflow-y-auto">
               {results.filter(r => r.error).map(r => (
-                <div key={r.index} className="text-xs font-mono text-semantic-red px-2 py-1 bg-semantic-red/5 rounded">
+                <div key={r.index} className="text-xs font-mono text-semantic-red px-2 py-1 bg-secondary rounded">
                   #{r.index}: {r.error}
                 </div>
               ))}

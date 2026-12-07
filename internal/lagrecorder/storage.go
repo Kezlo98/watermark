@@ -32,6 +32,15 @@ func (r *Recorder) Load(clusterID string) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
+	if r.clusterID == clusterID {
+		return nil // in-memory data may hold unsaved snapshots
+	}
+	if r.clusterID != "" {
+		if err := r.save(); err != nil {
+			log.Printf("lagrecorder: flush before switching cluster: %v", err)
+		}
+	}
+
 	r.clusterID = clusterID
 	path := r.filePath()
 
@@ -44,6 +53,7 @@ func (r *Recorder) Load(clusterID string) error {
 			r.data = &TimeSeriesData{}
 			return nil
 		}
+		r.data, r.clusterID = &TimeSeriesData{}, "" // Record drops until a later Load succeeds
 		return err
 	}
 
@@ -62,11 +72,15 @@ func (r *Recorder) Load(clusterID string) error {
 	return nil
 }
 
-// Record appends a snapshot to the raw tier.
-// Called on every alert poll tick.
-func (r *Recorder) Record(snapshot LagSnapshot) {
+// Record appends a snapshot to the raw tier and reports whether it was kept.
+// Snapshots for a cluster other than the loaded one are dropped.
+func (r *Recorder) Record(clusterID string, snapshot LagSnapshot) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
+
+	if clusterID == "" || clusterID != r.clusterID {
+		return false
+	}
 
 	r.data.Raw = append(r.data.Raw, snapshot)
 
@@ -74,6 +88,7 @@ func (r *Recorder) Record(snapshot LagSnapshot) {
 	if time.Since(r.data.LastCompaction) >= compactionInterval {
 		r.compactLocked()
 	}
+	return true
 }
 
 // compactLocked runs down-sampling + persistence. Caller holds lock.
@@ -175,6 +190,29 @@ func (r *Recorder) GetGroupTimeSeries(groupID string, window string) []LagDataPo
 			result = append(result, LagDataPoint{
 				Timestamp: s.Timestamp,
 				Lag:       lag,
+			})
+		}
+	}
+
+	sort.Slice(result, func(i, j int) bool {
+		return result[i].Timestamp.Before(result[j].Timestamp)
+	})
+	return result
+}
+
+// GetActiveTotalSeries returns total lag of active groups within a time window.
+// Snapshots recorded before the field existed are skipped.
+func (r *Recorder) GetActiveTotalSeries(window string) []LagDataPoint {
+	r.mu.RLock()
+	defer r.mu.RUnlock()
+
+	snapshots := r.snapshotsForWindow(window)
+	result := make([]LagDataPoint, 0, len(snapshots))
+	for _, s := range snapshots {
+		if s.ActiveTotal != nil {
+			result = append(result, LagDataPoint{
+				Timestamp: s.Timestamp,
+				Lag:       *s.ActiveTotal,
 			})
 		}
 	}

@@ -8,6 +8,7 @@ import {
 } from "@/components/ui/tooltip";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
+import { SectionTitle } from "@/components/shared/section-title";
 import { EmptyState } from "@/components/shared/empty-state";
 import { SettingsCard, SettingsRow } from "@/components/settings/settings-card";
 import {
@@ -79,7 +80,7 @@ export function AnnotationSettingsPanel() {
     try {
       setError(null);
       await ExportToFile(effectiveClusterId);
-      showSuccess("Exported successfully!");
+      showSuccess("Exported successfully");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed");
     }
@@ -89,7 +90,7 @@ export function AnnotationSettingsPanel() {
     try {
       setError(null);
       await ExportAllToFile();
-      showSuccess("Exported successfully!");
+      showSuccess("Exported successfully");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Export failed");
     }
@@ -101,7 +102,7 @@ export function AnnotationSettingsPanel() {
       setError(null);
       await ImportFromFile(effectiveClusterId, importMode === "merge");
       invalidateViewing();
-      showSuccess("Import complete!");
+      showSuccess("Import complete");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Import failed");
     }
@@ -157,7 +158,7 @@ export function AnnotationSettingsPanel() {
                   ))}
                 </SelectContent>
               </Select>
-              <span className="font-mono text-xs text-primary">
+              <span className="font-mono text-xs tabular-nums text-muted-foreground">
                 {annotatedCount} annotated
               </span>
             </div>
@@ -186,7 +187,7 @@ export function AnnotationSettingsPanel() {
                       navigate({ to: "/topics" });
                     }}
                   >
-                    Browse Topics
+                    Browse topics
                     <Icon name="chevron-right" className="size-3.5" />
                   </Button>
                 }
@@ -203,14 +204,12 @@ export function AnnotationSettingsPanel() {
 
         <SettingsCard
           icon="users"
-          title="SHARE"
+          title="Share"
           description="Move annotations between clusters or teammates."
         >
           <SettingsRow>
-            <div className="space-y-3 rounded-xl border border-white/[0.08] bg-white/[0.03] p-3.5">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
-                ON IMPORT
-              </p>
+            <div className="space-y-3 rounded-lg border border-border bg-secondary p-4">
+              <SectionTitle as="p">On import</SectionTitle>
 
               <div className="flex gap-4">
                 <label className="flex items-center gap-2 text-xs text-foreground cursor-pointer">
@@ -219,7 +218,7 @@ export function AnnotationSettingsPanel() {
                     name="import-mode"
                     checked={importMode === "merge"}
                     onChange={() => setImportMode("merge")}
-                    className="accent-primary text-primary focus:ring-primary/50"
+                    className="accent-primary"
                   />
                   Merge (keep existing)
                 </label>
@@ -229,7 +228,7 @@ export function AnnotationSettingsPanel() {
                     name="import-mode"
                     checked={importMode === "replace"}
                     onChange={() => setImportMode("replace")}
-                    className="accent-primary text-primary focus:ring-primary/50"
+                    className="accent-primary"
                   />
                   Replace (overwrite all)
                 </label>
@@ -277,7 +276,7 @@ export function AnnotationSettingsPanel() {
                 className="gap-1.5 text-xs"
               >
                 <Icon name="download" className="size-3.5" />
-                Export All Clusters
+                Export all clusters
               </Button>
             </div>
           </SettingsRow>

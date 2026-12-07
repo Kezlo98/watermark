@@ -13,7 +13,7 @@ interface SearchInputProps {
 export function SearchInput({
   value,
   onChange,
-  placeholder = "Search...",
+  placeholder = "Search",
   className,
   shortcutHint,
   disabled = false,
@@ -35,7 +35,7 @@ export function SearchInput({
         )}
       />
       {shortcutHint && (
-        <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-muted-foreground bg-secondary px-1.5 py-0.5 rounded border border-border font-mono">
+        <kbd className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground bg-secondary px-1.5 py-0.5 rounded-md border border-border font-mono">
           {shortcutHint}
         </kbd>
       )}

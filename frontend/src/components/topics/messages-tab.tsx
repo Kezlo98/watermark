@@ -9,6 +9,8 @@ import { Events } from "@wailsio/runtime";
 import { MessagesTable } from "./messages-table";
 import { MessageInspector } from "./message-inspector";
 import { MessagesFilterBar } from "./messages-filter-bar";
+import { MessagesEmptyState } from "./messages-empty-state";
+import { useTopicSummary } from "./use-topic-summary";
 import { ProduceMessageModal } from "./produce-message-modal";
 import { DeleteRecordsDialog, type DeleteMode } from "./delete-records-dialog";
 import { useReadOnly } from "@/hooks/use-read-only";
@@ -52,6 +54,8 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
   const [replayMessage, setReplayMessage] = useState<Message | null>(null);
   const [batchReplayMessages, setBatchReplayMessages] = useState<Message[] | null>(null);
   const [deleteMode, setDeleteMode] = useState<DeleteMode | null>(null);
+  const [produceOpen, setProduceOpen] = useState(false);
+  const { topic, retention, producers } = useTopicSummary(topicName);
 
   const openSingleReplay = (msg: Message) => { setBatchReplayMessages(null); setReplayMessage(msg); };
   const openBatchReplay = (msgs: Message[]) => { setReplayMessage(null); setBatchReplayMessages(msgs); };
@@ -146,6 +150,9 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
       return (a.offset - b.offset) * dir;
     });
   }, [messages, sortDir, liveTailActive]);
+
+  // Only claim "nothing stored" when the broker reports 0 B, not when a filter hid the rows.
+  const showEmptyState = !liveTailActive && !isFetching && fetchedMessages.length === 0 && topic?.size === 0;
 
   const selectedMessages = fetchedMessages.filter(m => selectedIds.has(`${m.partition}-${m.offset}`));
 
@@ -243,19 +250,16 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
       {/* ── Controls bar: two distinct modes ── */}
       {liveTailActive ? (
         /* ════════ LIVE TAIL MODE ════════ */
-        <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-emerald-500/20 bg-emerald-500/5">
+        <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border bg-card">
           <div className="flex items-center gap-2">
-            <span className="relative flex size-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex size-2.5 rounded-full bg-emerald-500" />
-            </span>
-            <span className="text-sm font-semibold text-emerald-400 tracking-wide">LIVE TAIL</span>
+            <span className="size-1.5 rounded-full bg-status-healthy animate-pulse" />
+            <span className="text-sm font-medium text-foreground">Live tail</span>
           </div>
 
-          <div className="h-4 w-px bg-emerald-500/20" />
+          <div className="h-4 w-px bg-border" />
 
           <span className="text-xs font-mono text-muted-foreground">{topicName}</span>
-          <span className="text-xs font-mono text-muted-foreground">· {liveTailMessages.length} messages</span>
+          <span className="text-xs font-mono tabular-nums text-muted-foreground">· {liveTailMessages.length} messages</span>
 
           <div className="flex-1" />
 
@@ -301,16 +305,16 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
 
       {/* Selection toolbar */}
       {!isReadOnly && selectMode && selectedIds.size > 0 && (
-        <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-primary/20 bg-primary/5">
-          <span className="text-sm font-mono text-primary">{selectedIds.size} selected</span>
+        <div className="flex items-center gap-3 px-4 py-2.5 rounded-lg border border-border bg-card">
+          <span className="text-sm font-mono tabular-nums text-foreground">{selectedIds.size} selected</span>
           <Button
             variant="outline"
             size="sm"
             onClick={() => openBatchReplay(selectedMessages)}
-            className="gap-1.5 bg-primary/10 border-primary/20 text-primary hover:bg-primary/20"
+            className="gap-1.5"
           >
-            <Icon name="rotate-ccw" className="size-3.5" tone="brand" />
-            Replay Selected
+            <Icon name="rotate-ccw" className="size-3.5" tone="muted" />
+            Replay selected
           </Button>
           <Button
             variant="ghost"
@@ -324,20 +328,30 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
         </div>
       )}
 
-      <MessagesTable
-        messages={displayedMessages}
-        selectedMessage={selectedMessage}
-        onSelectMessage={setSelectedMessage}
-        onReplay={isReadOnly ? undefined : openSingleReplay}
-        inspectorOpen={!!selectedMessage}
-        selectMode={selectMode}
-        selectedIds={selectedIds}
-        onToggleSelect={toggleSelection}
-        onToggleAll={toggleSelectAll}
-        onDeleteBefore={!isReadOnly && !liveTailActive ? handleDeleteBefore : undefined}
-        onDeleteBeforeTimestamp={!isReadOnly && !liveTailActive ? handleDeleteBeforeTimestamp : undefined}
-        isLoading={isFetching && fetchedMessages.length === 0}
-      />
+      {showEmptyState ? (
+        <MessagesEmptyState
+          partitions={topic?.partitions ?? 0}
+          producers={producers}
+          retention={retention}
+          onLiveTail={handleStartLiveTail}
+          onProduce={isReadOnly ? undefined : () => setProduceOpen(true)}
+        />
+      ) : (
+        <MessagesTable
+          messages={displayedMessages}
+          selectedMessage={selectedMessage}
+          onSelectMessage={setSelectedMessage}
+          onReplay={isReadOnly ? undefined : openSingleReplay}
+          inspectorOpen={!!selectedMessage}
+          selectMode={selectMode}
+          selectedIds={selectedIds}
+          onToggleSelect={toggleSelection}
+          onToggleAll={toggleSelectAll}
+          onDeleteBefore={!isReadOnly && !liveTailActive ? handleDeleteBefore : undefined}
+          onDeleteBeforeTimestamp={!isReadOnly && !liveTailActive ? handleDeleteBeforeTimestamp : undefined}
+          isLoading={isFetching && fetchedMessages.length === 0}
+        />
+      )}
 
       {selectedMessage && (
         <MessageInspector
@@ -350,8 +364,8 @@ export function MessagesTab({ topicName }: MessagesTabProps) {
       )}
 
       <ProduceMessageModal
-        isOpen={!!replayMessage || !!batchReplayMessages}
-        onClose={() => { setReplayMessage(null); setBatchReplayMessages(null); }}
+        isOpen={!!replayMessage || !!batchReplayMessages || produceOpen}
+        onClose={() => { setReplayMessage(null); setBatchReplayMessages(null); setProduceOpen(false); }}
         topicName={topicName}
         replaySource={replayMessage ?? undefined}
         batchReplaySource={batchReplayMessages ?? undefined}

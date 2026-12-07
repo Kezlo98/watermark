@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { FieldLabel } from "@/components/shared/field-label";
 import { ListAWSProfiles } from "@/lib/wails-client";
 import {
   Select,
@@ -25,9 +26,7 @@ export function AwsProfileSelect({ value, onChange }: AwsProfileSelectProps) {
 
   return (
     <div>
-      <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
-        AWS Profile
-      </label>
+      <FieldLabel>AWS Profile</FieldLabel>
       <Select
         value={value || DEFAULT_SENTINEL}
         onValueChange={(v) => onChange(v === DEFAULT_SENTINEL ? "" : v)}

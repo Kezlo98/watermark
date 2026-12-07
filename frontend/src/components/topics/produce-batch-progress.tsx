@@ -39,12 +39,12 @@ function statusOf(
   isRunning: boolean,
   isCancelling: boolean,
 ): { label: string; className: string } {
-  if (isCancelling) return { label: "Cancelling...", className: "text-primary" };
-  if (isRunning) return { label: "Sending batch...", className: "text-primary" };
+  if (isCancelling) return { label: "Cancelling", className: "text-foreground-secondary" };
+  if (isRunning) return { label: "Sending batch", className: "text-foreground-secondary" };
   if (error) return { label: "Batch failed", className: "text-semantic-red" };
-  if (cancelled) return { label: "Cancelled", className: "text-amber-400" };
+  if (cancelled) return { label: "Cancelled", className: "text-status-rebalancing-foreground dark:text-status-rebalancing" };
   if (counters.failed > 0) return { label: "Done with failures", className: "text-semantic-red" };
-  return { label: "Done", className: "text-status-healthy" };
+  return { label: "Done", className: "text-status-healthy-foreground dark:text-status-healthy" };
 }
 
 export function ProduceBatchProgressPanel({
@@ -69,9 +69,9 @@ export function ProduceBatchProgressPanel({
     <div className="space-y-3">
       {/* Progress bar — role="progressbar" + aria-valuenow/min/max via Radix */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2 text-xs font-mono">
+        <div className="flex items-center justify-between gap-2 text-xs font-mono tabular-nums">
           <span className={`flex items-center gap-1.5 ${status.className}`}>
-            {isRunning ? <Icon name="loader" className="size-3.5 animate-spin" tone="brand" /> : null}
+            {isRunning ? <Icon name="loader" className="size-3.5 animate-spin" tone="muted" /> : null}
             {status.label}
           </span>
           <div className="flex items-center gap-2">
@@ -88,7 +88,7 @@ export function ProduceBatchProgressPanel({
                 className="gap-1 font-mono text-xs"
               >
                 <Icon name="x-circle" className="size-3" tone="danger" />
-                {isCancelling ? "Cancelling..." : "Cancel batch"}
+                {isCancelling ? "Cancelling" : "Cancel batch"}
               </Button>
             ) : null}
           </div>
@@ -99,7 +99,7 @@ export function ProduceBatchProgressPanel({
       {/* Counters — live while running, authoritative once the summary lands */}
       {showStats ? (
         <div className="flex flex-wrap items-center gap-4 text-xs font-mono">
-          <span className="flex items-center gap-1 text-status-healthy">
+          <span className="flex items-center gap-1 text-status-healthy-foreground dark:text-status-healthy">
             <Icon name="check-circle" className="size-3.5" tone="success" />
             {counters.sent} sent
           </span>
@@ -126,7 +126,7 @@ export function ProduceBatchProgressPanel({
 
       {/* Unknown ${TOKENS} sent literally — a warning, never a blocker */}
       {unknownVariables.length > 0 ? (
-        <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs font-mono text-amber-400">
+        <div className="flex items-start gap-2 px-3 py-2 rounded-lg bg-secondary border border-border text-xs font-mono text-status-rebalancing-foreground dark:text-status-rebalancing">
           <Icon name="alert-triangle" className="size-3.5 mt-0.5 shrink-0" tone="warning" />
           <span className="break-all">
             Unknown variables sent literally:{" "}
@@ -148,7 +148,7 @@ export function ProduceBatchProgressPanel({
               {errorSamples.map((sample) => (
                 <div
                   key={sample.index}
-                  className="text-xs font-mono text-semantic-red px-2 py-1 bg-semantic-red/5 rounded break-all"
+                  className="text-xs font-mono text-semantic-red px-2 py-1 bg-secondary rounded break-all"
                 >
                   #{sample.index}: {sample.error}
                 </div>
@@ -159,7 +159,7 @@ export function ProduceBatchProgressPanel({
       ) : null}
 
       {error ? (
-        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-semantic-red/10 text-semantic-red text-xs font-mono">
+        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-secondary text-semantic-red text-xs font-mono">
           <Icon name="x-circle" className="size-3.5" tone="danger" />
           {error}
         </div>

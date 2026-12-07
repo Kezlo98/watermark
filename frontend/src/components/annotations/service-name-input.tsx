@@ -12,30 +12,15 @@ interface ServiceNameInputProps {
   onChange: (names: string[]) => void;
   suggestions: string[];
   placeholder: string;
-  variant: "producer" | "consumer";
   pendingInput?: string;
   onPendingInputChange?: (input: string) => void;
 }
-
-const VARIANT_STYLES = {
-  producer: {
-    badge: "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30",
-    ring: "focus-within:ring-purple-500/30",
-    dot: "bg-purple-400",
-  },
-  consumer: {
-    badge: "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30",
-    ring: "focus-within:ring-blue-500/30",
-    dot: "bg-blue-400",
-  },
-};
 
 export function ServiceNameInput({
   value,
   onChange,
   suggestions,
   placeholder,
-  variant,
   pendingInput,
   onPendingInputChange,
 }: ServiceNameInputProps) {
@@ -53,7 +38,6 @@ export function ServiceNameInput({
   );
   const [showSuggestions, setShowSuggestions] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-  const styles = VARIANT_STYLES[variant];
 
   // Filter suggestions: not already added, and matches input
   const filtered = suggestions.filter(
@@ -120,8 +104,7 @@ export function ServiceNameInput({
             "flex flex-wrap gap-1.5 items-center min-h-[38px] px-2.5 py-1.5",
             "bg-secondary border border-border rounded-lg",
             "transition-[color,background-color,border-color,box-shadow] duration-150",
-            "focus-within:ring-1",
-            styles.ring
+            "focus-within:ring-1 focus-within:ring-ring/40"
           )}
           onClick={() => inputRef.current?.focus()}
         >
@@ -130,11 +113,9 @@ export function ServiceNameInput({
               key={name}
               className={cn(
                 "inline-flex items-center gap-1 px-2 py-0.5 text-xs font-mono rounded-md border",
-                "transition-transform duration-150 ease-out hover:scale-[1.03]",
-                styles.badge
+                "bg-muted text-foreground border-border"
               )}
             >
-              <span className={cn("size-1.5 rounded-full", styles.dot)} />
               {name}
               <button
                 onClick={(e) => {
@@ -159,7 +140,7 @@ export function ServiceNameInput({
             onFocus={() => setShowSuggestions(true)}
             onBlur={handleBlur}
             onKeyDown={handleKeyDown}
-            placeholder={value.length === 0 ? placeholder : "Add..."}
+            placeholder={value.length === 0 ? placeholder : "Add"}
             className="flex-1 min-w-[120px] bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none font-mono"
           />
         </div>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Icon } from "@/components/ui/icon";
+import { FieldLabel } from "@/components/shared/field-label";
 import { Button } from "@/components/ui/button";
 import { CreateTopic } from "@/lib/wails-client";
 import { TemplatePickerDropdown } from "@/components/templates/template-picker-dropdown";
@@ -137,7 +138,7 @@ export function CreateTopicModal({ isOpen, onClose, cloneFrom }: CreateTopicModa
     <Dialog open={isOpen} onOpenChange={(v) => !v && !mutation.isPending && handleClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-lg min-w-0">
+          <DialogTitle className="min-w-0">
             {cloneFrom ? (
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span>Clone from</span>
@@ -149,7 +150,7 @@ export function CreateTopicModal({ isOpen, onClose, cloneFrom }: CreateTopicModa
                 </span>
               </span>
             ) : (
-              "Create New Topic"
+              "Create topic"
             )}
           </DialogTitle>
         </DialogHeader>
@@ -163,9 +164,7 @@ export function CreateTopicModal({ isOpen, onClose, cloneFrom }: CreateTopicModa
 
           {/* Topic Name */}
           <div>
-            <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
-              Topic Name
-            </label>
+            <FieldLabel>Topic name</FieldLabel>
             <input
               type="text"
               value={form.name}
@@ -174,7 +173,7 @@ export function CreateTopicModal({ isOpen, onClose, cloneFrom }: CreateTopicModa
                 if (error) setError(null);
               }}
               placeholder="my.new.topic"
-              className={`w-full h-9 px-3 bg-secondary border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50 ${
+              className={`w-full h-9 px-3 bg-secondary border rounded-lg text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring/40 ${
                 error ? "border-semantic-red/50" : "border-border"
               }`}
             />
@@ -186,9 +185,7 @@ export function CreateTopicModal({ isOpen, onClose, cloneFrom }: CreateTopicModa
           {/* Partitions + Replication Factor */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
-                Partitions
-              </label>
+              <FieldLabel>Partitions</FieldLabel>
               <Select value={String(form.partitions)} onValueChange={(v) => setForm({ ...form, partitions: Number(v) })}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -201,9 +198,7 @@ export function CreateTopicModal({ isOpen, onClose, cloneFrom }: CreateTopicModa
               </Select>
             </div>
             <div>
-              <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
-                Replication Factor
-              </label>
+              <FieldLabel>Replication factor</FieldLabel>
               <Select value={String(form.replicationFactor)} onValueChange={(v) => setForm({ ...form, replicationFactor: Number(v) })}>
                 <SelectTrigger className="w-full">
                   <SelectValue />
@@ -219,22 +214,18 @@ export function CreateTopicModal({ isOpen, onClose, cloneFrom }: CreateTopicModa
 
           {/* Retention */}
           <div>
-            <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
-              Retention (ms) {retentionLabel}
-            </label>
+            <FieldLabel>Retention (ms) {retentionLabel}</FieldLabel>
             <input
               type="number"
               value={form.retentionMs}
               onChange={(e) => setForm({ ...form, retentionMs: Number(e.target.value) })}
-              className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+              className="w-full h-9 px-3 bg-secondary border border-border rounded-lg text-sm text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-ring/40"
             />
           </div>
 
           {/* Cleanup Policy */}
           <div>
-            <label className="block text-xs font-mono text-muted-foreground uppercase tracking-wider mb-1.5">
-              Cleanup Policy
-            </label>
+            <FieldLabel>Cleanup policy</FieldLabel>
             <Select value={form.cleanupPolicy} onValueChange={(v) => setForm({ ...form, cleanupPolicy: v })}>
               <SelectTrigger className="w-full">
                 <SelectValue />
@@ -262,7 +253,7 @@ export function CreateTopicModal({ isOpen, onClose, cloneFrom }: CreateTopicModa
             className="gap-2"
           >
             {mutation.isPending && <Icon name="loader" className="size-3.5 animate-spin" />}
-            {mutation.isPending ? "Creating..." : "Create Topic"}
+            {mutation.isPending ? "Creating" : "Create topic"}
           </Button>
         </DialogFooter>
       </DialogContent>

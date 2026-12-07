@@ -92,6 +92,10 @@ func (s *ConfigService) GetCluster(id string) (*ClusterProfile, error) {
 
 // SaveCluster creates or updates a cluster profile. Auto-encrypts password fields.
 func (s *ConfigService) SaveCluster(profile ClusterProfile) error {
+	if err := validateEnvironment(profile.Environment); err != nil {
+		return fmt.Errorf("save cluster: %w", err)
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 
@@ -103,6 +107,10 @@ func (s *ConfigService) SaveCluster(profile ClusterProfile) error {
 		profile.ID = uuid.New().String()
 	}
 
+	if profile.KeepAlive {
+		s.clearKeepAliveLocked()
+	}
+
 	for i, c := range s.config.Clusters {
 		if c.ID == profile.ID {
 			s.config.Clusters[i] = profile
@@ -111,6 +119,51 @@ func (s *ConfigService) SaveCluster(profile ClusterProfile) error {
 	}
 
 	s.config.Clusters = append(s.config.Clusters, profile)
+	return s.saveConfig()
+}
+
+func (s *ConfigService) clearKeepAliveLocked() {
+	for i := range s.config.Clusters {
+		s.config.Clusters[i].KeepAlive = false
+	}
+}
+
+// GetKeepAliveClusterID returns the pinned main cluster ID, or "" when none is pinned.
+func (s *ConfigService) GetKeepAliveClusterID() string {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	for _, c := range s.config.Clusters {
+		if c.KeepAlive {
+			return c.ID
+		}
+	}
+	return ""
+}
+
+// SetKeepAliveCluster pins id as the main cluster, unpinning any other. An empty id unpins all.
+func (s *ConfigService) SetKeepAliveCluster(id string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	if id != "" {
+		found := false
+		for _, c := range s.config.Clusters {
+			if c.ID == id {
+				found = true
+				break
+			}
+		}
+		if !found {
+			return fmt.Errorf("cluster not found: %s", id)
+		}
+	}
+
+	s.clearKeepAliveLocked()
+	for i := range s.config.Clusters {
+		if s.config.Clusters[i].ID == id {
+			s.config.Clusters[i].KeepAlive = true
+		}
+	}
 	return s.saveConfig()
 }
 
@@ -151,6 +204,7 @@ func (s *ConfigService) DuplicateCluster(id string) (*ClusterProfile, error) {
 	dup := *source
 	dup.ID = uuid.New().String()
 	dup.Name = source.Name + " (copy)"
+	dup.KeepAlive = false
 	s.config.Clusters = append(s.config.Clusters, dup)
 
 	if err := s.saveConfig(); err != nil {

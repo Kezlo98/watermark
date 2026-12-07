@@ -55,7 +55,7 @@ export function DropGroupDialog({ groupId, onClose, onSuccess }: DropGroupDialog
     <AlertDialog open={!!groupId} onOpenChange={(open) => { if (!open) onClose(); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-start gap-2 text-red-400">
+          <AlertDialogTitle className="flex items-start gap-2 text-destructive">
             <Icon name="alert-triangle" className="size-4 shrink-0 mt-0.5" tone="danger" />
             <span className="min-w-0 break-words [overflow-wrap:anywhere]">
               Drop consumer group "{groupId}"?
@@ -65,7 +65,7 @@ export function DropGroupDialog({ groupId, onClose, onSuccess }: DropGroupDialog
             This will permanently delete the consumer group{" "}
             <span className="font-mono">{groupId}</span> from Kafka. Committed offsets will be lost. This cannot be undone.
           </AlertDialogDescription>
-          <p className="flex items-center gap-1.5 text-xs text-amber-400 mt-1">
+          <p className="flex items-center gap-1.5 text-xs text-status-rebalancing-foreground dark:text-status-rebalancing mt-1">
             <Icon name="alert-triangle" className="size-3 shrink-0" tone="warning" />
             If a lag-alert rule exactly matching this group ID exists, it will also be removed (best-effort).
           </p>
@@ -87,7 +87,7 @@ export function DropGroupDialog({ groupId, onClose, onSuccess }: DropGroupDialog
           <AlertDialogAction
             onClick={handleDrop}
             disabled={!confirmed || isPending}
-            className="bg-red-600 hover:bg-red-700 text-white disabled:opacity-40"
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40"
           >
             {isPending ? "Dropping…" : "Drop"}
           </AlertDialogAction>

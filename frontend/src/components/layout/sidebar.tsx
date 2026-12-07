@@ -1,35 +1,77 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import logoImg from "@/assets/logo.svg";
 import { cn } from "@/lib/utils";
 import { GetCurrentVersion } from "@/lib/wails-client";
 import { UpdateBanner } from "./update-banner";
-import { useLagAlertsStore } from "@/store/lag-alerts";
+import { LogoMark } from "./logo-mark";
+import { NAV_ITEMS, isPathActive, type NavItem } from "./nav-items";
 import { Icon } from "@/components/ui/icon";
-import type { IconName } from "@/lib/icon-map";
+import { envBandClass } from "@/components/shared/env-tag";
+import { useNavCounts, type NavCounts } from "@/hooks/use-nav-counts";
+import { useActiveCluster } from "@/hooks/use-active-cluster";
+import { ENVIRONMENTS } from "@/types/config";
 
-interface NavItem {
-  id: string;
-  label: string;
-  icon: IconName;
-  path: string;
+const nf = new Intl.NumberFormat("en-US");
+
+function ItemMeta({ id, counts }: { id: string; counts: NavCounts }) {
+  const mono = "ml-auto font-mono text-xs tabular-nums text-muted-foreground";
+  if (id === "topics" && counts.topics !== undefined) return <span className={mono}>{nf.format(counts.topics)}</span>;
+  if (id === "consumers" && counts.activeGroups !== undefined) return <span className={mono}>{nf.format(counts.activeGroups)}</span>;
+  if (id === "schemas" && counts.schemasConfigured === false) {
+    return <span className="ml-auto text-xs text-muted-foreground">not set up</span>;
+  }
+  if (id === "monitoring" && counts.alerts > 0) {
+    return (
+      <span
+        aria-label={`${counts.alerts} unread alerts`}
+        className="ml-auto min-w-5 rounded-md bg-lag/15 px-1.5 text-center text-xs font-semibold tabular-nums text-lag [.light[data-style=tide]_&]:text-status-rebalancing-foreground"
+      >
+        {counts.alerts > 99 ? "99+" : counts.alerts}
+      </span>
+    );
+  }
+  return null;
 }
 
-const NAV_ITEMS: NavItem[] = [
-  { id: "overview", label: "Overview", icon: "bar-chart", path: "/" },
-  { id: "topics", label: "Topics", icon: "layers", path: "/topics" },
-  { id: "consumers", label: "Consumers", icon: "users", path: "/consumers" },
-  { id: "monitoring", label: "Monitoring", icon: "alert-triangle", path: "/monitoring" },
-  { id: "schemas", label: "Schemas", icon: "file-code", path: "/schemas" },
-];
+function SideLink({ item, pathname, counts }: { item: NavItem; pathname: string; counts: NavCounts }) {
+  const active = isPathActive(pathname, item.path);
+  return (
+    <Link
+      to={item.path}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex min-h-10 items-center gap-2.5 rounded-lg px-2.5 text-sm outline-none transition-colors",
+        "focus-visible:ring-2 focus-visible:ring-data",
+        active
+          ? "bg-raised font-semibold text-foreground shadow-[inset_0_-2px_0_var(--data)]"
+          : "text-foreground-secondary hover:bg-raised/60 hover:text-foreground",
+      )}
+    >
+      <Icon name={item.icon} tone={active ? "default" : "muted"} className="size-4 shrink-0" aria-hidden />
+      <span className="truncate">{item.label}</span>
+      <ItemMeta id={item.id} counts={counts} />
+    </Link>
+  );
+}
+
+function EnvironmentCard() {
+  const cluster = useActiveCluster();
+  if (!cluster) return null;
+  const label = ENVIRONMENTS.find((e) => e.value === cluster.environment)?.label ?? "Untagged";
+  return (
+    <div className="mx-0 flex flex-col gap-1 rounded-xl border border-border bg-card px-2.5 py-3">
+      <span className="text-xs text-muted-foreground">Environment</span>
+      <span className="flex items-center gap-2 text-sm font-medium text-foreground">
+        <span aria-hidden className={cn("size-2 shrink-0 rounded-[2px]", envBandClass(cluster.environment) || "bg-muted-foreground")} />
+        {label}, {cluster.readOnly ? "read-only" : "read and write"}
+      </span>
+    </div>
+  );
+}
 
 export function Sidebar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const navigate = useNavigate();
-  const { unreadCount, alerts } = useLagAlertsStore();
-  const hasCritical = alerts.some(
-    (a) => !a.resolved && !a.read && a.level === "critical",
-  );
+  const counts = useNavCounts();
 
   // Fetch real version from Go backend (never changes during runtime)
   const { data: version = "dev" } = useQuery({
@@ -38,89 +80,40 @@ export function Sidebar() {
     staleTime: Infinity,
   });
 
-  const isActive = (path: string) => {
-    if (path === "/") return pathname === "/";
-    return pathname === path || pathname.startsWith(`${path}/`);
-  };
+  let lastSection: NavItem["section"];
 
   return (
-    <aside className="glass-sidebar w-[264px] h-screen flex flex-col shrink-0">
-      {/* Logo */}
-      <div className="flex items-center gap-3 px-6 py-5 border-b border-border">
-        <div className="flex items-center justify-center shrink-0">
-          <img src={logoImg} alt="Watermark" className="size-10" />
-        </div>
-        <div>
-          <h1 className="text-base font-display font-bold text-foreground tracking-tight">
-            Watermark
-          </h1>
-        </div>
-      </div>
+    <aside className="glass-sidebar hidden h-full w-[232px] shrink-0 flex-col min-[860px]:flex">
+      <Link
+        to="/"
+        className="flex items-center gap-2.5 px-5 pb-3 pt-5 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-data"
+      >
+        <LogoMark className="h-[26px] w-[22px] shrink-0" />
+        <span className="text-base font-semibold">Watermark</span>
+      </Link>
 
-      {/* Navigation */}
-      <nav className="flex-1 px-3 py-4" aria-label="Main navigation">
-        <span className="px-3 mb-2 block text-[10px] font-mono font-semibold text-muted-foreground uppercase tracking-widest">
-          Menu
-        </span>
-        <div className="flex flex-col gap-1">
-          {NAV_ITEMS.map((item) => {
-            const active = isActive(item.path);
-            const isMonitoringCritical = item.id === "monitoring" && hasCritical;
-            let tone: "brand" | "danger" | "muted" = "muted";
-            if (active) tone = "brand";
-            else if (isMonitoringCritical) tone = "danger";
-            return (
-              <button
-                key={item.id}
-                type="button"
-                aria-current={active ? "page" : undefined}
-                onClick={(e) => {
-                  e.currentTarget.blur();
-                  navigate({ to: item.path });
-                }}
-                className={cn(
-                  "group flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm border transition-[color,background-color,border-color,transform] duration-150 ease-out active:scale-[0.99] active:duration-75 w-full text-left outline-none",
-                  "focus-visible:ring-2 focus-visible:ring-semantic-cyan/70 focus-visible:ring-offset-1 focus-visible:ring-offset-background",
-                  active
-                    ? "bg-primary/15 border-primary/30 text-primary font-semibold shadow-sm"
-                    : "border-transparent font-medium text-muted-foreground hover:text-foreground hover:bg-secondary"
-                )}
-              >
-                <Icon
-                  name={item.icon}
-                  tone={tone}
-                  weight={active ? "regular" : "thin"}
-                  className={cn(
-                    "size-4 shrink-0 transition-colors",
-                    !active && !isMonitoringCritical && "group-hover:text-foreground"
-                  )}
-                />
-                <span className="truncate">{item.label}</span>
-                {item.id === "monitoring" && unreadCount > 0 && (
-                  <span className={cn(
-                    "ml-auto flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-semantic-red text-white text-[10px] font-bold",
-                    hasCritical && "animate-pulse",
-                  )}>
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-                {active && item.id !== "monitoring" && (
-                  <span className="ml-auto size-1.5 rounded-full bg-primary shrink-0" />
-                )}
-              </button>
-            );
-          })}
-        </div>
+      <nav className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3.5 py-1" aria-label="Main">
+        {NAV_ITEMS.map((item) => {
+          const heading = item.section !== lastSection ? item.section : undefined;
+          lastSection = item.section;
+          return (
+            <div key={item.id} className="contents">
+              {heading && <span className="px-2.5 pb-1 pt-3.5 text-xs text-muted-foreground">{heading}</span>}
+              <SideLink item={item} pathname={pathname} counts={counts} />
+            </div>
+          );
+        })}
       </nav>
 
-      {/* Update banner (rendered above version footer) */}
+      <div className="px-3.5 pb-3">
+        <EnvironmentCard />
+      </div>
+
       <UpdateBanner />
 
-      {/* Version footer */}
-      <div className="px-6 py-4 border-t border-border text-center">
-        <span className="text-[10px] font-mono text-muted-foreground">{version}</span>
+      <div className="border-t border-sidebar-border px-5 py-3">
+        <span className="font-mono text-xs text-muted-foreground">{version}</span>
       </div>
     </aside>
   );
 }
-

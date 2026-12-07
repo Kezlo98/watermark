@@ -99,9 +99,9 @@ export function DeleteRecordsDialog({ mode, onClose, onSuccess }: DeleteRecordsD
       : `Delete messages before offset ${(mode as Extract<DeleteMode, { type: "beforeOffset" }>).offset}?`;
 
   const description = isPurge
-    ? `This will permanently delete ALL messages from every partition of "${mode.topicName}". This cannot be undone.`
+    ? `This will permanently delete all messages from every partition of "${mode.topicName}". This cannot be undone.`
     : isTimestamp
-      ? `This will permanently delete all messages before the given timestamp across ALL partitions of "${mode.topicName}". This cannot be undone.`
+      ? `This will permanently delete all messages before the given timestamp across all partitions of "${mode.topicName}". This cannot be undone.`
       : `This will permanently delete all messages before offset ${(mode as Extract<DeleteMode, { type: "beforeOffset" }>).offset} on partition ${(mode as Extract<DeleteMode, { type: "beforeOffset" }>).partition} of "${mode.topicName}". This cannot be undone.`;
 
   const deleteDisabled = isPending
@@ -112,7 +112,7 @@ export function DeleteRecordsDialog({ mode, onClose, onSuccess }: DeleteRecordsD
     <AlertDialog open={!!mode} onOpenChange={(open) => { if (!open) onClose(); }}>
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle className="flex items-start gap-2 text-red-400">
+          <AlertDialogTitle className="flex items-start gap-2 text-semantic-red">
             <Icon name="alert-triangle" className="size-4 shrink-0 mt-0.5" tone="danger" />
             <span className="min-w-0 break-words [overflow-wrap:anywhere]">{title}</span>
           </AlertDialogTitle>
@@ -120,7 +120,7 @@ export function DeleteRecordsDialog({ mode, onClose, onSuccess }: DeleteRecordsD
             {description}
           </AlertDialogDescription>
           {(isPurge || isTimestamp) && (
-            <p className="flex items-center gap-1.5 text-xs text-amber-400 mt-1">
+            <p className="flex items-center gap-1.5 text-xs mt-1 text-status-rebalancing-foreground dark:text-status-rebalancing">
               <Icon name="alert-triangle" className="size-3 shrink-0" tone="warning" /> This operation affects all partitions and is irreversible.
             </p>
           )}
@@ -129,12 +129,12 @@ export function DeleteRecordsDialog({ mode, onClose, onSuccess }: DeleteRecordsD
         {/* Date picker — shown when opened from Actions dropdown */}
         {needsDatePicker && (
           <div className="py-2">
-            <label className="text-xs font-mono text-muted-foreground block mb-1">Delete all messages before:</label>
+            <label className="text-sm font-medium text-foreground-secondary block mb-1.5">Delete all messages before</label>
             <input
               type="datetime-local"
               value={pickedDate}
               onChange={(e) => setPickedDate(e.target.value)}
-              className="h-8 px-2 w-full bg-secondary border border-border rounded text-xs text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-primary/50"
+              className="h-8 px-2 w-full bg-secondary border border-border rounded text-xs text-foreground font-mono focus:outline-none focus:ring-1 focus:ring-ring/40"
             />
           </div>
         )}
@@ -158,9 +158,9 @@ export function DeleteRecordsDialog({ mode, onClose, onSuccess }: DeleteRecordsD
           <AlertDialogAction
             onClick={handleDelete}
             disabled={deleteDisabled}
-            className="bg-red-600 hover:bg-red-700 text-white disabled:opacity-40"
+            className="bg-destructive text-destructive-foreground hover:bg-destructive/90 disabled:opacity-40"
           >
-            {isPending ? "Deleting…" : "Delete"}
+            {isPending ? "Deleting" : "Delete"}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
