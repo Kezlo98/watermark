@@ -3,8 +3,8 @@
 
 /**
  * LagAlertService monitors consumer group lag and emits alerts.
- * It is fully opt-in: no goroutine is spawned unless the cluster has
- * alert config with enabled=true and at least one enabled rule.
+ * The poll loop always runs while a cluster is monitored; alerting and tracked
+ * recording are opt-in via alert config.
  * @module
  */
 
@@ -42,11 +42,20 @@ export function DeleteRule(clusterID: string, ruleID: string): $CancellablePromi
 }
 
 /**
+ * GetActiveTotalSeries delegates to recorder — returns total lag of active consumer groups.
+ */
+export function GetActiveTotalSeries(window: string): $CancellablePromise<lagrecorder$0.LagDataPoint[]> {
+    return $Call.ByID(2996160626, window).then(($result: any) => {
+        return $$createType1($result);
+    });
+}
+
+/**
  * GetAlertConfig returns the alert config for a cluster.
  */
 export function GetAlertConfig(clusterID: string): $CancellablePromise<$models.ClusterAlertConfig | null> {
     return $Call.ByID(409655231, clusterID).then(($result: any) => {
-        return $$createType1($result);
+        return $$createType3($result);
     });
 }
 
@@ -55,7 +64,7 @@ export function GetAlertConfig(clusterID: string): $CancellablePromise<$models.C
  */
 export function GetAlerts(clusterID: string): $CancellablePromise<$models.AlertEvent[]> {
     return $Call.ByID(927503674, clusterID).then(($result: any) => {
-        return $$createType3($result);
+        return $$createType5($result);
     });
 }
 
@@ -64,7 +73,7 @@ export function GetAlerts(clusterID: string): $CancellablePromise<$models.AlertE
  */
 export function GetGroupTimeSeries(groupID: string, window: string): $CancellablePromise<lagrecorder$0.LagDataPoint[]> {
     return $Call.ByID(1951777412, groupID, window).then(($result: any) => {
-        return $$createType5($result);
+        return $$createType1($result);
     });
 }
 
@@ -73,7 +82,7 @@ export function GetGroupTimeSeries(groupID: string, window: string): $Cancellabl
  */
 export function GetTopicTimeSeries(topic: string, window: string): $CancellablePromise<lagrecorder$0.LagDataPoint[]> {
     return $Call.ByID(2774533252, topic, window).then(($result: any) => {
-        return $$createType5($result);
+        return $$createType1($result);
     });
 }
 
@@ -122,8 +131,8 @@ export function SetContext(): $CancellablePromise<void> {
 }
 
 /**
- * Start begins the poll loop ONLY if alert config exists, is enabled,
- * and has at least one enabled rule. Safe to call unconditionally on connect.
+ * Start begins the poll loop. The loop always records the active-group lag total;
+ * alerting and tracked recording stay gated by config inside pollOnce.
  */
 export function Start(clusterID: string): $CancellablePromise<void> {
     return $Call.ByID(4208286501, clusterID);
@@ -144,9 +153,9 @@ export function UpdateRule(clusterID: string, rule: $models.AlertRule): $Cancell
 }
 
 // Private type creation functions
-const $$createType0 = $models.ClusterAlertConfig.createFrom;
-const $$createType1 = $Create.Nullable($$createType0);
-const $$createType2 = $models.AlertEvent.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = lagrecorder$0.LagDataPoint.createFrom;
+const $$createType0 = lagrecorder$0.LagDataPoint.createFrom;
+const $$createType1 = $Create.Array($$createType0);
+const $$createType2 = $models.ClusterAlertConfig.createFrom;
+const $$createType3 = $Create.Nullable($$createType2);
+const $$createType4 = $models.AlertEvent.createFrom;
 const $$createType5 = $Create.Array($$createType4);

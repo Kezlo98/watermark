@@ -11,6 +11,12 @@ func (s *ConfigService) GetSettings() AppSettings {
 
 // SaveSettings updates app settings.
 func (s *ConfigService) SaveSettings(settings AppSettings) error {
+	naming, err := normalizeGroupNaming(settings.GroupNaming)
+	if err != nil {
+		return fmt.Errorf("save settings: %w", err)
+	}
+	settings.GroupNaming = naming
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.config.Settings = settings

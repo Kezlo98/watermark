@@ -194,6 +194,11 @@ export class ConsumerGroup {
     "members": number;
     "totalLag": number;
 
+    /**
+     * Topics lists topics with committed offsets, sorted; never nil.
+     */
+    "topics": string[];
+
     /** Creates a new ConsumerGroup instance. */
     constructor($$source: Partial<ConsumerGroup> = {}) {
         if (!("groupId" in $$source)) {
@@ -208,6 +213,9 @@ export class ConsumerGroup {
         if (!("totalLag" in $$source)) {
             this["totalLag"] = 0;
         }
+        if (!("topics" in $$source)) {
+            this["topics"] = [];
+        }
 
         Object.assign(this, $$source);
     }
@@ -216,7 +224,11 @@ export class ConsumerGroup {
      * Creates a new ConsumerGroup instance from a string or object.
      */
     static createFrom($$source: any = {}): ConsumerGroup {
+        const $$createField4_0 = $$createType0;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        if ("topics" in $$parsedSource) {
+            $$parsedSource["topics"] = $$createField4_0($$parsedSource["topics"]);
+        }
         return new ConsumerGroup($$parsedSource as Partial<ConsumerGroup>);
     }
 }
@@ -256,8 +268,8 @@ export class ConsumerGroupDetail {
      * Creates a new ConsumerGroupDetail instance from a string or object.
      */
     static createFrom($$source: any = {}): ConsumerGroupDetail {
-        const $$createField3_0 = $$createType1;
-        const $$createField4_0 = $$createType3;
+        const $$createField3_0 = $$createType2;
+        const $$createField4_0 = $$createType4;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("members" in $$parsedSource) {
             $$parsedSource["members"] = $$createField3_0($$parsedSource["members"]);
@@ -296,7 +308,7 @@ export class ConsumerGroupMember {
      * Creates a new ConsumerGroupMember instance from a string or object.
      */
     static createFrom($$source: any = {}): ConsumerGroupMember {
-        const $$createField2_0 = $$createType4;
+        const $$createField2_0 = $$createType5;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("assignedPartitions" in $$parsedSource) {
             $$parsedSource["assignedPartitions"] = $$createField2_0($$parsedSource["assignedPartitions"]);
@@ -373,8 +385,8 @@ export class DashboardData {
      * Creates a new DashboardData instance from a string or object.
      */
     static createFrom($$source: any = {}): DashboardData {
-        const $$createField0_0 = $$createType6;
-        const $$createField1_0 = $$createType8;
+        const $$createField0_0 = $$createType7;
+        const $$createField1_0 = $$createType9;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("health" in $$parsedSource) {
             $$parsedSource["health"] = $$createField0_0($$parsedSource["health"]);
@@ -451,7 +463,7 @@ export class Message {
      * Creates a new Message instance from a string or object.
      */
     static createFrom($$source: any = {}): Message {
-        const $$createField5_0 = $$createType9;
+        const $$createField5_0 = $$createType10;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("headers" in $$parsedSource) {
             $$parsedSource["headers"] = $$createField5_0($$parsedSource["headers"]);
@@ -499,8 +511,8 @@ export class Partition {
      * Creates a new Partition instance from a string or object.
      */
     static createFrom($$source: any = {}): Partition {
-        const $$createField2_0 = $$createType4;
-        const $$createField3_0 = $$createType4;
+        const $$createField2_0 = $$createType5;
+        const $$createField3_0 = $$createType5;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("replicas" in $$parsedSource) {
             $$parsedSource["replicas"] = $$createField2_0($$parsedSource["replicas"]);
@@ -553,7 +565,7 @@ export class ProduceBatchOptions {
      * Creates a new ProduceBatchOptions instance from a string or object.
      */
     static createFrom($$source: any = {}): ProduceBatchOptions {
-        const $$createField3_0 = $$createType9;
+        const $$createField3_0 = $$createType10;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("headers" in $$parsedSource) {
             $$parsedSource["headers"] = $$createField3_0($$parsedSource["headers"]);
@@ -603,8 +615,8 @@ export class ProduceBatchSummary {
      * Creates a new ProduceBatchSummary instance from a string or object.
      */
     static createFrom($$source: any = {}): ProduceBatchSummary {
-        const $$createField6_0 = $$createType11;
-        const $$createField7_0 = $$createType12;
+        const $$createField6_0 = $$createType12;
+        const $$createField7_0 = $$createType0;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("errors" in $$parsedSource) {
             $$parsedSource["errors"] = $$createField6_0($$parsedSource["errors"]);
@@ -673,7 +685,7 @@ export class ProduceMessageRequest {
      * Creates a new ProduceMessageRequest instance from a string or object.
      */
     static createFrom($$source: any = {}): ProduceMessageRequest {
-        const $$createField3_0 = $$createType9;
+        const $$createField3_0 = $$createType10;
         let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
         if ("headers" in $$parsedSource) {
             $$parsedSource["headers"] = $$createField3_0($$parsedSource["headers"]);
@@ -832,16 +844,16 @@ export class TopicLagSummary {
 }
 
 // Private type creation functions
-const $$createType0 = ConsumerGroupMember.createFrom;
-const $$createType1 = $Create.Array($$createType0);
-const $$createType2 = ConsumerGroupOffset.createFrom;
-const $$createType3 = $Create.Array($$createType2);
-const $$createType4 = $Create.Array($Create.Any);
-const $$createType5 = ClusterHealth.createFrom;
-const $$createType6 = $Create.Nullable($$createType5);
-const $$createType7 = Broker.createFrom;
-const $$createType8 = $Create.Array($$createType7);
-const $$createType9 = $Create.Map($Create.Any, $Create.Any);
-const $$createType10 = ProduceErrorSample.createFrom;
-const $$createType11 = $Create.Array($$createType10);
-const $$createType12 = $Create.Array($Create.Any);
+const $$createType0 = $Create.Array($Create.Any);
+const $$createType1 = ConsumerGroupMember.createFrom;
+const $$createType2 = $Create.Array($$createType1);
+const $$createType3 = ConsumerGroupOffset.createFrom;
+const $$createType4 = $Create.Array($$createType3);
+const $$createType5 = $Create.Array($Create.Any);
+const $$createType6 = ClusterHealth.createFrom;
+const $$createType7 = $Create.Nullable($$createType6);
+const $$createType8 = Broker.createFrom;
+const $$createType9 = $Create.Array($$createType8);
+const $$createType10 = $Create.Map($Create.Any, $Create.Any);
+const $$createType11 = ProduceErrorSample.createFrom;
+const $$createType12 = $Create.Array($$createType11);

@@ -92,6 +92,10 @@ func (s *ConfigService) GetCluster(id string) (*ClusterProfile, error) {
 
 // SaveCluster creates or updates a cluster profile. Auto-encrypts password fields.
 func (s *ConfigService) SaveCluster(profile ClusterProfile) error {
+	if err := validateEnvironment(profile.Environment); err != nil {
+		return fmt.Errorf("save cluster: %w", err)
+	}
+
 	s.mu.Lock()
 	defer s.mu.Unlock()
 

@@ -12,8 +12,8 @@ import (
 )
 
 // LagAlertService monitors consumer group lag and emits alerts.
-// It is fully opt-in: no goroutine is spawned unless the cluster has
-// alert config with enabled=true and at least one enabled rule.
+// The poll loop always runs while a cluster is monitored; alerting and tracked
+// recording are opt-in via alert config.
 type LagAlertService struct {
 	kafkaSvc    *kafka.KafkaService
 	store       *HistoryStore
@@ -53,8 +53,8 @@ func (s *LagAlertService) SetContext(ctx context.Context) {
 	s.ctx = ctx
 }
 
-// Start begins the poll loop ONLY if alert config exists, is enabled,
-// and has at least one enabled rule. Safe to call unconditionally on connect.
+// Start begins the poll loop. The loop always records the active-group lag total;
+// alerting and tracked recording stay gated by config inside pollOnce.
 func (s *LagAlertService) Start(clusterID string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -66,27 +66,20 @@ func (s *LagAlertService) Start(clusterID string) {
 		log.Printf("lagalert: load recorder data: %v", err)
 	}
 
-	// Opt-in gate: check config before spawning any goroutine
 	cfg := s.store.GetClusterConfig(clusterID)
-	if cfg == nil || !cfg.Enabled {
-		log.Printf("lagalert: Start() skipped — cfg nil=%v enabled=%v", cfg == nil, cfg != nil && cfg.Enabled)
-		return
-	}
-	if !cfg.RecordingEnabled && !hasEnabledRules(cfg.Rules) {
-		log.Printf("lagalert: Start() skipped — recording=%v enabledRules=%v", cfg.RecordingEnabled, hasEnabledRules(cfg.Rules))
-		return
+	interval := 30 * time.Second
+	recording, rules := false, 0
+	if cfg != nil {
+		recording, rules = cfg.RecordingEnabled, len(cfg.Rules)
+		if cfg.PollIntervalSec > 0 {
+			interval = time.Duration(cfg.PollIntervalSec) * time.Second
+		}
 	}
 
-	log.Printf("lagalert: Start() launching poll loop — recording=%v interval=%ds rules=%d",
-		cfg.RecordingEnabled, cfg.PollIntervalSec, len(cfg.Rules))
+	log.Printf("lagalert: Start() launching poll loop — recording=%v interval=%v rules=%d", recording, interval, rules)
 
 	// Stop any existing poller first
 	s.stopLocked()
-
-	interval := time.Duration(cfg.PollIntervalSec) * time.Second
-	if interval <= 0 {
-		interval = 30 * time.Second
-	}
 
 	ctx, cancel := context.WithCancel(context.Background())
 	s.cancel = cancel

@@ -2,10 +2,12 @@ package lagalert
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"time"
 
+	"watermark-01/internal/kafka"
 	"watermark-01/internal/lagrecorder"
 
 	"github.com/google/uuid"
@@ -24,7 +26,7 @@ func (s *LagAlertService) pollLoop(ctx context.Context, clusterID string, interv
 				log.Printf("lagalert: recovered panic in initial poll: %v", r)
 			}
 		}()
-		if err := s.pollOnce(clusterID); err != nil {
+		if err := s.pollOnce(ctx, clusterID, interval); err != nil {
 			log.Printf("lagalert: initial poll error: %v", err)
 		}
 	}()
@@ -44,7 +46,7 @@ func (s *LagAlertService) pollLoop(ctx context.Context, clusterID string, interv
 						log.Printf("lagalert: recovered panic in poll: %v", r)
 					}
 				}()
-				if err := s.pollOnce(clusterID); err != nil {
+				if err := s.pollOnce(ctx, clusterID, interval); err != nil {
 					log.Printf("lagalert: poll error: %v", err)
 				}
 				// Run hourly cleanup if due (single disk-read)
@@ -54,55 +56,108 @@ func (s *LagAlertService) pollLoop(ctx context.Context, clusterID string, interv
 	}
 }
 
-// pollOnce fetches lag, matches rules, detects transitions, and emits events.
-func (s *LagAlertService) pollOnce(clusterID string) error {
+// activeTotalLag sums lag of non-stale groups (mirrors frontend isStale: Empty/Dead).
+func activeTotalLag(groups []kafka.ConsumerGroup) int64 {
+	var total int64
+	for _, g := range groups {
+		if g.State != "Empty" && g.State != "Dead" {
+			total += g.TotalLag
+		}
+	}
+	return total
+}
+
+// buildSnapshot carries the active total unless the read was partial (no point beats a wrong one).
+// Tracked groups/topics are added only when tracked is true, skipping entities flagged unreliable.
+func buildSnapshot(now time.Time, res kafka.PollResult, cfg *ClusterAlertConfig, tracked bool) lagrecorder.LagSnapshot {
+	snapshot := lagrecorder.LagSnapshot{
+		Timestamp: now,
+		Groups:    make(map[string]int64),
+		Topics:    make(map[string]int64),
+	}
+	if !res.Partial() {
+		active := activeTotalLag(res.Groups)
+		snapshot.ActiveTotal = &active
+	}
+	if !tracked {
+		return snapshot
+	}
+
+	// Empty TrackedGroups/TrackedTopics = record nothing (opt-in); exclude wins over include
+	for _, g := range res.Groups {
+		if res.UnreliableGroups[g.GroupID] {
+			continue
+		}
+		included := len(cfg.TrackedGroups) > 0 && matchesAnyGlob(g.GroupID, cfg.TrackedGroups)
+		excluded := len(cfg.ExcludedGroups) > 0 && matchesAnyGlob(g.GroupID, cfg.ExcludedGroups)
+		if included && !excluded {
+			snapshot.Groups[g.GroupID] = g.TotalLag
+		}
+	}
+	for _, tl := range res.Topics {
+		if res.UnreliableTopics[tl.Topic] {
+			continue
+		}
+		included := len(cfg.TrackedTopics) > 0 && matchesAnyGlob(tl.Topic, cfg.TrackedTopics)
+		excluded := len(cfg.ExcludedTopics) > 0 && matchesAnyGlob(tl.Topic, cfg.ExcludedTopics)
+		if included && !excluded {
+			snapshot.Topics[tl.Topic] = tl.TotalLag
+		}
+	}
+	return snapshot
+}
+
+// recordPoll classifies a lag read and records the chart snapshot.
+// proceed is false when the tick must not continue to alert evaluation.
+func (s *LagAlertService) recordPoll(ctx context.Context, clusterID string, cfg *ClusterAlertConfig, res kafka.PollResult, pollErr error) (proceed bool, err error) {
+	if errors.Is(pollErr, kafka.ErrNotConnected) {
+		return false, nil
+	}
+	if errors.Is(pollErr, kafka.ErrLagUnavailable) {
+		log.Printf("lagalert: lag unavailable, skipping tick: %v", pollErr)
+		return false, nil
+	}
+	if pollErr != nil {
+		return false, fmt.Errorf("poll lag: %w", pollErr)
+	}
+	if ctx.Err() != nil {
+		return false, nil
+	}
+
+	if s.recorder != nil {
+		tracked := cfg != nil && cfg.Enabled && cfg.RecordingEnabled
+		snapshot := buildSnapshot(time.Now().UTC(), res, cfg, tracked)
+		if snapshot.ActiveTotal != nil || len(snapshot.Groups) > 0 || len(snapshot.Topics) > 0 {
+			if !s.recorder.Record(clusterID, snapshot) {
+				log.Printf("lagalert: snapshot dropped, recorder not loaded for cluster=%s", clusterID)
+			}
+		}
+	}
+	return true, nil
+}
+
+// pollTimeout bounds one lag read by the poll interval, capped at 60s.
+func pollTimeout(interval time.Duration) time.Duration {
+	if interval <= 0 || interval > 60*time.Second {
+		return 60 * time.Second
+	}
+	return interval
+}
+
+// pollOnce reads lag, records the chart snapshot, matches rules, detects transitions, and emits events.
+func (s *LagAlertService) pollOnce(ctx context.Context, clusterID string, interval time.Duration) error {
 	cfg := s.store.GetClusterConfig(clusterID)
-	if cfg == nil || !cfg.Enabled {
+	alerting := cfg != nil && cfg.Enabled && (cfg.RecordingEnabled || hasEnabledRules(cfg.Rules))
+
+	res, pollErr := kafka.PollLag(ctx, s.kafkaSvc, clusterID, pollTimeout(interval))
+	proceed, err := s.recordPoll(ctx, clusterID, cfg, res, pollErr)
+	if err != nil || !proceed {
+		return err
+	}
+	groups := res.Groups
+
+	if !alerting {
 		return nil
-	}
-	if !cfg.RecordingEnabled && !hasEnabledRules(cfg.Rules) {
-		return nil
-	}
-
-	groups, err := s.kafkaSvc.GetConsumerGroups()
-	if err != nil {
-		return fmt.Errorf("get consumer groups: %w", err)
-	}
-
-	// Record lag snapshot for charting (piggyback on poll loop)
-	// Single-tier recording: only entities matching include AND NOT matching exclude
-	if cfg.RecordingEnabled && s.recorder != nil {
-		snapshot := lagrecorder.LagSnapshot{
-			Timestamp: time.Now().UTC(),
-			Groups:    make(map[string]int64),
-			Topics:    make(map[string]int64),
-		}
-
-		// Filter groups: empty TrackedGroups = record nothing (same as topics)
-		for _, g := range groups {
-			included := len(cfg.TrackedGroups) > 0 && matchesAnyGlob(g.GroupID, cfg.TrackedGroups)
-			excluded := len(cfg.ExcludedGroups) > 0 && matchesAnyGlob(g.GroupID, cfg.ExcludedGroups)
-			if included && !excluded {
-				snapshot.Groups[g.GroupID] = g.TotalLag
-			}
-		}
-
-		// Filter topics: empty TrackedTopics = record nothing (opt-in)
-		if topicLags, err := s.kafkaSvc.GetAllGroupsLagDetail(); err == nil {
-			for _, tl := range topicLags {
-				included := len(cfg.TrackedTopics) > 0 && matchesAnyGlob(tl.Topic, cfg.TrackedTopics)
-				excluded := len(cfg.ExcludedTopics) > 0 && matchesAnyGlob(tl.Topic, cfg.ExcludedTopics)
-				if included && !excluded {
-					snapshot.Topics[tl.Topic] = tl.TotalLag
-				}
-			}
-		}
-
-		// Only record if we have data
-		if len(snapshot.Topics) > 0 || len(snapshot.Groups) > 0 {
-			log.Printf("lagalert: recording snapshot — topics=%d groups=%d", len(snapshot.Topics), len(snapshot.Groups))
-			s.recorder.Record(snapshot)
-		}
 	}
 
 	var newAlerts []AlertEvent

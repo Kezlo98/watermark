@@ -71,3 +71,11 @@ func (s *LagAlertService) GetGroupTimeSeries(groupID string, window string) []la
 	}
 	return s.recorder.GetGroupTimeSeries(groupID, window)
 }
+
+// GetActiveTotalSeries delegates to recorder — returns total lag of active consumer groups.
+func (s *LagAlertService) GetActiveTotalSeries(window string) []lagrecorder.LagDataPoint {
+	if s.recorder == nil {
+		return nil
+	}
+	return s.recorder.GetActiveTotalSeries(window)
+}

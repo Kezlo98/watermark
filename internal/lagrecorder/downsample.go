@@ -20,6 +20,7 @@ func downsample(snapshots []LagSnapshot, bucketSize time.Duration) []LagSnapshot
 	type bucket struct {
 		groups map[string][]int64
 		topics map[string][]int64
+		active []int64
 		ts     time.Time // midpoint of bucket
 	}
 
@@ -43,6 +44,9 @@ func downsample(snapshots []LagSnapshot, bucketSize time.Duration) []LagSnapshot
 		for t, lag := range s.Topics {
 			b.topics[t] = append(b.topics[t], lag)
 		}
+		if s.ActiveTotal != nil {
+			b.active = append(b.active, *s.ActiveTotal)
+		}
 	}
 
 	result := make([]LagSnapshot, 0, len(buckets))
@@ -57,6 +61,10 @@ func downsample(snapshots []LagSnapshot, bucketSize time.Duration) []LagSnapshot
 		}
 		for t, lags := range b.topics {
 			snap.Topics[t] = avgInt64(lags)
+		}
+		if len(b.active) > 0 {
+			avg := avgInt64(b.active)
+			snap.ActiveTotal = &avg
 		}
 		result = append(result, snap)
 	}

@@ -55,6 +55,8 @@ type ConsumerGroup struct {
 	State    string `json:"state"`
 	Members  int    `json:"members"`
 	TotalLag int64  `json:"totalLag"`
+	// Topics lists topics with committed offsets, sorted; never nil.
+	Topics []string `json:"topics"`
 }
 
 // ConsumerGroupDetail represents full consumer group info.
